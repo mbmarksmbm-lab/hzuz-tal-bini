@@ -63,7 +63,7 @@ jobs:
             archive | tail -20
           echo "Signatures of embedded frameworks in the archive:"
           for f in "$RUNNER_TEMP"/App.xcarchive/Products/Applications/App.app/Frameworks/*.framework; do
-            echo "== $(basename "$f")"; codesign -dv "$f" 2>&1 | grep -E "Authority|Signature|TeamIdentifier|not signed" | head -3
+            echo "== $(basename "$f")"; codesign -dv "$f" 2>&1 | grep -E "Authority|Signature|TeamIdentifier|not signed" | head -3 || true
           done
           cat > "$RUNNER_TEMP/export.plist" <<EOF
           <?xml version="1.0" encoding="UTF-8"?>
