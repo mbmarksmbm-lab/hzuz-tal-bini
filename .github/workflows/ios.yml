@@ -39,14 +39,14 @@ jobs:
         if: env.HAS_ASC == 'true'
         working-directory: ios/App
         env:
-          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
-          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
-          TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_KEY_ID: PT6JY7H2LH
+          ASC_ISSUER_ID: 3fdc694c-e53f-43f1-bee1-37ec04ba209e
+          TEAM_ID: 53Q4J9A47Y
         run: |
           set -o pipefail
           mkdir -p ~/.appstoreconnect/private_keys
           KEY=~/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8
-          echo "${{ secrets.ASC_KEY_P8 }}" | base64 -d > "$KEY"
+          printf '%s\n' "${{ secrets.ASC_KEY_P8 }}" > "$KEY"
           AUTH="-allowProvisioningUpdates -authenticationKeyPath $KEY -authenticationKeyID $ASC_KEY_ID -authenticationKeyIssuerID $ASC_ISSUER_ID"
           xcodebuild -project App.xcodeproj -scheme App -configuration Release \
             -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/App.xcarchive" \
