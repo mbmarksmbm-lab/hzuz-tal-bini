@@ -1,7 +1,11 @@
-name: App Store products
+name: App Store setup
 
 on:
   workflow_dispatch:
+    inputs:
+      what:
+        description: products or listing
+        default: products
 
 jobs:
   products:
@@ -18,4 +22,5 @@ jobs:
           ASC_ISSUER_ID: 3fdc694c-e53f-43f1-bee1-37ec04ba209e
           APP_ID: "6840712299"
           ASC_P8: ${{ secrets.ASC_KEY_P8 }}
-        run: python scripts/asc_products.py
+        run: |
+          if [ "${{ inputs.what }}" = "listing" ]; then python scripts/asc_listing.py; else python scripts/asc_products.py; fi

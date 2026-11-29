@@ -148,7 +148,7 @@ if(top){const w=document.createElement("div");w.className="hzrow";w.style.gap="8
 // ---- applying the tier: labels, ads, screenshot block
 let adsOn=false,adsInit=false;
 async function ads(show){
-  const {AdMob}=PL();if(!AdMob||!isNative())return;
+  const {AdMob}=PL();if(!AdMob||!isNative()||ON_IOS)return; // no ads on iPhone for now
   try{
     if(show&&!adsOn){
       if(!adsInit){await AdMob.initialize({initializeForTesting:ADS_TEST});adsInit=true;

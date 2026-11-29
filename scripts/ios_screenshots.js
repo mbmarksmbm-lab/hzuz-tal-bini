@@ -1,0 +1,15 @@
+const {chromium}=require('playwright');const O=process.argv[2];
+(async()=>{const b=await chromium.launch();
+const ctx=await b.newContext({viewport:{width:430,height:932},deviceScaleFactor:3,isMobile:true,hasTouch:true});
+const p=await ctx.newPage();
+await p.route(/app\.js$/,r=>r.abort());await p.addInitScript(()=>{window.HZ_APP=true;});await p.route(/fonts\.g/,r=>r.abort());
+await p.goto('file:///home/claude/hzuz-tal-bini/www/index.html');await p.waitForTimeout(1500);
+const set=async(o)=>{await p.evaluate(o=>{for(const[k,v]of Object.entries(o)){const e=document.getElementById(k);if(e){e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));}}},o);await p.waitForTimeout(500);};
+const shot=async(n,sel)=>{if(sel)await p.evaluate(s=>{const e=document.querySelector(s);if(e)e.scrollIntoView({block:'start'});},sel);await p.waitForTimeout(400);await p.screenshot({path:`${O}/${n}.png`});};
+await p.evaluate(()=>setMode('arch'));
+await set({unit:'in',type:'tliet'});await shot('1',null);
+await shot('2','#out');
+await set({type:'elissi'});await shot('3','#out');
+await p.evaluate(()=>setMode('stairs'));await set({stype:'garigor'});await shot('4','#sOut');
+await set({stype:'raggj'});await shot('5','#sOut');
+await b.close();})();
