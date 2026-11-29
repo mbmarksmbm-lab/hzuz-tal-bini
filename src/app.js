@@ -13,7 +13,9 @@ const PRODUCTS={
   pro_upgrade_lifetime:"Minn Full għal Pro (€100)"
 };
 // subscriptions, each with one base plan billed every 4 months
-const SUBS={sub_full:"Full – €25 kull 4 xhur",sub_pro:"Pro – €35 kull 4 xhur"};
+const ON_IOS=!!(window.Capacitor&&window.Capacitor.getPlatform&&window.Capacitor.getPlatform()==="ios");
+const PER=ON_IOS?3:4; // App Store: every 3 months; Google Play: every 4 months
+const SUBS={sub_full:"Full – €25 kull "+PER+" xhur",sub_pro:"Pro – €35 kull "+PER+" xhur"};
 const DEFAULT_PRICE={full_lifetime:"€200",pro_lifetime:"€300",pro_upgrade_lifetime:"€100",sub_full:"€25",sub_pro:"€35"};
 // =============================================
 
@@ -113,16 +115,17 @@ box.innerHTML=`<div class="hzbox" role="dialog" aria-modal="true" aria-labelledb
   <div class="hzcards">
     <section class="hzcard" id="hzCardFull"><h3>Full</h3>
       <ul><li>Il-ħnejjiet kollha (11-il tip)</li><li>Mollijiet f'format PDF fuq skala 1:1</li><li>Bla reklami</li></ul>
-      <button type="button" class="hzbuy hzalt" data-buy="full_month"><span>Kull 4 xhur</span><b data-p="full_month">€25</b></button>
+      <button type="button" class="hzbuy hzalt" data-buy="full_month"><span>Kull ${PER} xhur</span><b data-p="full_month">€25</b></button>
       <button type="button" class="hzbuy" data-buy="full_once"><span>Ħlas ta' darba</span><b data-p="full_once">€200</b></button>
     </section>
     <section class="hzcard" id="hzCardPro"><h3>Pro</h3>
       <ul><li>Kollox li hemm f'Full</li><li>It-turġien kollha (5 tipi)</li><li>Fajls DXF għall-CAD u għas-CNC</li></ul>
-      <button type="button" class="hzbuy hzalt" data-buy="pro_month"><span>Kull 4 xhur</span><b data-p="pro_month">€35</b></button>
+      <button type="button" class="hzbuy hzalt" data-buy="pro_month"><span>Kull ${PER} xhur</span><b data-p="pro_month">€35</b></button>
       <button type="button" class="hzbuy" data-buy="pro_once"><span>Ħlas ta' darba</span><b data-p="pro_once">€300</b></button>
     </section>
   </div>
-  <p class="note" style="margin:0">L-abbonament jiġġedded awtomatikament kull 4 xhur. Tista' tikkanċellah meta trid minn Google Play → Abbonamenti (Android) jew minn Settings → ismek → Abbonamenti (iPhone). Meta jintemm il-perjodu tal-abbonament, l-app terġa' lura għall-verżjoni b'xejn. Jekk għandek il-verżjoni Full u taqleb għal Pro, tħallas biss id-differenza.</p>
+  <p class="note" style="margin:0">L-abbonament jiġġedded awtomatikament kull ${PER} xhur. Tista' tikkanċellah meta trid minn ${ON_IOS?"Settings → ismek → Abbonamenti":"Google Play → Abbonamenti"}. Meta jintemm il-perjodu tal-abbonament, l-app terġa' lura għall-verżjoni b'xejn. Jekk għandek il-verżjoni Full u taqleb għal Pro, tħallas biss id-differenza.</p>
+  ${ON_IOS?'<p class="note" style="margin:0"><a href="https://stupendous-puppy-6a5dfd.netlify.app/privacy.html" target="_blank" rel="noopener">Politika tal-privatezza</a> · <a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/" target="_blank" rel="noopener">Termini tal-użu (EULA)</a></p>':''}
   <div class="hzrow" style="justify-content:flex-start"><label for="hzCode" style="flex:1;min-width:150px">Kodiċi ta' prova<input id="hzCode" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX"></label><button type="button" class="hzalt" id="hzCodeBtn" style="align-self:flex-end">Daħħal</button></div>
   <p class="note" id="hzMsg" style="margin:0;font-weight:600"></p>
   <div class="hzrow"><button type="button" class="hzalt" id="hzRestore">Irrestawra x-xiri</button><button type="button" id="hzClose">Agħlaq</button></div>
