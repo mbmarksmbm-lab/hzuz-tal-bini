@@ -48,7 +48,10 @@ jobs:
           mkdir -p ~/.appstoreconnect/private_keys
           KEY=~/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8
           printf '%s\n' "$ASC_P8" | tr -d '\r' | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' | grep -v '^$' > "$KEY"
-          echo "Key file: $(wc -l < "$KEY") lines; first line: $(head -1 "$KEY"); last line: $(tail -1 "$KEY")"
+          echo "Key file: $(wc -l < "$KEY") lines, $(wc -c < "$KEY") bytes"
+          head -1 "$KEY" | grep -q -- '-----BEGIN PRIVATE KEY-----' && echo "BEGIN line OK" || echo "BEGIN line MISSING"
+          tail -1 "$KEY" | grep -q -- '-----END PRIVATE KEY-----' && echo "END line OK" || echo "END line MISSING"
+          awk 'NR>1' "$KEY" | grep -v -- '-----' | tr -d '\n' | base64 -d 2>/dev/null | wc -c | xargs echo "decoded body bytes:"
           AUTH="-allowProvisioningUpdates -authenticationKeyPath $KEY -authenticationKeyID $ASC_KEY_ID -authenticationKeyIssuerID $ASC_ISSUER_ID"
           xcodebuild -project App.xcodeproj -scheme App -configuration Release \
             -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/App.xcarchive" \
