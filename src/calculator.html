@@ -288,8 +288,10 @@ function parseLen(str,u){
   }}
   return ft*12+tot;
 }
+let EXPORT_MM=false; // PDF and DXF always show measurements in mm
 function fmt(v,u){
   u=u||$("unit").value;
+  if(EXPORT_MM){if(u==="in")v*=25.4;u="mm";}
   if(u==="mm") return Math.round(v)+" mm";
   if(u==="cm") return (Math.round(v)/10).toFixed(1).replace(/\.0$/,"")+" cm";
   const neg=v<0; v=Math.abs(v);
@@ -308,7 +310,7 @@ const deg=r=>r*180/Math.PI;
 const fmtIn=(v,u)=>u==="mm"?String(Math.round(v)):u==="cm"?String(Math.round(v)/10):fmt(v,"in");
 const MET=()=>$("unit").value!=="in";
 const TOL=()=>MET()?0.5:1/64;
-function fmtUp(v,u){u=u||$("unit").value;return u==="mm"?Math.ceil(v-0.05)+" mm":u==="cm"?fmt(Math.ceil(v-0.05),"cm"):fmt(Math.ceil(v*16-0.02)/16,"in");}
+function fmtUp(v,u){u=u||$("unit").value;if(EXPORT_MM)return Math.ceil((u==="in"?v*25.4:v)-0.05)+" mm";return u==="mm"?Math.ceil(v-0.05)+" mm":u==="cm"?fmt(Math.ceil(v-0.05),"cm"):fmt(Math.ceil(v*16-0.02)/16,"in");}
 const hyp=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]);
 function lineX(p1,p2,p3,p4){ // intersection of line p1p2 with line p3p4
   const d=(p1[0]-p2[0])*(p3[1]-p4[1])-(p1[1]-p2[1])*(p3[0]-p4[0]);
@@ -597,7 +599,7 @@ function render(){
   ${g.extra.length?'<p class="dims">'+g.extra.map(x=>'<span>'+x+'</span>').join("")+'</p>':''}
   ${g.note?'<p class="note" style="margin:0">'+g.note+'</p>':''}`;
 
-  window.LAST={S,g,n,t,sym:g.sym,type,note:g.note||"",unit:$("unit").value,joint:$("joint").selectedOptions[0].text,span,h,bl,bh};
+  window.LAST={S,g,n,t,sym:g.sym,type,note:g.note||"",unit:$("unit").value,joint:$("joint").selectedOptions[0].text,jointMM:((parseFloat($("joint").value)||0.25)*25.4).toFixed(1).replace(/\.0$/,"")+" mm",span,h,bl,bh};
   $("pdfBtn").disabled=false;$("dxfBtn").disabled=false;
   const rows=g.sym?Math.ceil(n/2):n;
   let html="";
@@ -692,7 +694,8 @@ function groupStones(L){
     const flip=c>1&&!single&&!symStone&&L.sym&&g.nums.some(x=>x>(n+1)/2)&&g.nums.some(x=>x<(n+1)/2);
     return {s:g.s,k:k+1,label:which,count:c,flip,title:"Moll "+(k+1)+"  ·  "+which+"  ·  "+c+(c>1?" biċċiet":" biċċa")+(flip?" (Aqleb il-moll għan-naħa l-oħra)":"")};});
 }
-async function makePdf(){
+async function makePdf(){EXPORT_MM=true;try{return await makePdf0();}finally{EXPORT_MM=false;}}
+async function makePdf0(){
   const L=window.LAST;if(!L)throw new Error("no data");
   try{await Promise.all([document.fonts.load('400 20px "IBM Plex Sans Condensed"'),document.fonts.load('600 20px "IBM Plex Sans Condensed"')]);}catch(e){}
   const k=L.unit!=="in"?1:25.4;
@@ -723,7 +726,7 @@ async function makePdf(){
     const jt=Math.abs(s.j0-s.j1)>0.02*L.t?fmt(s.j0,L.unit)+" → "+fmt(s.j1,L.unit):fmt((s.j0+s.j1)/2,L.unit);
     tImg(doc,title,M,M,6,{bold:true});
     tImg(doc,"Dwella: "+fmt(s.dwella,L.unit)+"   ·   Ingroppa: "+fmt(s.ext,L.unit)+"   ·   Għoli: "+jt+"   ·   Ċentru: "+s.cen,M,M+8,3.6);
-    tImg(doc,NAMES[L.type]+"   ·   Dawl "+fmt(L.span,L.unit)+(NEEDS_RISE[L.type]?", għoli "+fmt(L.h,L.unit):"")+"   ·   Vaża minima: "+fmtUp(s.rect.w,L.unit)+" × "+fmtUp(s.rect.h,L.unit)+"   ·   Tajn tal-fil: "+L.joint,M,M+13,3.6);
+    tImg(doc,NAMES[L.type]+"   ·   Dawl "+fmt(L.span,L.unit)+(NEEDS_RISE[L.type]?", għoli "+fmt(L.h,L.unit):"")+"   ·   Vaża minima: "+fmtUp(s.rect.w,L.unit)+" × "+fmtUp(s.rect.h,L.unit)+"   ·   Tajn tal-fil: "+L.jointMM,M,M+13,3.6);
     tImg(doc,"SKALA 1:1  ·  "+pg.nm.toUpperCase()+"  ·  Stampa \"Actual size\" / 100%",M,M+18,3.6,{bold:true});
     if(L.note)tImg(doc,L.note,M,M+23,3.6,{bold:true});
     const mo2=T(best.mo),mi2=T(best.mi);
@@ -749,7 +752,8 @@ const dLine=(p,q,layer)=>"0\nLINE\n8\n"+layer+"\n10\n"+N6(p[0])+"\n20\n"+N6(p[1]
 const dCircle=(p,r,layer)=>"0\nCIRCLE\n8\n"+layer+"\n10\n"+N6(p[0])+"\n20\n"+N6(p[1])+"\n30\n0\n40\n"+N6(r)+"\n";
 const dText=(p,h,t,layer)=>"0\nTEXT\n8\n"+layer+"\n10\n"+N6(p[0])+"\n20\n"+N6(p[1])+"\n30\n0\n40\n"+N6(h)+"\n1\n"+ascii(t)+"\n";
 const dDoc=(ents,unit)=>"0\nSECTION\n2\nHEADER\n9\n$ACADVER\n1\nAC1009\n9\n$INSUNITS\n70\n4\n0\nENDSEC\n0\nSECTION\n2\nENTITIES\n"+ents.join("")+"0\nENDSEC\n0\nEOF\n";
-async function makeDxfZip(){
+async function makeDxfZip(){EXPORT_MM=true;try{return await makeDxfZip0();}finally{EXPORT_MM=false;}}
+async function makeDxfZip0(){
   const L=window.LAST;if(!L)throw new Error("no data");
   const zip=new JSZip(), u=L.unit, th=u!=="in"?8:0.3, ents=[];DXF_K=u==="in"?25.4:1;
   L.S.forEach(s=>{ents.push(dPoly(s.poly,"SAMROTTI",true));
@@ -758,7 +762,7 @@ async function makeDxfZip(){
   L.g.cons.forEach(c=>{if(c.l)ents.push(dLine(c.l[0],c.l[1],"KOSTRUZZJONI"));});
   L.g.jambs.forEach(([x,y])=>ents.push(dLine([x,y],[x,y-L.t*2],"GNUB")));
   const yt=Math.min(...L.g.jambs.map(j=>j[1]))-L.t*2.6;
-  ents.push(dText([L.g.jambs[0][0],yt],th*1.2,NAMES[L.type]+" - dawl "+fmt(L.span,u)+(NEEDS_RISE[L.type]?", gholi "+fmt(L.h,u):"")+" - "+L.n+" samrotti - tajn tal-fil "+L.joint,"NOTI"));
+  ents.push(dText([L.g.jambs[0][0],yt],th*1.2,NAMES[L.type]+" - dawl "+fmt(L.span,u)+(NEEDS_RISE[L.type]?", gholi "+fmt(L.h,u):"")+" - "+L.n+" samrotti - tajn tal-fil "+L.jointMM,"NOTI"));
   if(L.note)ents.push(dText([L.g.jambs[0][0],yt-th*2],th*1.2,L.note,"NOTI"));
   zip.file(L.type+"_hnejja_kollha.dxf",dDoc(ents,u));
   groupStones(L).forEach(gr=>{
@@ -1246,8 +1250,10 @@ function pieceTf(pc,k){
 function clipSeg(p,q,x0,y0,x1,y1){let t0=0,t1=1;const dx=q[0]-p[0],dy=q[1]-p[1];
   for(const [pp,qq] of [[-dx,p[0]-x0],[dx,x1-p[0]],[-dy,p[1]-y0],[dy,y1-p[1]]]){if(Math.abs(pp)<1e-12){if(qq<0)return null;continue;}const r=qq/pp;if(pp<0){if(r>t1)return null;if(r>t0)t0=r;}else{if(r<t0)return null;if(r<t1)t1=r;}}
   return [[p[0]+t0*dx,p[1]+t0*dy],[p[0]+t1*dx,p[1]+t1*dy]];}
+// stairs: piece texts are built while calculating, so recalculate once with mm texts
+function slastMM(){if(!window.SLAST)return null;EXPORT_MM=true;let L;try{sRender();L=window.SLAST;}finally{EXPORT_MM=false;sRender();}return L;}
 async function stairPdf(){
-  const L=window.SLAST;if(!L)throw new Error("no data");
+  const L=slastMM();if(!L)throw new Error("no data");
   try{await Promise.all([document.fonts.load('400 20px "IBM Plex Sans Condensed"'),document.fonts.load('600 20px "IBM Plex Sans Condensed"')]);}catch(e){}
   const k=L.unit!=="in"?1:25.4,{jsPDF}=window.jspdf;
   const SZ=[["a4",210,297],["a3",297,420],["a2",420,594]];
@@ -1292,7 +1298,7 @@ async function stairPdf(){
   return doc.output("blob");
 }
 async function stairDxf(){
-  const L=window.SLAST;if(!L)throw new Error("no data");
+  const L=slastMM();if(!L)throw new Error("no data");
   const zip=new JSZip(),u=L.unit,th=u!=="in"?8:0.3,ents=[];DXF_K=u==="in"?25.4:1;
   L.cad.polys.forEach(o=>ents.push(dPoly(o.pts,o.layer,!!o.closed)));
   L.cad.circles.forEach(o=>ents.push(dCircle(o.c,o.r,o.layer)));
