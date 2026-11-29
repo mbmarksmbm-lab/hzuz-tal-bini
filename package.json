@@ -5,7 +5,8 @@
   "description": "Ħżuż tal-Bini – stone arch and stair setting-out calculator",
   "scripts": {
     "build:web": "node scripts/build-web.mjs",
-    "sync": "npm run build:web && npx cap sync android"
+    "sync": "npm run build:web && npx cap sync android",
+    "sync:ios": "npm run build:web && npx cap sync ios"
   },
   "dependencies": {
     "@capacitor-community/admob": "^8.2.1",
@@ -13,6 +14,7 @@
     "@capacitor/android": "^8.5.3",
     "@capacitor/core": "^8.5.3",
     "@capacitor/filesystem": "^8.1.5",
+    "@capacitor/ios": "^8.6.3",
     "@capacitor/share": "^8.0.3",
     "capacitor-email-composer": "^8.0.0",
     "cordova-plugin-purchase": "^13.19.1",

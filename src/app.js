@@ -122,7 +122,7 @@ box.innerHTML=`<div class="hzbox" role="dialog" aria-modal="true" aria-labelledb
       <button type="button" class="hzbuy" data-buy="pro_once"><span>Ħlas ta' darba</span><b data-p="pro_once">€300</b></button>
     </section>
   </div>
-  <p class="note" style="margin:0">L-abbonament jiġġedded awtomatikament kull 4 xhur. Tista' tikkanċellah meta trid minn Google Play → Abbonamenti. Meta jintemm il-perjodu tal-abbonament, l-app terġa' lura għall-verżjoni b'xejn. Jekk għandek il-verżjoni Full u taqleb għal Pro, tħallas biss id-differenza.</p>
+  <p class="note" style="margin:0">L-abbonament jiġġedded awtomatikament kull 4 xhur. Tista' tikkanċellah meta trid minn Google Play → Abbonamenti (Android) jew minn Settings → ismek → Abbonamenti (iPhone). Meta jintemm il-perjodu tal-abbonament, l-app terġa' lura għall-verżjoni b'xejn. Jekk għandek il-verżjoni Full u taqleb għal Pro, tħallas biss id-differenza.</p>
   <div class="hzrow" style="justify-content:flex-start"><label for="hzCode" style="flex:1;min-width:150px">Kodiċi ta' prova<input id="hzCode" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX"></label><button type="button" class="hzalt" id="hzCodeBtn" style="align-self:flex-end">Daħħal</button></div>
   <p class="note" id="hzMsg" style="margin:0;font-weight:600"></p>
   <div class="hzrow"><button type="button" class="hzalt" id="hzRestore">Irrestawra x-xiri</button><button type="button" id="hzClose">Agħlaq</button></div>
@@ -171,15 +171,17 @@ function setEnt(e){
   if(changed&&window.HZ_REFRESH)window.HZ_REFRESH();
 }
 
-// ---- Google Play billing (cordova-plugin-purchase)
+// ---- Google Play / App Store billing (cordova-plugin-purchase)
 let store=null,ready=false;
-const own=id=>{if(!store)return false;const p=store.get(id,CdvPurchase.Platform.GOOGLE_PLAY);return !!(p&&p.owned);};
+const IOS=()=>!!(window.Capacitor&&Capacitor.getPlatform&&Capacitor.getPlatform()==="ios");
+const PLAT=()=>IOS()?CdvPurchase.Platform.APPLE_APPSTORE:CdvPurchase.Platform.GOOGLE_PLAY;
+const own=id=>{if(!store)return false;const p=store.get(id,PLAT());return !!(p&&p.owned);};
 function compute(){
   const pro=own("pro_lifetime")||(own("full_lifetime")&&own("pro_upgrade_lifetime"))||own("sub_pro");
   const full=pro||own("full_lifetime")||own("sub_full");
   return pro?"pro":full?"full":"free";
 }
-const price=id=>{try{const p=store&&store.get(id,CdvPurchase.Platform.GOOGLE_PLAY),o=p&&p.getOffer(),ph=o&&o.pricingPhases&&o.pricingPhases[0];return (ph&&ph.price)||DEFAULT_PRICE[id];}catch(e){return DEFAULT_PRICE[id];}};
+const price=id=>{try{const p=store&&store.get(id,PLAT()),o=p&&p.getOffer(),ph=o&&o.pricingPhases&&o.pricingPhases[0];return (ph&&ph.price)||DEFAULT_PRICE[id];}catch(e){return DEFAULT_PRICE[id];}};
 function updatePaywall(){
   const fullL=own("full_lifetime"),subF=own("sub_full");
   $("hzCardFull").classList.toggle("on",ent==="full");$("hzCardPro").classList.toggle("on",ent==="pro");
@@ -191,22 +193,22 @@ function updatePaywall(){
   set("pro_month",have>=2?"Għandek":price("sub_pro")+(subF?" (upgrade)":""),have>=2||(fullL&&!subF));
 }
 async function order(id,extra){
-  const p=store&&store.get(id,CdvPurchase.Platform.GOOGLE_PLAY),o=p&&p.getOffer();
+  const p=store&&store.get(id,PLAT()),o=p&&p.getOffer();
   if(!o){msg("Il-prodott bħalissa mhux disponibbli. Iċċekkja l-konnessjoni mal-internet u erġa' pprova.");return;}
   const err=await o.order(extra);
   if(err&&err.code!==CdvPurchase.ErrorCode.PAYMENT_CANCELLED)msg("Ix-xiri ma setax jitlesta: "+(err.message||err.code));
 }
 document.querySelectorAll("[data-buy]").forEach(b=>b.addEventListener("click",async()=>{
-  if(!ready){msg(isNative()?"Il-ħanut għadu qed jitgħabba. Erġa' pprova fi ftit ħin.":"Tista' tixtri biss mill-app imniżżla minn Google Play.");return;}
+  if(!ready){msg(isNative()?"Il-ħanut għadu qed jitgħabba. Erġa' pprova fi ftit ħin.":"Tista' tixtri biss mill-app imniżżla mill-Play Store jew mill-App Store.");return;}
   msg("");const k=b.dataset.buy;
   if(k==="full_once")return order("full_lifetime");
   if(k==="pro_once")return order(own("full_lifetime")?"pro_upgrade_lifetime":"pro_lifetime");
   if(k==="full_month")return order("sub_full");
   if(k==="pro_month"){
     // Full subscriber moving to Pro: Google swaps the plan and charges only the difference
-    let extra;try{const tok=store.findInLocalReceipts&&store.findInLocalReceipts(store.get("sub_full",CdvPurchase.Platform.GOOGLE_PLAY));
+    let extra;try{const tok=store.findInLocalReceipts&&store.findInLocalReceipts(store.get("sub_full",PLAT()));
       const t=tok&&tok.transaction&&tok.transaction.purchaseToken;
-      if(own("sub_full")&&t)extra={googlePlay:{oldPurchaseToken:t,prorationMode:CdvPurchase.GooglePlay.ProrationMode.IMMEDIATE_AND_CHARGE_PRORATED_PRICE}};}catch(e){}
+      if(!IOS()&&own("sub_full")&&t)extra={googlePlay:{oldPurchaseToken:t,prorationMode:CdvPurchase.GooglePlay.ProrationMode.IMMEDIATE_AND_CHARGE_PRORATED_PRICE}};}catch(e){}
     return order("sub_pro",extra);}
 }));
 $("hzCodeBtn").addEventListener("click",()=>{
@@ -219,10 +221,10 @@ $("hzCodeBtn").addEventListener("click",()=>{
   setEnt(storeEnt);updatePaywall();msg("Il-kodiċi ġie aċċettat. Għandek aċċess għall-verżjoni Pro sal-"+dayStr(e)+".");
 });
 $("hzRestore").addEventListener("click",async()=>{
-  if(!ready){msg("Tista' tixtri biss mill-app imniżżla minn Google Play.");return;}
+  if(!ready){msg("Tista' tixtri biss mill-app imniżżla mill-Play Store jew mill-App Store.");return;}
   msg("Qed infittxu x-xiri tiegħek…");
   try{await store.restorePurchases();}catch(e){}
-  setEnt(compute());updatePaywall();msg(ent==="free"?"Ma nstab l-ebda xiri fuq dan il-kont ta' Google.":"Ix-xiri tiegħek ġie restawrat: "+(ent==="pro"?"Pro":"Full")+".");
+  setEnt(compute());updatePaywall();msg(ent==="free"?"Ma nstab l-ebda xiri fuq dan il-kont.":"Ix-xiri tiegħek ġie restawrat: "+(ent==="pro"?"Pro":"Full")+".");
 });
 
 function initStore(){
@@ -230,8 +232,8 @@ function initStore(){
   const {ProductType,Platform}=CdvPurchase;
   store=CdvPurchase.store;
   store.verbosity=CdvPurchase.LogLevel.WARNING;
-  store.register(Object.keys(PRODUCTS).map(id=>({id,type:ProductType.NON_CONSUMABLE,platform:Platform.GOOGLE_PLAY}))
-    .concat(Object.keys(SUBS).map(id=>({id,type:ProductType.PAID_SUBSCRIPTION,platform:Platform.GOOGLE_PLAY}))));
+  store.register(Object.keys(PRODUCTS).map(id=>({id,type:ProductType.NON_CONSUMABLE,platform:PLAT()}))
+    .concat(Object.keys(SUBS).map(id=>({id,type:ProductType.PAID_SUBSCRIPTION,platform:PLAT()}))));
   store.when()
     .approved(t=>t.finish())
     .finished(t=>{
@@ -240,7 +242,7 @@ function initStore(){
     })
     .productUpdated(()=>{if(ready){updatePaywall();}})
     .receiptUpdated(()=>{if(ready)setEnt(compute());});
-  store.initialize([Platform.GOOGLE_PLAY]).then(()=>{ready=true;setEnt(compute());updatePaywall();});
+  store.initialize([PLAT()]).then(()=>{ready=true;setEnt(compute());updatePaywall();});
 }
 applyTier();
 window.addEventListener("load",()=>setEnt(storeEnt));
