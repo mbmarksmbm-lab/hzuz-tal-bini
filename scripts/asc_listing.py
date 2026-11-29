@@ -12,7 +12,7 @@ LOCALE = "en-GB"
 SITE = "https://stupendous-puppy-6a5dfd.netlify.app/"
 
 SUBTITLE = "Stone arches & stairs, 1:1 moulds"
-KEYWORDS = "stone,arch,stairs,mason,limestone,mould,template,voussoir,DXF,CNC,Malta,Gozo,builder,staircase,spiral"
+KEYWORDS = "stone,arch,stairs,mason,limestone,mould,template,voussoir,DXF,CNC,Malta,Gozo,builder,spiral"
 PROMO = "Setting out for Maltese stone arches and stairs, with full-size PDF moulds and DXF files."
 DESCRIPTION = """Ħżuż tal-Bini works out the setting out of stone arches (ħnejjiet) and stairs (turġien) the way it is taught in the Maltese "Kors dwar is-Sengħa tal-Bini" course, and gives you full-size moulds ready to print. The app screens are in Maltese, with the trade's own terms.
 
@@ -68,19 +68,19 @@ call("PATCH", f"/v1/appInfos/{iid}", {"data": {"type": "appInfos", "id": iid, "r
 print("categories: Utilities / Productivity")
 age = call("GET", f"/v1/appInfos/{iid}/ageRatingDeclaration")
 if age and age.get("data"):
-    a = age["data"]; new = {}
+    a = age["data"]
+    print("age attributes now:", {k: v for k, v in a["attributes"].items()})
+    BOOL = {"gambling", "gamblingSimulated", "unrestrictedWebAccess", "lootBox", "messagingAndChat", "parentalControls",
+            "ageAssurance", "userGeneratedContent", "advertising", "healthOrWellnessTopics", "seventeenPlus"}
+    SKIP = {"kidsAgeBand", "ageRatingOverride", "ageRatingOverrideV2", "koreaAgeRatingOverride", "developerAgeRatingInfoUrl",
+            "gracRatingClassificationNumber", "gracRatingClassificationNumberV2"}
+    new = {}
     for k, v in a["attributes"].items():
-        if isinstance(v, bool) or v is None and k in ("gambling", "unrestrictedWebAccess", "lootBox", "messagingAndChat",
-                                                      "parentalControls", "ageAssurance", "userGeneratedContent", "advertising", "healthOrWellnessTopics"):
-            new[k] = False
-        elif isinstance(v, str) or v is None:
-            if k not in ("kidsAgeBand", "ageRatingOverride", "ageRatingOverrideV2", "koreaAgeRatingOverride", "developerAgeRatingInfoUrl"):
-                new[k] = "NONE"
-    r = call("PATCH", f"/v1/ageRatingDeclarations/{a['id']}", {"data": {"type": "ageRatingDeclarations", "id": a["id"], "attributes": new}})
-    if r is None:  # retry field by field to skip any the API does not accept
-        for k, v in new.items():
-            call("PATCH", f"/v1/ageRatingDeclarations/{a['id']}", {"data": {"type": "ageRatingDeclarations", "id": a["id"], "attributes": {k: v}}})
-    print("age rating: all none")
+        if k in SKIP: continue
+        if k in BOOL or isinstance(v, bool): new[k] = False
+        elif v is None or isinstance(v, str): new[k] = "NONE"
+    call("PATCH", f"/v1/ageRatingDeclarations/{a['id']}", {"data": {"type": "ageRatingDeclarations", "id": a["id"], "attributes": new}})
+    print("age rating sent")
 
 # ---------- version: description, keywords, URLs, copyright ----------
 ver = next(v for v in data(f"/v1/apps/{APP_ID}/appStoreVersions", {"filter[platform]": "IOS"}))
