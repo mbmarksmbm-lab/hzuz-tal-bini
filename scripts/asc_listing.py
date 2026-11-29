@@ -11,7 +11,7 @@ BASE = "https://api.appstoreconnect.apple.com"
 LOCALE = "en-GB"
 SITE = "https://stupendous-puppy-6a5dfd.netlify.app/"
 
-SUBTITLE = "Stone arches & stairs, 1:1 moulds"
+SUBTITLE = "Stone arches, stairs & moulds"
 KEYWORDS = "stone,arch,stairs,mason,limestone,mould,template,voussoir,DXF,CNC,Malta,Gozo,builder,spiral"
 PROMO = "Setting out for Maltese stone arches and stairs, with full-size PDF moulds and DXF files."
 DESCRIPTION = """Ħżuż tal-Bini works out the setting out of stone arches (ħnejjiet) and stairs (turġien) the way it is taught in the Maltese "Kors dwar is-Sengħa tal-Bini" course, and gives you full-size moulds ready to print. The app screens are in Maltese, with the trade's own terms.
@@ -79,8 +79,21 @@ if age and age.get("data"):
         if k in SKIP: continue
         if k in BOOL or isinstance(v, bool): new[k] = False
         elif v is None or isinstance(v, str): new[k] = "NONE"
-    call("PATCH", f"/v1/ageRatingDeclarations/{a['id']}", {"data": {"type": "ageRatingDeclarations", "id": a["id"], "attributes": new}})
-    print("age rating sent")
+    import re as _re
+    for attempt in range(8):  # Apple says which fields want true/false instead of NONE: switch them and retry
+        r = requests.patch(f"{BASE}/v1/ageRatingDeclarations/{a['id']}", headers={"Authorization": "Bearer " + tok(), "Content-Type": "application/json"},
+                           json={"data": {"type": "ageRatingDeclarations", "id": a["id"], "attributes": new}}, timeout=60)
+        if r.ok: print("age rating: done"); break
+        errs = r.json().get("errors", []); changed = False
+        for e in errs:
+            d = e.get("detail", ""); m = _re.search(r"attribute '(\w+)'", d)
+            if not m: continue
+            k = m.group(1)
+            if "Expected a BOOLEAN" in d: new[k] = False; changed = True
+            elif "Expected a STRING" in d or "NONE" in d: new[k] = "NONE"; changed = True
+            elif "must provide a value" in d: new[k] = False; changed = True
+            elif "cannot be set" in d: new.pop(k, None); changed = True
+        if not changed: print("!! age rating:", r.text[:600]); break
 
 # ---------- version: description, keywords, URLs, copyright ----------
 ver = next(v for v in data(f"/v1/apps/{APP_ID}/appStoreVersions", {"filter[platform]": "IOS"}))
