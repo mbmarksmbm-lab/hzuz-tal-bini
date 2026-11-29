@@ -165,7 +165,7 @@ h2{font-size:1.05rem;margin:0 0 8px;text-transform:uppercase;letter-spacing:.06e
 
   <section class="panel" id="pdfPanel" hidden>
     <h2>PDF u DXF</h2>
-    <p class="note" style="margin:0 0 10px">Moll wieħed għal kull forma ta' samrott, 1:1: samrotti li huma l-istess, jaqsmu l-istess moll (fil-kumpass, tal-vojt u tal-kalament, moll wieħed għal kollha; fl-oħrajn wieħed għal kull par u wieħed għall-ġonta). Il-karta (A4, A3 jew A2) tintgħażel skont id-daqs. Minn fuq il-printer agħżel "Actual size" jew 100%, mhux "Fit to page". Kull paġna għandha linja ta' 100 mm biex tiċċekkja l-iskala. Id-DXF jinżel f'file .zip: fih il-ħnejja kollha u moll f'kull file, 1:1 fl-unità magħżula, għall-AutoCAD jew għas-CNC.</p>
+    <p class="note" style="margin:0 0 10px">Moll wieħed għal kull forma ta' samrott, 1:1: samrotti li huma l-istess, jaqsmu l-istess moll (fil-kumpass, tal-vojt u tal-kalament, moll wieħed għal kollha; fl-oħrajn wieħed għal kull par u wieħed għall-ġonta). Il-karta (A4, A3 jew A2) tintgħażel skont id-daqs. Minn fuq il-printer agħżel "Actual size" jew 100%, mhux "Fit to page". Kull paġna għandha linja ta' 100 mm biex tiċċekkja l-iskala. Id-DXF jinżel f'file .zip: fih il-ħnejja kollha u moll f'kull file, 1:1 f'millimetri, għall-AutoCAD jew għas-CNC.</p>
     <div class="pdfrow"><button id="pdfBtn" type="button">Niżżel il-PDF</button><button id="dxfBtn" type="button">Niżżel id-DXF</button><span id="pdfMsg" class="note"></span></div>
   </section>
 
@@ -218,7 +218,7 @@ h2{font-size:1.05rem;margin:0 0 8px;text-transform:uppercase;letter-spacing:.06e
 
   <section class="panel" id="sPdfPanel" hidden>
     <h2>PDF u DXF</h2>
-    <p class="note" style="margin:0 0 10px">Il-PDF fih il-moll tal-iskaluna 1:1 (fit-tar-raġġ, fl-elissi u fil-garigor, moll għal kull forma differenti). Moll akbar minn A2 jinqasam fuq diversi folji A2 li jirkbu fuq xulxin. Stampa "Actual size" jew 100%, mhux "Fit to page". Id-DXF jinżel f'.zip: it-taraġ kollu (ġenb jew pjanta) u l-moll(ijiet), 1:1 fl-unità magħżula.</p>
+    <p class="note" style="margin:0 0 10px">Il-PDF fih il-moll tal-iskaluna 1:1 (fit-tar-raġġ, fl-elissi u fil-garigor, moll għal kull forma differenti). Moll akbar minn A2 jinqasam fuq diversi folji A2 li jirkbu fuq xulxin. Stampa "Actual size" jew 100%, mhux "Fit to page". Id-DXF jinżel f'.zip: it-taraġ kollu (ġenb jew pjanta) u l-moll(ijiet), 1:1 f'millimetri.</p>
     <label for="sPaper" style="max-width:340px;margin:0 0 10px">Karta għall-mollijiet kbar
       <select id="sPaper"><option value="a2">Folji A2 (moll kbir jinqasam fuq diversi folji)</option><option value="roll">Plotter (romblu ta' 914 mm, il-moll kollu fuq paġna waħda)</option></select></label>
     <div class="pdfrow"><button id="sPdfBtn" type="button">Niżżel il-PDF</button><button id="sDxfBtn" type="button">Niżżel id-DXF</button><span id="sPdfMsg" class="note"></span></div>
@@ -740,7 +740,7 @@ async function makePdf(){
 const ascii=t=>String(t).replace(/[ħĦ]/g,c=>c==="ħ"?"h":"H").replace(/[ġĠ]/g,c=>c==="ġ"?"g":"G").replace(/[ċĊ]/g,c=>c==="ċ"?"c":"C").replace(/[żŻ]/g,c=>c==="ż"?"z":"Z")
   .replace(/½/g," 1/2").replace(/¼/g," 1/4").replace(/¾/g," 3/4").replace(/⅛/g," 1/8").replace(/⅜/g," 3/8").replace(/⅝/g," 5/8").replace(/⅞/g," 7/8").replace(/⅓/g," 1/3")
   .replace(/([⁰¹²³⁴⁵⁶⁷⁸⁹]+)⁄([₀₁₂₃₄₅₆₇₈₉]+)/g,(m,a,b)=>" "+[...a].map(c=>"⁰¹²³⁴⁵⁶⁷⁸⁹".indexOf(c)).join("")+"/"+[...b].map(c=>"₀₁₂₃₄₅₆₇₈₉".indexOf(c)).join("")).replace(/[^\x20-\x7e]/g,"").replace(/  +/g," ");
-const N6=v=>(+v).toFixed(5);
+let DXF_K=1;const N6=v=>(+v*DXF_K).toFixed(5);
 function dPoly(pts,layer,closed){
   return "0\nPOLYLINE\n8\n"+layer+"\n66\n1\n70\n"+(closed?1:0)+"\n10\n0\n20\n0\n30\n0\n"+
     pts.map(p=>"0\nVERTEX\n8\n"+layer+"\n10\n"+N6(p[0])+"\n20\n"+N6(p[1])+"\n30\n0\n").join("")+"0\nSEQEND\n8\n"+layer+"\n";
@@ -748,10 +748,10 @@ function dPoly(pts,layer,closed){
 const dLine=(p,q,layer)=>"0\nLINE\n8\n"+layer+"\n10\n"+N6(p[0])+"\n20\n"+N6(p[1])+"\n30\n0\n11\n"+N6(q[0])+"\n21\n"+N6(q[1])+"\n31\n0\n";
 const dCircle=(p,r,layer)=>"0\nCIRCLE\n8\n"+layer+"\n10\n"+N6(p[0])+"\n20\n"+N6(p[1])+"\n30\n0\n40\n"+N6(r)+"\n";
 const dText=(p,h,t,layer)=>"0\nTEXT\n8\n"+layer+"\n10\n"+N6(p[0])+"\n20\n"+N6(p[1])+"\n30\n0\n40\n"+N6(h)+"\n1\n"+ascii(t)+"\n";
-const dDoc=(ents,unit)=>"0\nSECTION\n2\nHEADER\n9\n$ACADVER\n1\nAC1009\n9\n$INSUNITS\n70\n"+(unit!=="in"?4:1)+"\n0\nENDSEC\n0\nSECTION\n2\nENTITIES\n"+ents.join("")+"0\nENDSEC\n0\nEOF\n";
+const dDoc=(ents,unit)=>"0\nSECTION\n2\nHEADER\n9\n$ACADVER\n1\nAC1009\n9\n$INSUNITS\n70\n4\n0\nENDSEC\n0\nSECTION\n2\nENTITIES\n"+ents.join("")+"0\nENDSEC\n0\nEOF\n";
 async function makeDxfZip(){
   const L=window.LAST;if(!L)throw new Error("no data");
-  const zip=new JSZip(), u=L.unit, th=u!=="in"?8:0.3, ents=[];
+  const zip=new JSZip(), u=L.unit, th=u!=="in"?8:0.3, ents=[];DXF_K=u==="in"?25.4:1;
   L.S.forEach(s=>{ents.push(dPoly(s.poly,"SAMROTTI",true));
     ents.push(dText([(s.midIn[0]+s.midOut[0])/2,(s.midIn[1]+s.midOut[1])/2],th*1.5,String(s.i+1),"NUMRI"));});
   L.g.points.forEach(p=>{ents.push(dCircle([p.x,p.y],th*0.3,"CENTRI"));ents.push(dText([p.x+th*0.5,p.y-th*1.5],th,p.n,"CENTRI"));});
@@ -1293,7 +1293,7 @@ async function stairPdf(){
 }
 async function stairDxf(){
   const L=window.SLAST;if(!L)throw new Error("no data");
-  const zip=new JSZip(),u=L.unit,th=u!=="in"?8:0.3,ents=[];
+  const zip=new JSZip(),u=L.unit,th=u!=="in"?8:0.3,ents=[];DXF_K=u==="in"?25.4:1;
   L.cad.polys.forEach(o=>ents.push(dPoly(o.pts,o.layer,!!o.closed)));
   L.cad.circles.forEach(o=>ents.push(dCircle(o.c,o.r,o.layer)));
   L.cad.texts.forEach(o=>ents.push(dText(o.p,o.h||th,o.t,o.layer||"NOTI")));
