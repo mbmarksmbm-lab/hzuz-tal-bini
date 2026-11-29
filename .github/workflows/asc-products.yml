@@ -1,0 +1,21 @@
+name: App Store products
+
+on:
+  workflow_dispatch:
+
+jobs:
+  products:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install "pyjwt[crypto]" requests
+      - name: Create or update in-app products
+        env:
+          ASC_KEY_ID: PT6JY7H2LH
+          ASC_ISSUER_ID: 3fdc694c-e53f-43f1-bee1-37ec04ba209e
+          APP_ID: "6840712299"
+          ASC_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: python scripts/asc_products.py
