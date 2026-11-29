@@ -40,12 +40,12 @@ def pick_point(points, want):
 
 ONE_TIME = [
     ("full_lifetime", "Full – lifetime", "Full – for life", "All arches and 1:1 PDF moulds, no ads. Pay once.", 200),
-    ("pro_lifetime", "Pro – lifetime", "Pro – for life", "Everything in Full plus staircases and DXF files. Pay once.", 300),
+    ("pro_lifetime", "Pro – lifetime", "Pro – for life", "Full plus staircases and DXF files. Pay once.", 300),
     ("pro_upgrade_lifetime", "Full to Pro upgrade", "Upgrade to Pro", "For Full owners: adds staircases and DXF files.", 100),
 ]
 SUBS = [
-    ("sub_full", "Full – every 3 months", "Full", "All arches and 1:1 PDF moulds, no ads. Renews every 3 months.", 25, 2),
-    ("sub_pro", "Pro – every 3 months", "Pro", "Everything in Full plus staircases and DXF files. Renews every 3 months.", 35, 1),
+    ("sub_full", "Full – every 3 months", "Full", "All arches and 1:1 PDF moulds, no ads.", 25, 2),
+    ("sub_pro", "Pro – every 3 months", "Pro", "Full plus staircases and DXF files.", 35, 1),
 ]
 
 territories = [t["id"] for t in all_pages("/v1/territories")]
