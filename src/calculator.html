@@ -165,8 +165,8 @@ h2{font-size:1.05rem;margin:0 0 8px;text-transform:uppercase;letter-spacing:.06e
 
   <section class="panel" id="pdfPanel" hidden>
     <h2>PDF u DXF</h2>
-    <p class="note" style="margin:0 0 10px">Moll wieħed għal kull forma ta' samrott, 1:1: samrotti li huma l-istess, jaqsmu l-istess moll (fil-kumpass, tal-vojt u tal-kalament, moll wieħed għal kollha; fl-oħrajn wieħed għal kull par u wieħed għall-ġonta). Il-karta (A4, A3 jew A2) tintgħażel skont id-daqs. Minn fuq il-printer agħżel "Actual size" jew 100%, mhux "Fit to page". Kull paġna għandha linja ta' 100 mm biex tiċċekkja l-iskala. Id-DXF jinżel f'file .zip: fih il-ħnejja kollha u moll f'kull file, 1:1 f'millimetri, għall-AutoCAD jew għas-CNC. Fih ukoll fajl LASER b'moll għal kull samrott: l-aħmar jinqata', il-blu jinkiteb biss (in-numru u salib ta' 10 cm għal-livell u ċ-ċomb).</p>
-    <div class="pdfrow"><button id="pdfBtn" type="button">Niżżel il-PDF</button><button id="dxfBtn" type="button">Niżżel id-DXF</button><span id="pdfMsg" class="note"></span></div>
+    <p class="note" style="margin:0 0 10px">Moll wieħed għal kull forma ta' samrott, 1:1: samrotti li huma l-istess, jaqsmu l-istess moll (fil-kumpass, tal-vojt u tal-kalament, moll wieħed għal kollha; fl-oħrajn wieħed għal kull par u wieħed għall-ġonta). Il-karta (A4, A3 jew A2) tintgħażel skont id-daqs. Minn fuq il-printer agħżel "Actual size" jew 100%, mhux "Fit to page". Kull paġna għandha linja ta' 100 mm biex tiċċekkja l-iskala. Id-DXF jinżel f'file .zip: fih il-ħnejja kollha u moll f'kull file, 1:1 f'millimetri, għall-AutoCAD jew għas-CNC.</p>
+    <div class="pdfrow"><button id="pdfBtn" type="button">Niżżel il-PDF</button><button id="dxfBtn" type="button">Niżżel id-DXF</button><button id="laserBtn" type="button" hidden>Fajl tal-laser</button><span id="pdfMsg" class="note"></span></div>
   </section>
 
   <section class="panel">
@@ -722,14 +722,6 @@ async function makePdf0(){
     doc.setLineDashPattern([],0);
     doc.setDrawColor(0);doc.setLineWidth(0.35);
     for(let j=0;j<P.length;j++){const a=T(P[j]),b=T(P[(j+1)%P.length]);doc.line(a[0],a[1],b[0],b[1]);}
-    if(crossOK(L,gr)){ // 10 cm level/plumb cross: horizontal = spirit level, vertical = plumb line, arrow points up
-      const X=levelCross(polyCentroid(P),best.ex,best.ey,50);
-      doc.setDrawColor(30,90,200);doc.setLineWidth(0.3);
-      X.segs.forEach(([p1,p2])=>{const a=T(p1),b=T(p2);doc.line(a[0],a[1],b[0],b[1]);});
-      const lv=T(X.level),pb=T(X.plumb);
-      tImg(doc,"LIVELL",lv[0],lv[1]-3.5,2.8);tImg(doc,"ĊOMB",pb[0],pb[1]-1.5,2.8);
-      doc.setDrawColor(0);
-    }
     const title=gr.title;
     const jt=Math.abs(s.j0-s.j1)>0.02*L.t?fmt(s.j0,L.unit)+" → "+fmt(s.j1,L.unit):fmt((s.j0+s.j1)/2,L.unit);
     tImg(doc,title,M,M,6,{bold:true});
@@ -749,8 +741,6 @@ async function makePdf0(){
 }
 // ---------- level / plumb cross (10 cm) ----------
 // A mould shared by stones at different angles (e.g. ħnejja kumpass) gets no cross: it would be right for one stone only.
-// right for every piece only if the mould is used once, or for a pair where the card is turned over (the cross turns with it)
-const crossOK=(L,gr)=>gr.count===1||(gr.count===2&&gr.flip);
 function polyCentroid(P){let a=0,cx=0,cy=0;for(let i=0;i<P.length;i++){const [x0,y0]=P[i],[x1,y1]=P[(i+1)%P.length],f=x0*y1-x1*y0;a+=f;cx+=(x0+x1)*f;cy+=(y0+y1)*f;}
   if(Math.abs(a)<1e-9){const n=P.length;return [P.reduce((t,p)=>t+p[0],0)/n,P.reduce((t,p)=>t+p[1],0)/n];}return [cx/(3*a),cy/(3*a)];}
 // returns line segments (in mould coordinates) for a cross whose arms are half-length r, plus an arrow on the plumb arm pointing up
@@ -823,10 +813,19 @@ function laserDoc(L,items,u){
   for(let k=0;k<=sheet;k++){const oy=k*(SH+100*MM);e.push(dPoly([[0,oy],[SW,oy],[SW,oy+SH],[0,oy+SH]],"FOLJU_1300x900",true,8));}
   return dDoc(e,u);
 }
+// Owner only (mould-cutting orders): one mould per voussoir with its 10 cm level/plumb cross.
+async function makeLaserDxf(){EXPORT_MM=true;try{
+  const L=window.LAST;if(!L)throw new Error("no data");const u=L.unit;DXF_K=u==="in"?25.4:1;const it=[];
+  L.S.forEach(st=>{const b=orient(st,1);let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;b.P.forEach(([x,y])=>{x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)});
+    const key=L.sym&&L.n%2===1&&st.i+1===(L.n+1)/2;
+    it.push({label:"SAMROTT "+(st.i+1)+"/"+L.n+(key?" GONTA":""),cross:true,P:b.P.map(([x,y])=>[x-x0,y-y0]),W:x1-x0,H:y1-y0,b,x0,y0});});
+  return new Blob([laserDoc(L,it,u)],{type:"application/dxf"});
+}finally{EXPORT_MM=false;}}
+const OWNER=(()=>{try{if(location.hash==="#laser")localStorage.setItem("hzOwner","1");return localStorage.getItem("hzOwner")==="1";}catch(e){return location.hash==="#laser";}})();
 async function makeDxfZip(){EXPORT_MM=true;try{return await makeDxfZip0();}finally{EXPORT_MM=false;}}
 async function makeDxfZip0(){
   const L=window.LAST;if(!L)throw new Error("no data");
-  const zip=new JSZip(), u=L.unit, th=u!=="in"?8:0.3, ents=[], lasers=[];DXF_K=u==="in"?25.4:1;
+  const zip=new JSZip(), u=L.unit, th=u!=="in"?8:0.3, ents=[];DXF_K=u==="in"?25.4:1;
   L.S.forEach(s=>{ents.push(dPoly(s.poly,"SAMROTTI",true));
     ents.push(dText([(s.midIn[0]+s.midOut[0])/2,(s.midIn[1]+s.midOut[1])/2],th*1.5,String(s.i+1),"NUMRI"));});
   L.g.points.forEach(p=>{ents.push(dCircle([p.x,p.y],th*0.3,"CENTRI"));ents.push(dText([p.x+th*0.5,p.y-th*1.5],th,p.n,"CENTRI"));});
@@ -846,17 +845,9 @@ async function makeDxfZip0(){
       dText([0,H+th*0.8],th,"Dwella "+fmt(s.dwella,u)+" - Ingroppa "+fmt(s.ext,u)+" - Vaza "+fmtUp(W,u)+" x "+fmtUp(H,u),"NOTI"),
       dText([b.mi[0]-x0,b.mi[1]-y0-th*1.6],th*0.8,"DWELLA","NOTI"),dText([b.mo[0]-x0,b.mo[1]-y0+th*0.6],th*0.8,"INGROPPA","NOTI")];
     if(L.note)e.push(dText([0,-th*1.6],th,L.note,"NOTI"));
-    const MM=u==="in"?1/25.4:1;
-    if(crossOK(L,gr)){const c0=polyCentroid(P),X=levelCross(c0,b.ex,b.ey,50*MM);
-      X.segs.forEach(([p1,p2])=>e.push(dLine(p1,p2,"LIVELL_COMB",5)));
-      e.push(dText(X.level,th*0.8,"LIVELL","LIVELL_COMB"),dText(X.plumb,th*0.8,"COMB","LIVELL_COMB"));}
     zip.file("moll_"+String(i+1).padStart(2,"0")+".dxf",dDoc(e,u));
   });
-  // laser: one mould per voussoir, so every piece carries its own level/plumb cross and number
-  L.S.forEach(st=>{const b=orient(st,1);let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;b.P.forEach(([x,y])=>{x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)});
-    const key=L.sym&&L.n%2===1&&st.i+1===(L.n+1)/2;
-    lasers.push({label:"SAMROTT "+(st.i+1)+"/"+L.n+(key?" GONTA":""),cross:true,P:b.P.map(([x,y])=>[x-x0,y-y0]),W:x1-x0,H:y1-y0,b,x0,y0});});
-  zip.file("LASER_mollijiet_kollha.dxf",laserDoc(L,lasers,u));
+
   return zip.generateAsync({type:"blob",compression:"DEFLATE"});
 }
 
@@ -895,6 +886,10 @@ async function makeDxfZip0(){
       msg.textContent=c==="declined"?"":c==="rate_limited"?"Stenna ftit u erġa' pprova.":"Il-fajl DXF ma tniżżilx. "+(e&&e.message||"");
     }finally{btn.disabled=!window.LAST;}
   });
+  if(OWNER){$("laserBtn").hidden=false;$("laserBtn").addEventListener("click",async()=>{
+    const msg=$("pdfMsg");try{const L=window.LAST;if(!L)return;
+      await dl.save({filename:"LASER_"+L.type+"_"+L.n+"_samrotti.dxf",data:await makeLaserDxf()});msg.textContent="Il-fajl tal-laser tniżżel.";}
+    catch(e){msg.textContent=e&&e.code==="declined"?"":"Il-fajl tal-laser ma tniżżilx. "+(e&&e.message||"");}});}
   $("sPdfPanel").hidden=false;
   const wire=(id,make,name,what)=>$(id).addEventListener("click",async()=>{
     const feat=id==="sDxfBtn"?"dxf":"pdf";if(!allow(feat)){paywall(feat==="dxf"?"pro":"full");return;}
