@@ -31,5 +31,7 @@ jobs:
             listing) python scripts/asc_listing.py ;;
             testflight) python scripts/asc_testflight.py ;;
             status) python scripts/asc_status.py ;;
+            prepare) python scripts/asc_submit.py ;;
+            submit) SUBMIT=yes python scripts/asc_submit.py ;;
             *) python scripts/asc_products.py ;;
           esac
