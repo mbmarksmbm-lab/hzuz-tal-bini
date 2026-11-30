@@ -128,7 +128,7 @@ for pid, ref, name, desc, price, level in SUBS:
         if any(abs(float(h) - float(pp["attributes"]["customerPrice"])) < 0.005 for h in have):
             print("   price already", pp["attributes"]["customerPrice"]); continue
         import datetime
-        start = (datetime.date.today() + datetime.timedelta(days=1)).isoformat()  # change from tomorrow; current subscribers keep their price
+        start = (datetime.date.today() + datetime.timedelta(days=2)).isoformat()  # change from the day after tomorrow (Apple minimum); current subscribers keep their price
         print("   changing price from", have, "starting", start)
     eq = all_pages(f"/v1/subscriptionPricePoints/{pp['id']}/equalizations", {"include": "territory"})
     allpts = [(TERR, pp["id"])] + [(e["relationships"]["territory"]["data"]["id"], e["id"]) for e in eq
