@@ -780,45 +780,74 @@ const dLine=(p,q,layer,col)=>"0\nLINE\n8\n"+layer+"\n"+(col?"62\n"+col+"\n":"")+
 const dCircle=(p,r,layer)=>"0\nCIRCLE\n8\n"+layer+"\n10\n"+N6(p[0])+"\n20\n"+N6(p[1])+"\n30\n0\n40\n"+N6(r)+"\n";
 const dText=(p,h,t,layer)=>"0\nTEXT\n8\n"+layer+"\n10\n"+N6(p[0])+"\n20\n"+N6(p[1])+"\n30\n0\n40\n"+N6(h)+"\n1\n"+ascii(t)+"\n";
 const dDoc=(ents,unit)=>"0\nSECTION\n2\nHEADER\n9\n$ACADVER\n1\nAC1009\n9\n$INSUNITS\n70\n4\n0\nENDSEC\n0\nSECTION\n2\nENTITIES\n"+ents.join("")+"0\nENDSEC\n0\nEOF\n";
-// One file for the laser: every mould laid out on 1300 x 900 mm sheets.
-// Red (colour 1, layer QATGHA) = cut through; blue (colour 5, layer MARKA) = mark only (labels and the level/plumb cross).
+// One file for the laser: every mould laid out on the laser bed (NEJE Max 4 V2: 720 x 450 mm).
+// Red (colour 1, layer QATGHA) = cut through; blue (colour 5, layer MARKA) = mark only (labels, level/plumb cross, joining ticks).
+const BED_W=720,BED_H=450;
 function laserDoc(L,items,u){
-  const MM=u==="in"?1/25.4:1,SW=1300*MM,SH=900*MM,G=10*MM,ch=5*MM,e=[];
+  const MM=u==="in"?1/25.4:1,SW=BED_W*MM,SH=BED_H*MM,G=10*MM,ch=5*MM,e=[];
   let x=G,y=G,row=0,sheet=0;
   const shift=(pts,dx,dy)=>pts.map(([a,b])=>[a+dx,b+dy]);
+  const put=(t,cx,cy,h)=>strokeText(t,[cx-ascii(t).length*h/2,cy],h,[1,0]).forEach(pl=>e.push(dPoly(pl,"MARKA",false,5)));
   items.forEach(it=>{
     if(x+it.W+G>SW&&x>G){x=G;y+=row+G;row=0;}
     if(y+it.H+G>SH&&y>G){sheet++;x=G;y=G;row=0;}
-    const ox=x,oy=y+sheet*(SH+100*MM);
-    const P=shift(it.P,ox,oy);
-    e.push(dPoly(P,"QATGHA",true,1));
-    const c0=polyCentroid(P),lab=it.label;
-    // text along the mould's horizontal, centred just above the middle
-    const tw=t=>ascii(t).length*ch;
-    const put=(t,cx,cy,h)=>strokeText(t,[cx-ascii(t).length*h/2,cy],h,[1,0]).forEach(pl=>e.push(dPoly(pl,"MARKA",false,5)));
-    if(it.cross){
-      const X=levelCross(c0,it.b.ex,it.b.ey,50*MM);
+    const ox=x,oy=y+sheet*(SH+100*MM),T=p=>[p[0]+ox,p[1]+oy];
+    e.push(dPoly(shift(it.P,ox,oy),"QATGHA",true,1));
+    const c0=T(polyCentroid(it.P)),small=Math.min(it.W,it.H)<130*MM;
+    if(it.cross&&!small){
+      const X=levelCross(c0,it.ex,it.ey,Math.min(50*MM,it.H*0.3));
       X.segs.forEach(([p1,p2])=>e.push(dLine(p1,p2,"MARKA",5)));
       strokeText("LIVELL",[X.level[0],X.level[1]],ch*0.7,X.h).forEach(pl=>e.push(dPoly(pl,"MARKA",false,5)));
       strokeText("COMB",[X.plumb[0],X.plumb[1]],ch*0.7,X.v).forEach(pl=>e.push(dPoly(pl,"MARKA",false,5)));
-      put(lab,c0[0],c0[1]-55*MM-ch,ch);
-    } else put(lab,c0[0],c0[1],ch);
-    if(L.note)put(L.note,c0[0],c0[1]-55*MM-ch*2.8,ch*0.8);
-    const mi=[it.b.mi[0]-it.x0+ox,it.b.mi[1]-it.y0+oy],mo=[it.b.mo[0]-it.x0+ox,it.b.mo[1]-it.y0+oy];
-    const dv=[(mo[0]-mi[0]),(mo[1]-mi[1])],dl=Math.hypot(dv[0],dv[1])||1;
-    put("DWELLA",mi[0]+dv[0]/dl*8*MM,mi[1]+dv[1]/dl*8*MM,ch*0.7);
-    put("INGROPPA",mo[0]-dv[0]/dl*12*MM,mo[1]-dv[1]/dl*12*MM,ch*0.7);
+      put(it.label,c0[0],c0[1]-Math.min(55*MM,it.H*0.35)-ch,ch);
+    } else put(it.label,c0[0],c0[1],ch);
+    if(L.note&&!it.part)put(L.note,c0[0],c0[1]-55*MM-ch*2.8,ch*0.8);
+    if(it.mi&&it.mo){const mi=T(it.mi),mo=T(it.mo),dv=[mo[0]-mi[0],mo[1]-mi[1]],dl=Math.hypot(dv[0],dv[1])||1;
+      put("DWELLA",mi[0]+dv[0]/dl*8*MM,mi[1]+dv[1]/dl*8*MM,ch*0.7);
+      put("INGROPPA",mo[0]-dv[0]/dl*12*MM,mo[1]-dv[1]/dl*12*MM,ch*0.7);}
+    (it.ticks||[]).forEach(([p1,p2])=>e.push(dLine(T(p1),T(p2),"MARKA",5)));
+    (it.joinTxt||[]).forEach(([t,p])=>put(t,T(p)[0],T(p)[1],ch*0.7));
     x+=it.W+G;row=Math.max(row,it.H);
   });
-  for(let k=0;k<=sheet;k++){const oy=k*(SH+100*MM);e.push(dPoly([[0,oy],[SW,oy],[SW,oy+SH],[0,oy+SH]],"FOLJU_1300x900",true,8));}
+  for(let k=0;k<=sheet;k++){const oy=k*(SH+100*MM);e.push(dPoly([[0,oy],[SW,oy],[SW,oy+SH],[0,oy+SH]],"FOLJU_"+BED_W+"x"+BED_H,true,8));}
   return dDoc(e,u);
 }
+// keep the part of polygon P with a*x+b*y <= c (Sutherland–Hodgman, one edge)
+function clipHalf(P,a,b,c){const out=[],f=p=>a*p[0]+b*p[1]-c;
+  for(let i=0;i<P.length;i++){const p=P[i],q=P[(i+1)%P.length],fp=f(p),fq=f(q);
+    if(fp<=0)out.push(p);
+    if((fp<0&&fq>0)||(fp>0&&fq<0)){const t=fp/(fp-fq);out.push([p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t]);}}
+  return out;}
 // Owner only (mould-cutting orders): one mould per voussoir with its 10 cm level/plumb cross.
+// A mould is turned to fit the bed; if it still doesn't fit it is cut into pieces with blue joining ticks.
 async function makeLaserDxf(){EXPORT_MM=true;try{
   const L=window.LAST;if(!L)throw new Error("no data");const u=L.unit;DXF_K=u==="in"?25.4:1;const it=[];
-  L.S.forEach(st=>{const b=orient(st,1);let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;b.P.forEach(([x,y])=>{x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)});
-    const key=L.sym&&L.n%2===1&&st.i+1===(L.n+1)/2;
-    it.push({label:"SAMROTT "+(st.i+1)+"/"+L.n+(key?" GONTA":""),cross:true,P:b.P.map(([x,y])=>[x-x0,y-y0]),W:x1-x0,H:y1-y0,b,x0,y0});});
+  const MM=u==="in"?1/25.4:1,MW=(BED_W-20)*MM,MH=(BED_H-20)*MM;
+  const bbox=P=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;P.forEach(([x,y])=>{x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)});return {x0,y0,x1,y1,W:x1-x0,H:y1-y0};};
+  L.S.forEach(st=>{const b=orient(st,1);
+    const key=L.sym&&L.n%2===1&&st.i+1===(L.n+1)/2,label="SAMROTT "+(st.i+1)+"/"+L.n+(key?" GONTA":"");
+    // try angles from 0 outwards; first one that fits the bed wins
+    let pick=null;
+    for(let d=0;d<=90&&!pick;d+=1)for(const a of d?[d,-d]:[0]){const q=a*Math.PI/180,c=Math.cos(q),s=Math.sin(q),R=([x,y])=>[x*c-y*s,x*s+y*c];
+      const P=b.P.map(R),bb=bbox(P);if(bb.W<=MW&&bb.H<=MH){pick={R,P,bb};break;}}
+    if(!pick){const P=b.P,bb=bbox(P);pick={R:p=>p,P,bb};}
+    const R=pick.R,bb=pick.bb,sh=p=>[p[0]-bb.x0,p[1]-bb.y0];
+    const base={cross:true,ex:R(b.ex),ey:R(b.ey),mi:sh(R(b.mi)),mo:sh(R(b.mo))};
+    const P0=pick.P.map(sh);
+    if(bb.W<=MW&&bb.H<=MH){it.push(Object.assign({label,P:P0,W:bb.W,H:bb.H},base));return;}
+    // too long: cut across its length into equal pieces
+    const k=Math.ceil(bb.W/MW),step=bb.W/k,TL=15*MM;
+    for(let j=0;j<k;j++){let P=P0;if(j>0)P=clipHalf(P,-1,0,-j*step);if(j<k-1)P=clipHalf(P,1,0,(j+1)*step);
+      const pb=bbox(P),ticks=[],joinTxt=[];
+      const edge=(xe,dir,txt)=>{const ys=P.filter(p=>Math.abs(p[0]-xe)<1e-4).map(p=>p[1]);if(ys.length<2)return;const ya=Math.min(...ys),yb=Math.max(...ys);
+        [1/3,2/3].forEach(f=>{const yy=ya+(yb-ya)*f;ticks.push([[xe,yy],[xe+dir*TL,yy]]);});joinTxt.push([txt,[xe+dir*TL*1.6,(ya+yb)/2+(yb-ya)*0.05]]);};
+      if(j>0)edge(j*step,1,"<"+j);
+      if(j<k-1)edge((j+1)*step,-1,(j+2)+">");
+      const S=p=>[p[0]-pb.x0,p[1]-pb.y0],inside=pt=>pt[0]>=pb.x0-1e-6&&pt[0]<=pb.x1+1e-6;
+      it.push({label:label+" ("+(j+1)+"/"+k+")",part:true,P:P.map(S),W:pb.W,H:pb.H,cross:j===Math.floor((k-1)/2),ex:base.ex,ey:base.ey,
+        mi:inside(base.mi)?S(base.mi):null,mo:inside(base.mo)?S(base.mo):null,
+        ticks:ticks.map(([p1,p2])=>[S(p1),S(p2)]),joinTxt:joinTxt.map(([t,p])=>[t,S(p)])});}
+  });
   return new Blob([laserDoc(L,it,u)],{type:"application/dxf"});
 }finally{EXPORT_MM=false;}}
 const OWNER=(()=>{try{if(location.hash==="#laser")localStorage.setItem("hzOwner","1");return localStorage.getItem("hzOwner")==="1";}catch(e){return location.hash==="#laser";}})();
