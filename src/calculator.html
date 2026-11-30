@@ -165,7 +165,7 @@ h2{font-size:1.05rem;margin:0 0 8px;text-transform:uppercase;letter-spacing:.06e
 
   <section class="panel" id="pdfPanel" hidden>
     <h2>PDF u DXF</h2>
-    <p class="note" style="margin:0 0 10px">Moll wieħed għal kull forma ta' samrott, 1:1: samrotti li huma l-istess, jaqsmu l-istess moll (fil-kumpass, tal-vojt u tal-kalament, moll wieħed għal kollha; fl-oħrajn wieħed għal kull par u wieħed għall-ġonta). Il-karta (A4, A3 jew A2) tintgħażel skont id-daqs. Minn fuq il-printer agħżel "Actual size" jew 100%, mhux "Fit to page". Kull paġna għandha linja ta' 100 mm biex tiċċekkja l-iskala. Id-DXF jinżel f'file .zip: fih il-ħnejja kollha u moll f'kull file, 1:1 f'millimetri, għall-AutoCAD jew għas-CNC.</p>
+    <p class="note" style="margin:0 0 10px">Moll wieħed għal kull forma ta' samrott, 1:1: samrotti li huma l-istess, jaqsmu l-istess moll (fil-kumpass, tal-vojt u tal-kalament, moll wieħed għal kollha; fl-oħrajn wieħed għal kull par u wieħed għall-ġonta). Il-karta (A4, A3 jew A2) tintgħażel skont id-daqs. Minn fuq il-printer agħżel "Actual size" jew 100%, mhux "Fit to page". Kull paġna għandha linja ta' 100 mm biex tiċċekkja l-iskala. Id-DXF jinżel f'file .zip: fih il-ħnejja kollha u moll f'kull file, 1:1 f'millimetri, għall-AutoCAD jew għas-CNC. Fih ukoll fajl LASER b'moll għal kull samrott: l-aħmar jinqata', il-blu jinkiteb biss (in-numru u salib ta' 10 cm għal-livell u ċ-ċomb).</p>
     <div class="pdfrow"><button id="pdfBtn" type="button">Niżżel il-PDF</button><button id="dxfBtn" type="button">Niżżel id-DXF</button><span id="pdfMsg" class="note"></span></div>
   </section>
 
@@ -673,12 +673,12 @@ function tImg(doc,str,x,y,hmm,o={}){
 function orient(s,k){
   const q=s.rect.q,c=Math.cos(q),sn=Math.sin(q);
   const rot=([x,y])=>[(x*c+y*sn)*k,(-x*sn+y*c)*k];
-  let P=s.poly.map(rot),mi=rot(s.midIn),mo=rot(s.midOut);
+  let P=s.poly.map(rot),mi=rot(s.midIn),mo=rot(s.midOut),ex=rot([1,0]),ey=rot([0,1]);
   let best=null;
   for(let r=0;r<4;r++){
     const sc=(mo[1]-mi[1])/Math.hypot(mo[0]-mi[0],mo[1]-mi[1]);
-    if(!best||sc>best.sc)best={sc,P:P.map(p=>p.slice()),mi:mi.slice(),mo:mo.slice()};
-    const r90=([x,y])=>[-y,x];P=P.map(r90);mi=r90(mi);mo=r90(mo);
+    if(!best||sc>best.sc)best={sc,P:P.map(p=>p.slice()),mi:mi.slice(),mo:mo.slice(),ex:ex.slice(),ey:ey.slice()};
+    const r90=([x,y])=>[-y,x];P=P.map(r90);mi=r90(mi);mo=r90(mo);ex=r90(ex);ey=r90(ey);
   }
   return best;
 }
@@ -722,6 +722,14 @@ async function makePdf0(){
     doc.setLineDashPattern([],0);
     doc.setDrawColor(0);doc.setLineWidth(0.35);
     for(let j=0;j<P.length;j++){const a=T(P[j]),b=T(P[(j+1)%P.length]);doc.line(a[0],a[1],b[0],b[1]);}
+    if(crossOK(L,gr)){ // 10 cm level/plumb cross: horizontal = spirit level, vertical = plumb line, arrow points up
+      const X=levelCross(polyCentroid(P),best.ex,best.ey,50);
+      doc.setDrawColor(30,90,200);doc.setLineWidth(0.3);
+      X.segs.forEach(([p1,p2])=>{const a=T(p1),b=T(p2);doc.line(a[0],a[1],b[0],b[1]);});
+      const lv=T(X.level),pb=T(X.plumb);
+      tImg(doc,"LIVELL",lv[0],lv[1]-3.5,2.8);tImg(doc,"ĊOMB",pb[0],pb[1]-1.5,2.8);
+      doc.setDrawColor(0);
+    }
     const title=gr.title;
     const jt=Math.abs(s.j0-s.j1)>0.02*L.t?fmt(s.j0,L.unit)+" → "+fmt(s.j1,L.unit):fmt((s.j0+s.j1)/2,L.unit);
     tImg(doc,title,M,M,6,{bold:true});
@@ -739,23 +747,86 @@ async function makePdf0(){
   });
   return doc.output("blob");
 }
+// ---------- level / plumb cross (10 cm) ----------
+// A mould shared by stones at different angles (e.g. ħnejja kumpass) gets no cross: it would be right for one stone only.
+// right for every piece only if the mould is used once, or for a pair where the card is turned over (the cross turns with it)
+const crossOK=(L,gr)=>gr.count===1||(gr.count===2&&gr.flip);
+function polyCentroid(P){let a=0,cx=0,cy=0;for(let i=0;i<P.length;i++){const [x0,y0]=P[i],[x1,y1]=P[(i+1)%P.length],f=x0*y1-x1*y0;a+=f;cx+=(x0+x1)*f;cy+=(y0+y1)*f;}
+  if(Math.abs(a)<1e-9){const n=P.length;return [P.reduce((t,p)=>t+p[0],0)/n,P.reduce((t,p)=>t+p[1],0)/n];}return [cx/(3*a),cy/(3*a)];}
+// returns line segments (in mould coordinates) for a cross whose arms are half-length r, plus an arrow on the plumb arm pointing up
+function levelCross(c,ex,ey,r){
+  const n=v=>{const l=Math.hypot(v[0],v[1]);return [v[0]/l,v[1]/l];};const h=n(ex),v=n(ey);
+  const P=(a,b)=>[c[0]+h[0]*a+v[0]*b,c[1]+h[1]*a+v[1]*b];
+  return {segs:[[P(-r,0),P(r,0)],[P(0,-r),P(0,r)],[P(0,r),P(-r*0.12,r*0.82)],[P(0,r),P(r*0.12,r*0.82)],
+    [P(-r,-r*0.08),P(-r,r*0.08)],[P(r,-r*0.08),P(r,r*0.08)],[P(-r*0.08,-r),P(r*0.08,-r)]],
+    level:P(r*0.15,r*0.06),plumb:P(r*0.06,r*0.55),h,v};
+}
+// simple single-stroke font for laser marking (grid 4 wide x 6 high)
+const SF={"0":[[[0,0],[4,0],[4,6],[0,6],[0,0],[4,6]]],"1":[[[1,5],[2,6],[2,0]],[[1,0],[3,0]]],"2":[[[0,6],[4,6],[4,3],[0,3],[0,0],[4,0]]],"3":[[[0,6],[4,6],[4,0],[0,0]],[[1,3],[4,3]]],
+ "4":[[[0,6],[0,3],[4,3]],[[3,6],[3,0]]],"5":[[[4,6],[0,6],[0,3],[4,3],[4,0],[0,0]]],"6":[[[4,6],[0,6],[0,0],[4,0],[4,3],[0,3]]],"7":[[[0,6],[4,6],[1,0]]],
+ "8":[[[0,0],[4,0],[4,6],[0,6],[0,0]],[[0,3],[4,3]]],"9":[[[0,0],[4,0],[4,6],[0,6],[0,3],[4,3]]],
+ A:[[[0,0],[2,6],[4,0]],[[1,3],[3,3]]],B:[[[0,0],[0,6],[3,6],[4,5],[3,3],[0,3]],[[3,3],[4,1.5],[3,0],[0,0]]],C:[[[4,6],[0,6],[0,0],[4,0]]],D:[[[0,0],[0,6],[3,6],[4,4.5],[4,1.5],[3,0],[0,0]]],
+ E:[[[4,6],[0,6],[0,0],[4,0]],[[0,3],[3,3]]],F:[[[4,6],[0,6],[0,0]],[[0,3],[3,3]]],G:[[[4,6],[0,6],[0,0],[4,0],[4,3],[2,3]]],H:[[[0,0],[0,6]],[[4,0],[4,6]],[[0,3],[4,3]]],
+ I:[[[1,6],[3,6]],[[2,6],[2,0]],[[1,0],[3,0]]],J:[[[4,6],[4,0],[0,0],[0,2]]],K:[[[0,0],[0,6]],[[4,6],[0,3],[4,0]]],L:[[[0,6],[0,0],[4,0]]],M:[[[0,0],[0,6],[2,3],[4,6],[4,0]]],
+ N:[[[0,0],[0,6],[4,0],[4,6]]],O:[[[0,0],[4,0],[4,6],[0,6],[0,0]]],P:[[[0,0],[0,6],[4,6],[4,3],[0,3]]],Q:[[[0,0],[4,0],[4,6],[0,6],[0,0]],[[2.5,1.5],[4.5,-0.5]]],
+ R:[[[0,0],[0,6],[4,6],[4,3],[0,3],[4,0]]],S:[[[4,6],[0,6],[0,3],[4,3],[4,0],[0,0]]],T:[[[0,6],[4,6]],[[2,6],[2,0]]],U:[[[0,6],[0,0],[4,0],[4,6]]],V:[[[0,6],[2,0],[4,6]]],
+ W:[[[0,6],[1,0],[2,3],[3,0],[4,6]]],X:[[[0,0],[4,6]],[[0,6],[4,0]]],Y:[[[0,6],[2,3],[4,6]],[[2,3],[2,0]]],Z:[[[0,6],[4,6],[0,0],[4,0]]],
+ "-":[[[1,3],[3,3]]],"/":[[[0,0],[4,6]]],".":[[[2,0],[2,0.4]]],",":[[[2,0.5],[1.5,-1]]],":":[[[2,1],[2,1.4]],[[2,4],[2,4.4]]],"(":[[[3,6],[2,4.5],[2,1.5],[3,0]]],")":[[[1,6],[2,4.5],[2,1.5],[1,0]]],
+ "'":[[[2,6],[2,4.5]]],"\"":[[[1.5,6],[1.5,4.5]],[[2.5,6],[2.5,4.5]]],"+":[[[2,1],[2,5]],[[0,3],[4,3]]],"=":[[[0,2],[4,2]],[[0,4],[4,4]]]};
+// polylines for text t, starting at p, character height ch, direction d (unit vector)
+function strokeText(t,p,ch,d){const s=ch/6,out=[],up=[-d[1],d[0]];let x=0;
+  for(const c0 of ascii(t).toUpperCase()){const g=SF[c0];if(g)g.forEach(pl=>out.push(pl.map(([a,b])=>[p[0]+d[0]*(x+a*s)+up[0]*b*s,p[1]+d[1]*(x+a*s)+up[1]*b*s])));x+=6*s;}
+  return out;}
 // ---------- DXF ----------
 const ascii=t=>String(t).replace(/[ħĦ]/g,c=>c==="ħ"?"h":"H").replace(/[ġĠ]/g,c=>c==="ġ"?"g":"G").replace(/[ċĊ]/g,c=>c==="ċ"?"c":"C").replace(/[żŻ]/g,c=>c==="ż"?"z":"Z")
   .replace(/½/g," 1/2").replace(/¼/g," 1/4").replace(/¾/g," 3/4").replace(/⅛/g," 1/8").replace(/⅜/g," 3/8").replace(/⅝/g," 5/8").replace(/⅞/g," 7/8").replace(/⅓/g," 1/3")
   .replace(/([⁰¹²³⁴⁵⁶⁷⁸⁹]+)⁄([₀₁₂₃₄₅₆₇₈₉]+)/g,(m,a,b)=>" "+[...a].map(c=>"⁰¹²³⁴⁵⁶⁷⁸⁹".indexOf(c)).join("")+"/"+[...b].map(c=>"₀₁₂₃₄₅₆₇₈₉".indexOf(c)).join("")).replace(/[^\x20-\x7e]/g,"").replace(/  +/g," ");
 let DXF_K=1;const N6=v=>(+v*DXF_K).toFixed(5);
-function dPoly(pts,layer,closed){
-  return "0\nPOLYLINE\n8\n"+layer+"\n66\n1\n70\n"+(closed?1:0)+"\n10\n0\n20\n0\n30\n0\n"+
+function dPoly(pts,layer,closed,col){
+  return "0\nPOLYLINE\n8\n"+layer+"\n"+(col?"62\n"+col+"\n":"")+"66\n1\n70\n"+(closed?1:0)+"\n10\n0\n20\n0\n30\n0\n"+
     pts.map(p=>"0\nVERTEX\n8\n"+layer+"\n10\n"+N6(p[0])+"\n20\n"+N6(p[1])+"\n30\n0\n").join("")+"0\nSEQEND\n8\n"+layer+"\n";
 }
-const dLine=(p,q,layer)=>"0\nLINE\n8\n"+layer+"\n10\n"+N6(p[0])+"\n20\n"+N6(p[1])+"\n30\n0\n11\n"+N6(q[0])+"\n21\n"+N6(q[1])+"\n31\n0\n";
+const dLine=(p,q,layer,col)=>"0\nLINE\n8\n"+layer+"\n"+(col?"62\n"+col+"\n":"")+"10\n"+N6(p[0])+"\n20\n"+N6(p[1])+"\n30\n0\n11\n"+N6(q[0])+"\n21\n"+N6(q[1])+"\n31\n0\n";
 const dCircle=(p,r,layer)=>"0\nCIRCLE\n8\n"+layer+"\n10\n"+N6(p[0])+"\n20\n"+N6(p[1])+"\n30\n0\n40\n"+N6(r)+"\n";
 const dText=(p,h,t,layer)=>"0\nTEXT\n8\n"+layer+"\n10\n"+N6(p[0])+"\n20\n"+N6(p[1])+"\n30\n0\n40\n"+N6(h)+"\n1\n"+ascii(t)+"\n";
 const dDoc=(ents,unit)=>"0\nSECTION\n2\nHEADER\n9\n$ACADVER\n1\nAC1009\n9\n$INSUNITS\n70\n4\n0\nENDSEC\n0\nSECTION\n2\nENTITIES\n"+ents.join("")+"0\nENDSEC\n0\nEOF\n";
+// One file for the laser: every mould laid out on 1300 x 900 mm sheets.
+// Red (colour 1, layer QATGHA) = cut through; blue (colour 5, layer MARKA) = mark only (labels and the level/plumb cross).
+function laserDoc(L,items,u){
+  const MM=u==="in"?1/25.4:1,SW=1300*MM,SH=900*MM,G=10*MM,ch=5*MM,e=[];
+  let x=G,y=G,row=0,sheet=0;
+  const shift=(pts,dx,dy)=>pts.map(([a,b])=>[a+dx,b+dy]);
+  items.forEach(it=>{
+    if(x+it.W+G>SW&&x>G){x=G;y+=row+G;row=0;}
+    if(y+it.H+G>SH&&y>G){sheet++;x=G;y=G;row=0;}
+    const ox=x,oy=y+sheet*(SH+100*MM);
+    const P=shift(it.P,ox,oy);
+    e.push(dPoly(P,"QATGHA",true,1));
+    const c0=polyCentroid(P),lab=it.label;
+    // text along the mould's horizontal, centred just above the middle
+    const tw=t=>ascii(t).length*ch;
+    const put=(t,cx,cy,h)=>strokeText(t,[cx-ascii(t).length*h/2,cy],h,[1,0]).forEach(pl=>e.push(dPoly(pl,"MARKA",false,5)));
+    if(it.cross){
+      const X=levelCross(c0,it.b.ex,it.b.ey,50*MM);
+      X.segs.forEach(([p1,p2])=>e.push(dLine(p1,p2,"MARKA",5)));
+      strokeText("LIVELL",[X.level[0],X.level[1]],ch*0.7,X.h).forEach(pl=>e.push(dPoly(pl,"MARKA",false,5)));
+      strokeText("COMB",[X.plumb[0],X.plumb[1]],ch*0.7,X.v).forEach(pl=>e.push(dPoly(pl,"MARKA",false,5)));
+      put(lab,c0[0],c0[1]-55*MM-ch,ch);
+    } else put(lab,c0[0],c0[1],ch);
+    if(L.note)put(L.note,c0[0],c0[1]-55*MM-ch*2.8,ch*0.8);
+    const mi=[it.b.mi[0]-it.x0+ox,it.b.mi[1]-it.y0+oy],mo=[it.b.mo[0]-it.x0+ox,it.b.mo[1]-it.y0+oy];
+    const dv=[(mo[0]-mi[0]),(mo[1]-mi[1])],dl=Math.hypot(dv[0],dv[1])||1;
+    put("DWELLA",mi[0]+dv[0]/dl*8*MM,mi[1]+dv[1]/dl*8*MM,ch*0.7);
+    put("INGROPPA",mo[0]-dv[0]/dl*12*MM,mo[1]-dv[1]/dl*12*MM,ch*0.7);
+    x+=it.W+G;row=Math.max(row,it.H);
+  });
+  for(let k=0;k<=sheet;k++){const oy=k*(SH+100*MM);e.push(dPoly([[0,oy],[SW,oy],[SW,oy+SH],[0,oy+SH]],"FOLJU_1300x900",true,8));}
+  return dDoc(e,u);
+}
 async function makeDxfZip(){EXPORT_MM=true;try{return await makeDxfZip0();}finally{EXPORT_MM=false;}}
 async function makeDxfZip0(){
   const L=window.LAST;if(!L)throw new Error("no data");
-  const zip=new JSZip(), u=L.unit, th=u!=="in"?8:0.3, ents=[];DXF_K=u==="in"?25.4:1;
+  const zip=new JSZip(), u=L.unit, th=u!=="in"?8:0.3, ents=[], lasers=[];DXF_K=u==="in"?25.4:1;
   L.S.forEach(s=>{ents.push(dPoly(s.poly,"SAMROTTI",true));
     ents.push(dText([(s.midIn[0]+s.midOut[0])/2,(s.midIn[1]+s.midOut[1])/2],th*1.5,String(s.i+1),"NUMRI"));});
   L.g.points.forEach(p=>{ents.push(dCircle([p.x,p.y],th*0.3,"CENTRI"));ents.push(dText([p.x+th*0.5,p.y-th*1.5],th,p.n,"CENTRI"));});
@@ -775,8 +846,17 @@ async function makeDxfZip0(){
       dText([0,H+th*0.8],th,"Dwella "+fmt(s.dwella,u)+" - Ingroppa "+fmt(s.ext,u)+" - Vaza "+fmtUp(W,u)+" x "+fmtUp(H,u),"NOTI"),
       dText([b.mi[0]-x0,b.mi[1]-y0-th*1.6],th*0.8,"DWELLA","NOTI"),dText([b.mo[0]-x0,b.mo[1]-y0+th*0.6],th*0.8,"INGROPPA","NOTI")];
     if(L.note)e.push(dText([0,-th*1.6],th,L.note,"NOTI"));
+    const MM=u==="in"?1/25.4:1;
+    if(crossOK(L,gr)){const c0=polyCentroid(P),X=levelCross(c0,b.ex,b.ey,50*MM);
+      X.segs.forEach(([p1,p2])=>e.push(dLine(p1,p2,"LIVELL_COMB",5)));
+      e.push(dText(X.level,th*0.8,"LIVELL","LIVELL_COMB"),dText(X.plumb,th*0.8,"COMB","LIVELL_COMB"));}
     zip.file("moll_"+String(i+1).padStart(2,"0")+".dxf",dDoc(e,u));
   });
+  // laser: one mould per voussoir, so every piece carries its own level/plumb cross and number
+  L.S.forEach(st=>{const b=orient(st,1);let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;b.P.forEach(([x,y])=>{x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)});
+    const key=L.sym&&L.n%2===1&&st.i+1===(L.n+1)/2;
+    lasers.push({label:"SAMROTT "+(st.i+1)+"/"+L.n+(key?" GONTA":""),cross:true,P:b.P.map(([x,y])=>[x-x0,y-y0]),W:x1-x0,H:y1-y0,b,x0,y0});});
+  zip.file("LASER_mollijiet_kollha.dxf",laserDoc(L,lasers,u));
   return zip.generateAsync({type:"blob",compression:"DEFLATE"});
 }
 
