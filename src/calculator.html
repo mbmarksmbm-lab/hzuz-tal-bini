@@ -1464,6 +1464,16 @@ function checkCode(code){
   if((h32(GK+":"+payload)&0xfffff)!==mac)return null;
   return payload>>8;
 }
+// client discount codes (25% off the one-time purchases): same format as the trial codes, different key
+const GKD="uIYHam1171Yhr6DQ1zkAxknRwLVf";
+function checkDisc(code){
+  const c=String(code||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+  if(c.length!==8)return null;
+  let v=0;for(let i=7;i>=0;i--){const k=B32.indexOf(c[i]);if(k<0)return null;v=v*32+k;}
+  const payload=Math.floor(v/2**20),mac=v%2**20;
+  if((h32(GKD+":"+payload)&0xfffff)!==mac)return null;
+  return payload>>8;
+}
 const MTM=["Jannar","Frar","Marzu","April","Mejju","Ġunju","Lulju","Awwissu","Settembru","Ottubru","Novembru","Diċembru"];
 const dayStr=n=>{const d=new Date(EPOCH+n*864e5);return d.getUTCDate()+" "+MTM[d.getUTCMonth()]+" "+d.getUTCFullYear();};
 function gate(){

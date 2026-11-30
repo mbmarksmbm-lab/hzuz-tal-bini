@@ -42,6 +42,10 @@ ONE_TIME = [
     ("full_lifetime", "Full – lifetime", "Full – for life", "All arches and 1:1 PDF moulds, no ads. Pay once.", 200),
     ("pro_lifetime", "Pro – lifetime", "Pro – for life", "Full plus staircases and DXF files. Pay once.", 300),
     ("pro_upgrade_lifetime", "Full to Pro upgrade", "Upgrade to Pro", "For Full owners: adds staircases and DXF files.", 100),
+    # 25% off, only shown in the app after a client discount code
+    ("full_lifetime_c25", "Full – lifetime (client 25%)", "Full – for life (client)", "All arches, 1:1 PDF moulds, no ads. Client price.", 150),
+    ("pro_lifetime_c25", "Pro – lifetime (client 25%)", "Pro – for life (client)", "Full plus stairs and DXF files. Client price.", 225),
+    ("pro_upgrade_lifetime_c25", "Full to Pro upgrade (client 25%)", "Upgrade to Pro (client)", "Adds staircases and DXF files. Client price.", 75),
 ]
 SUBS = [
     ("sub_full", "Full – every 3 months", "Full", "All arches and 1:1 PDF moulds, no ads.", 25, 2),

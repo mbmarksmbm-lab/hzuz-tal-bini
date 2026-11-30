@@ -10,13 +10,18 @@ const AD_BANNER_ID="ca-app-pub-3940256099942544/6300978111";  // Google's test b
 const PRODUCTS={
   full_lifetime:"Full – ħlas ta' darba (€200)",
   pro_lifetime:"Pro – ħlas ta' darba (€300)",
-  pro_upgrade_lifetime:"Minn Full għal Pro (€100)"
+  pro_upgrade_lifetime:"Minn Full għal Pro (€100)",
+  // the same three at 25% off, offered only after a client discount code is entered
+  full_lifetime_c25:"Full – ħlas ta' darba, skont (€150)",
+  pro_lifetime_c25:"Pro – ħlas ta' darba, skont (€225)",
+  pro_upgrade_lifetime_c25:"Minn Full għal Pro, skont (€75)"
 };
 // subscriptions, each with one base plan billed every 4 months
 const ON_IOS=!!(window.Capacitor&&window.Capacitor.getPlatform&&window.Capacitor.getPlatform()==="ios");
 const PER=ON_IOS?3:4; // App Store: every 3 months; Google Play: every 4 months
 const SUBS={sub_full:"Full – €25 kull "+PER+" xhur",sub_pro:"Pro – €35 kull "+PER+" xhur"};
-const DEFAULT_PRICE={full_lifetime:"€200",pro_lifetime:"€300",pro_upgrade_lifetime:"€100",sub_full:"€25",sub_pro:"€35"};
+const DEFAULT_PRICE={full_lifetime:"€200",pro_lifetime:"€300",pro_upgrade_lifetime:"€100",sub_full:"€25",sub_pro:"€35",
+  full_lifetime_c25:"€150",pro_lifetime_c25:"€225",pro_upgrade_lifetime_c25:"€75"};
 // =============================================
 
 const FREE_ARCH=["arkipjan","kumpass"];
@@ -25,6 +30,9 @@ let storeEnt="free",ent="free";
 try{storeEnt=localStorage.getItem("hzEnt")||"free";}catch(e){}
 // test codes (5-day codes from the code generator) unlock Pro until they expire
 function testInfo(){try{const c=localStorage.getItem("hzTest");if(!c||typeof checkCode!=="function")return null;const e=checkCode(c);return e!==null&&dayNum(Date.now())<=e?e:null;}catch(x){return null;}}
+// client discount code: one-time purchases at 25% off while the code is valid
+function discInfo(){try{const c=localStorage.getItem("hzDisc");if(!c||typeof checkDisc!=="function")return null;const e=checkDisc(c);return e!==null&&dayNum(Date.now())<=e?e:null;}catch(x){return null;}}
+const D=id=>discInfo()!==null?id+"_c25":id;
 const best=()=>{const t=testInfo();return t!==null&&RANK[storeEnt]<2?"pro":storeEnt;};
 ent=storeEnt;
 window.HZ_ALLOW=f=>{
@@ -126,7 +134,7 @@ box.innerHTML=`<div class="hzbox" role="dialog" aria-modal="true" aria-labelledb
   </div>
   <p class="note" style="margin:0">L-abbonament jiġġedded awtomatikament kull ${PER} xhur. Tista' tikkanċellah meta trid minn ${ON_IOS?"Settings → ismek → Abbonamenti":"Google Play → Abbonamenti"}. Meta jintemm il-perjodu tal-abbonament, l-app terġa' lura għall-verżjoni b'xejn. Jekk għandek il-verżjoni Full u taqleb għal Pro, tħallas biss id-differenza.</p>
   ${ON_IOS?'<p class="note" style="margin:0"><a href="https://stupendous-puppy-6a5dfd.netlify.app/privacy.html" target="_blank" rel="noopener">Politika tal-privatezza</a> · <a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/" target="_blank" rel="noopener">Termini tal-użu (EULA)</a></p>':''}
-  <div class="hzrow" style="justify-content:flex-start"><label for="hzCode" style="flex:1;min-width:150px">Kodiċi ta' prova<input id="hzCode" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX"></label><button type="button" class="hzalt" id="hzCodeBtn" style="align-self:flex-end">Daħħal</button></div>
+  <div class="hzrow" style="justify-content:flex-start"><label for="hzCode" style="flex:1;min-width:150px">Kodiċi ta' prova jew skont<input id="hzCode" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX"></label><button type="button" class="hzalt" id="hzCodeBtn" style="align-self:flex-end">Daħħal</button></div>
   <p class="note" id="hzMsg" style="margin:0;font-weight:600"></p>
   <div class="hzrow"><button type="button" class="hzalt" id="hzRestore">Irrestawra x-xiri</button><button type="button" id="hzClose">Agħlaq</button></div>
 </div>`;
@@ -178,7 +186,8 @@ function setEnt(e){
 let store=null,ready=false;
 const IOS=()=>!!(window.Capacitor&&Capacitor.getPlatform&&Capacitor.getPlatform()==="ios");
 const PLAT=()=>IOS()?CdvPurchase.Platform.APPLE_APPSTORE:CdvPurchase.Platform.GOOGLE_PLAY;
-const own=id=>{if(!store)return false;const p=store.get(id,PLAT());return !!(p&&p.owned);};
+const own1=id=>{if(!store)return false;const p=store.get(id,PLAT());return !!(p&&p.owned);};
+const own=id=>own1(id)||(id in PRODUCTS&&own1(id+"_c25"));
 function compute(){
   const pro=own("pro_lifetime")||(own("full_lifetime")&&own("pro_upgrade_lifetime"))||own("sub_pro");
   const full=pro||own("full_lifetime")||own("sub_full");
@@ -190,9 +199,10 @@ function updatePaywall(){
   $("hzCardFull").classList.toggle("on",ent==="full");$("hzCardPro").classList.toggle("on",ent==="pro");
   const set=(k,t,dis)=>{const b=document.querySelector(`[data-buy="${k}"]`);b.querySelector("b").textContent=t;b.disabled=!!dis;};
   const have=RANK[ent];
-  set("full_once",have>=1?"Għandek":price("full_lifetime"),have>=1);
+  const off=discInfo()!==null?" (-25%)":"";
+  set("full_once",have>=1?"Għandek":price(D("full_lifetime"))+off,have>=1);
   set("full_month",have>=1?"Għandek":price("sub_full"),have>=1);
-  set("pro_once",have>=2?"Għandek":fullL?price("pro_upgrade_lifetime")+" (upgrade)":price("pro_lifetime"),have>=2);
+  set("pro_once",have>=2?"Għandek":fullL?price(D("pro_upgrade_lifetime"))+" (upgrade)"+off:price(D("pro_lifetime"))+off,have>=2);
   set("pro_month",have>=2?"Għandek":price("sub_pro")+(subF?" (upgrade)":""),have>=2||(fullL&&!subF));
 }
 async function order(id,extra){
@@ -204,8 +214,8 @@ async function order(id,extra){
 document.querySelectorAll("[data-buy]").forEach(b=>b.addEventListener("click",async()=>{
   if(!ready){msg(isNative()?"Il-ħanut għadu qed jitgħabba. Erġa' pprova fi ftit ħin.":"Tista' tixtri biss mill-app imniżżla mill-Play Store jew mill-App Store.");return;}
   msg("");const k=b.dataset.buy;
-  if(k==="full_once")return order("full_lifetime");
-  if(k==="pro_once")return order(own("full_lifetime")?"pro_upgrade_lifetime":"pro_lifetime");
+  if(k==="full_once")return order(D("full_lifetime"));
+  if(k==="pro_once")return order(D(own("full_lifetime")?"pro_upgrade_lifetime":"pro_lifetime"));
   if(k==="full_month")return order("sub_full");
   if(k==="pro_month"){
     // Full subscriber moving to Pro: Google swaps the plan and charges only the difference
@@ -217,6 +227,12 @@ document.querySelectorAll("[data-buy]").forEach(b=>b.addEventListener("click",as
 $("hzCodeBtn").addEventListener("click",()=>{
   const c=$("hzCode").value.trim();
   if(typeof checkCode!=="function"){msg("Erġa' pprova fi ftit ħin.");return;}
+  const d=typeof checkDisc==="function"?checkDisc(c):null;
+  if(d!==null){
+    if(dayNum(Date.now())>d){msg("Dan il-kodiċi tal-iskont skada fil-"+dayStr(d)+".");return;}
+    try{localStorage.setItem("hzDisc",c);}catch(x){}
+    updatePaywall();msg("Il-kodiċi tal-iskont ġie aċċettat: 25% inqas fuq il-ħlas ta' darba (Full u Pro) sal-"+dayStr(d)+".");return;
+  }
   const e=checkCode(c);
   if(e===null){msg("Dan il-kodiċi mhuwiex validu. Iċċekkja li daħħaltu sew.");return;}
   if(dayNum(Date.now())>e){msg("Dan il-kodiċi skada fil-"+dayStr(e)+".");return;}
