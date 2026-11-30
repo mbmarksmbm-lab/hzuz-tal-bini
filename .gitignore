@@ -9,3 +9,4 @@ android/capacitor-cordova-android-plugins/build/
 *.jks
 keys/
 .disc_key
+__pycache__/
