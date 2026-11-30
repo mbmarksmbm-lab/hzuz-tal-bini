@@ -8,3 +8,4 @@ android/capacitor-cordova-android-plugins/build/
 *.p12
 *.jks
 keys/
+.disc_key
