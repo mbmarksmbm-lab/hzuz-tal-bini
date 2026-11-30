@@ -205,8 +205,8 @@ h2{font-size:1.05rem;margin:0 0 8px;text-transform:uppercase;letter-spacing:.06e
     <div class="pdfrow" style="margin-top:10px"><button id="bugBtn" type="button">Ikkopja r-rapport</button><span id="bugMsg" class="note"></span></div>
     <pre id="bugOut" hidden></pre>
     <div id="bugSend" class="pdfrow" style="margin-top:10px" hidden>
-      <a id="bugWa" class="btnlink" href="https://wa.me/35679210844" target="_blank" rel="noopener">Ibgħat fuq WhatsApp</a>
-      <span class="note">jew email lil <span class="sel">mbmarks.mbm@gmail.com</span> · WhatsApp <span class="sel">+356 7921 0844</span></span>
+      <a id="bugWa" class="btnlink" href="#" hidden>Ibgħat fuq WhatsApp</a>
+      <span class="note">jew email lil <span class="sel">mbmarks.mbm@gmail.com</span></span>
     </div>
   </section>
 </div>
@@ -1250,7 +1250,7 @@ async function stairDxf(){
 }
 
 // ---------- bug report ----------
-const BUG_TO="mbmarks.mbm@gmail.com jew WhatsApp +356 7921 0844";
+const BUG_TO="mbmarks.mbm@gmail.com";
 $("bugBtn").addEventListener("click",async()=>{
   const txt=$("bugTxt").value.trim(),msg=$("bugMsg"),pre=$("bugOut");
   if(!txt){msg.textContent="Ikteb x'mar ħażin l-ewwel.";$("bugTxt").focus();return;}
@@ -1270,13 +1270,13 @@ $("bugBtn").addEventListener("click",async()=>{
     "Messaġġ fuq l-iskrin: "+($("out").querySelector(".err")?.textContent||"xejn"),
     "Apparat: "+navigator.userAgent].filter(x=>x!==null).join("\n");
   pre.textContent=rep;
-  $("bugWa").href="https://wa.me/35679210844?text="+encodeURIComponent(rep);
+
   $("bugSend").hidden=false;
   let ok=false;
   try{await navigator.clipboard.writeText(rep);ok=true;}catch(e){}
   pre.hidden=ok;
   if(!ok){const r=document.createRange();r.selectNodeContents(pre);const sel=getSelection();sel.removeAllRanges();sel.addRange(r);}
-  msg.textContent=(ok?"Ir-rapport ġie kkupjat.":"Ikkopja r-rapport t'hawn taħt.")+" Ibgħatu fuq WhatsApp jew b'email.";
+  msg.textContent=(ok?"Ir-rapport ġie kkupjat.":"Ikkopja r-rapport t'hawn taħt.")+" Ibgħatu b'email.";
 });
 
 // ---------- access code (only outside Claude) ----------

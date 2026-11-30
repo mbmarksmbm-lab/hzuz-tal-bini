@@ -4,8 +4,8 @@
 window.HZ_APP=true;
 
 // ===== SETTINGS TO CHANGE BEFORE RELEASE =====
-const ADS_TEST=true;                                          // false when the real AdMob IDs below are filled in
-const AD_BANNER_ID="ca-app-pub-3940256099942544/6300978111";  // Google's test banner – replace with your AdMob banner ID
+const ADS_TEST=false;                                         // real AdMob IDs below (set true only for testing)
+const AD_BANNER_ID="ca-app-pub-2840164562016649/6988011252";  // AdMob banner "Banner bottom"
 // Product IDs – create these with the same IDs in Play Console → Monetise
 const PRODUCTS={
   full_lifetime:"Full – ħlas ta' darba (€250)",
