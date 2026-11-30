@@ -15,6 +15,7 @@ for b in g("/v1/builds", {"filter[app]": A, "sort": "-uploadedDate", "limit": 3}
     print("build", b["attributes"]["version"], b["attributes"]["processingState"], "| external:", d.get("attributes", {}).get("externalBuildState"))
 for gr in g(f"/v1/apps/{A}/betaGroups"):
     ts = g(f"/v1/betaGroups/{gr['id']}/betaTesters")
-    print("group", gr["attributes"]["name"], "testers:", len(ts), [t["attributes"].get("state") for t in ts])
+    print("group", gr["attributes"]["name"], "testers:", len(ts))
+    for t in ts: print("   tester", t["attributes"].get("email","?").split("@")[0], t["attributes"].get("state"))
 for v in g(f"/v1/apps/{A}/appStoreVersions"):
     print("app store version", v["attributes"]["versionString"], v["attributes"]["appStoreState"])
