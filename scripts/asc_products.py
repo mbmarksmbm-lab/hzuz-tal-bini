@@ -39,17 +39,17 @@ def pick_point(points, want):
     return best
 
 ONE_TIME = [
-    ("full_lifetime", "Full – lifetime", "Full – for life", "All arches and 1:1 PDF moulds, no ads. Pay once.", 200),
-    ("pro_lifetime", "Pro – lifetime", "Pro – for life", "Full plus staircases and DXF files. Pay once.", 300),
-    ("pro_upgrade_lifetime", "Full to Pro upgrade", "Upgrade to Pro", "For Full owners: adds staircases and DXF files.", 100),
+    ("full_lifetime", "Full – lifetime", "Full – for life", "All arches and 1:1 PDF moulds, no ads. Pay once.", 250),
+    ("pro_lifetime", "Pro – lifetime", "Pro – for life", "Full plus staircases and DXF files. Pay once.", 375),
+    ("pro_upgrade_lifetime", "Full to Pro upgrade", "Upgrade to Pro", "For Full owners: adds staircases and DXF files.", 125),
     # 25% off, only shown in the app after a client discount code
-    ("full_lifetime_c25", "Full – lifetime (client 25%)", "Full – for life (client)", "All arches, 1:1 PDF moulds, no ads. Client price.", 150),
-    ("pro_lifetime_c25", "Pro – lifetime (client 25%)", "Pro – for life (client)", "Full plus stairs and DXF files. Client price.", 225),
-    ("pro_upgrade_lifetime_c25", "Full to Pro upgrade (client 25%)", "Upgrade to Pro (client)", "Adds staircases and DXF files. Client price.", 75),
+    ("full_lifetime_c25", "Full – lifetime (client 25%)", "Full – for life (client)", "All arches, 1:1 PDF moulds, no ads. Client price.", 187.5),
+    ("pro_lifetime_c25", "Pro – lifetime (client 25%)", "Pro – for life (client)", "Full plus stairs and DXF files. Client price.", 281.25),
+    ("pro_upgrade_lifetime_c25", "Full to Pro upgrade (client 25%)", "Upgrade to Pro (client)", "Adds staircases and DXF files. Client price.", 93.75),
 ]
 SUBS = [
-    ("sub_full", "Full – every 3 months", "Full", "All arches and 1:1 PDF moulds, no ads.", 25, 2),
-    ("sub_pro", "Pro – every 3 months", "Pro", "Full plus staircases and DXF files.", 35, 1),
+    ("sub_full", "Full – every 3 months", "Full", "All arches and 1:1 PDF moulds, no ads.", 30.99, 2),
+    ("sub_pro", "Pro – every 3 months", "Pro", "Full plus staircases and DXF files.", 43.99, 1),
 ]
 
 territories = [t["id"] for t in all_pages("/v1/territories")]
@@ -118,17 +118,24 @@ for pid, ref, name, desc, price, level in SUBS:
          "attributes": {"availableInNewTerritories": True},
          "relationships": {"subscription": {"data": {"type": "subscriptions", "id": sid}},
                            "availableTerritories": {"data": [{"type": "territories", "id": t} for t in territories]}}}}, ok=(200, 201, 204, 409))
-    if all_pages(f"/v1/subscriptions/{sid}/prices", {"filter[territory]": TERR}):
-        print("   prices already set"); continue
     pts = all_pages(f"/v1/subscriptions/{sid}/pricePoints", {"filter[territory]": TERR})
     if not pts: continue
     pp = pick_point(pts, price)
+    cur = call("GET", f"/v1/subscriptions/{sid}/prices", params={"filter[territory]": TERR, "include": "subscriptionPricePoint", "limit": 50}) or {}
+    have = [i["attributes"].get("customerPrice") for i in cur.get("included", []) if i["type"] == "subscriptionPricePoints"]
+    start = None
+    if have:
+        if any(abs(float(h) - float(pp["attributes"]["customerPrice"])) < 0.005 for h in have):
+            print("   price already", pp["attributes"]["customerPrice"]); continue
+        import datetime
+        start = (datetime.date.today() + datetime.timedelta(days=1)).isoformat()  # change from tomorrow; current subscribers keep their price
+        print("   changing price from", have, "starting", start)
     eq = all_pages(f"/v1/subscriptionPricePoints/{pp['id']}/equalizations", {"include": "territory"})
     allpts = [(TERR, pp["id"])] + [(e["relationships"]["territory"]["data"]["id"], e["id"]) for e in eq
                                    if e.get("relationships", {}).get("territory", {}).get("data")]
     n = 0
     for terr, ppid in allpts:
-        if call("POST", "/v1/subscriptionPrices", {"data": {"type": "subscriptionPrices", "attributes": {"startDate": None, "preserveCurrentPrice": False},
+        if call("POST", "/v1/subscriptionPrices", {"data": {"type": "subscriptionPrices", "attributes": {"startDate": start, "preserveCurrentPrice": start is not None},
                 "relationships": {"subscription": {"data": {"type": "subscriptions", "id": sid}},
                                   "territory": {"data": {"type": "territories", "id": terr}},
                                   "subscriptionPricePoint": {"data": {"type": "subscriptionPricePoints", "id": ppid}}}}}) is not None:

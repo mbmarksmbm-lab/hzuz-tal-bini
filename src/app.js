@@ -8,20 +8,20 @@ const ADS_TEST=true;                                          // false when the 
 const AD_BANNER_ID="ca-app-pub-3940256099942544/6300978111";  // Google's test banner – replace with your AdMob banner ID
 // Product IDs – create these with the same IDs in Play Console → Monetise
 const PRODUCTS={
-  full_lifetime:"Full – ħlas ta' darba (€200)",
-  pro_lifetime:"Pro – ħlas ta' darba (€300)",
-  pro_upgrade_lifetime:"Minn Full għal Pro (€100)",
+  full_lifetime:"Full – ħlas ta' darba (€250)",
+  pro_lifetime:"Pro – ħlas ta' darba (€375)",
+  pro_upgrade_lifetime:"Minn Full għal Pro (€125)",
   // the same three at 25% off, offered only after a client discount code is entered
-  full_lifetime_c25:"Full – ħlas ta' darba, skont (€150)",
-  pro_lifetime_c25:"Pro – ħlas ta' darba, skont (€225)",
-  pro_upgrade_lifetime_c25:"Minn Full għal Pro, skont (€75)"
+  full_lifetime_c25:"Full – ħlas ta' darba, skont (€187.50)",
+  pro_lifetime_c25:"Pro – ħlas ta' darba, skont (€281.25)",
+  pro_upgrade_lifetime_c25:"Minn Full għal Pro, skont (€93.75)"
 };
 // subscriptions, each with one base plan billed every 4 months
 const ON_IOS=!!(window.Capacitor&&window.Capacitor.getPlatform&&window.Capacitor.getPlatform()==="ios");
 const PER=ON_IOS?3:4; // App Store: every 3 months; Google Play: every 4 months
-const SUBS={sub_full:"Full – €25 kull "+PER+" xhur",sub_pro:"Pro – €35 kull "+PER+" xhur"};
-const DEFAULT_PRICE={full_lifetime:"€200",pro_lifetime:"€300",pro_upgrade_lifetime:"€100",sub_full:"€25",sub_pro:"€35",
-  full_lifetime_c25:"€150",pro_lifetime_c25:"€225",pro_upgrade_lifetime_c25:"€75"};
+const SUBS={sub_full:"Full – €30.99 kull "+PER+" xhur",sub_pro:"Pro – €43.99 kull "+PER+" xhur"};
+const DEFAULT_PRICE={full_lifetime:"€250",pro_lifetime:"€375",pro_upgrade_lifetime:"€125",sub_full:"€30.99",sub_pro:"€43.99",
+  full_lifetime_c25:"€187.50",pro_lifetime_c25:"€281.25",pro_upgrade_lifetime_c25:"€93.75"};
 // =============================================
 
 const FREE_ARCH=["arkipjan","kumpass"];
@@ -123,13 +123,13 @@ box.innerHTML=`<div class="hzbox" role="dialog" aria-modal="true" aria-labelledb
   <div class="hzcards">
     <section class="hzcard" id="hzCardFull"><h3>Full</h3>
       <ul><li>Il-ħnejjiet kollha (11-il tip)</li><li>Mollijiet f'format PDF fuq skala 1:1</li><li>Bla reklami</li></ul>
-      <button type="button" class="hzbuy hzalt" data-buy="full_month"><span>Kull ${PER} xhur</span><b data-p="full_month">€25</b></button>
-      <button type="button" class="hzbuy" data-buy="full_once"><span>Ħlas ta' darba</span><b data-p="full_once">€200</b></button>
+      <button type="button" class="hzbuy hzalt" data-buy="full_month"><span>Kull ${PER} xhur</span><b data-p="full_month">€30.99</b></button>
+      <button type="button" class="hzbuy" data-buy="full_once"><span>Ħlas ta' darba</span><b data-p="full_once">€250</b></button>
     </section>
     <section class="hzcard" id="hzCardPro"><h3>Pro</h3>
       <ul><li>Kollox li hemm f'Full</li><li>It-turġien kollha (5 tipi)</li><li>Fajls DXF għall-CAD u għas-CNC</li></ul>
-      <button type="button" class="hzbuy hzalt" data-buy="pro_month"><span>Kull ${PER} xhur</span><b data-p="pro_month">€35</b></button>
-      <button type="button" class="hzbuy" data-buy="pro_once"><span>Ħlas ta' darba</span><b data-p="pro_once">€300</b></button>
+      <button type="button" class="hzbuy hzalt" data-buy="pro_month"><span>Kull ${PER} xhur</span><b data-p="pro_month">€43.99</b></button>
+      <button type="button" class="hzbuy" data-buy="pro_once"><span>Ħlas ta' darba</span><b data-p="pro_once">€375</b></button>
     </section>
   </div>
   <p class="note" style="margin:0">L-abbonament jiġġedded awtomatikament kull ${PER} xhur. Tista' tikkanċellah meta trid minn ${ON_IOS?"Settings → ismek → Abbonamenti":"Google Play → Abbonamenti"}. Meta jintemm il-perjodu tal-abbonament, l-app terġa' lura għall-verżjoni b'xejn. Jekk għandek il-verżjoni Full u taqleb għal Pro, tħallas biss id-differenza.</p>
