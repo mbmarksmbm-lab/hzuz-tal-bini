@@ -251,7 +251,7 @@ h2{font-size:1.05rem;margin:0 0 8px;text-transform:uppercase;letter-spacing:.06e
 window.LAST=null;
 const $=id=>document.getElementById(id);
 const allow=f=>window.HZ_ALLOW?window.HZ_ALLOW(f):true;
-const paywall=t=>{if(window.HZ_PAYWALL)window.HZ_PAYWALL(t);};
+const paywall=(t,c)=>{if(window.HZ_PAYWALL)window.HZ_PAYWALL(t,c);};
 let lastType=null;
 const PI=Math.PI, SQ3=Math.sqrt(3);
 const IDS=["type","unit","span","rise","depth","stepR","stepG","fpct","joint","blockL","blockH","nmode","nman"];
@@ -561,7 +561,7 @@ function stones(g,n,gr,bl,bh){
 // ---------- render ----------
 function render(){
   const v=k=>(k==="nman"||k==="fpct")?parseFloat($(k).value):parseLen($(k).value);
-  if(!allow("arch:"+$("type").value)){paywall("full");$("type").value=lastType&&allow("arch:"+lastType)?lastType:"kumpass";}
+  if(!allow("arch:"+$("type").value)){paywall("full",{t:"arch:"+$("type").value});$("type").value=lastType&&allow("arch:"+lastType)?lastType:"kumpass";}
   lastType=$("type").value;
   saveAll();
   const type=$("type").value;
@@ -886,7 +886,7 @@ async function makeDxfZip0(){
   else dl=window.HZ_SAVE||{save:async({filename,data})=>{const url=URL.createObjectURL(data);const a=document.createElement("a");a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);return {status:"saved"};}};
   $("pdfPanel").hidden=false;
   $("pdfBtn").addEventListener("click",async()=>{
-    if(!allow("pdf")){paywall("full");return;}
+    if(!allow("pdf")){paywall("full",{t:"arch:"+$("type").value});return;}
     const msg=$("pdfMsg"),btn=$("pdfBtn");
     btn.disabled=true;msg.textContent="Il-fajl PDF qed jitħejja…";
     try{
@@ -901,7 +901,7 @@ async function makeDxfZip0(){
     }finally{btn.disabled=!window.LAST;}
   });
   $("dxfBtn").addEventListener("click",async()=>{
-    if(!allow("dxf")){paywall("pro");return;}
+    if(!allow("dxf")){paywall("pro",{t:"arch:"+$("type").value});return;}
     const msg=$("pdfMsg"),btn=$("dxfBtn");
     btn.disabled=true;msg.textContent="Il-fajl DXF qed jitħejja…";
     try{
@@ -921,7 +921,7 @@ async function makeDxfZip0(){
     catch(e){msg.textContent=e&&e.code==="declined"?"":"Il-fajl tal-laser ma tniżżilx. "+(e&&e.message||"");}});}
   $("sPdfPanel").hidden=false;
   const wire=(id,make,name,what)=>$(id).addEventListener("click",async()=>{
-    const feat=id==="sDxfBtn"?"dxf":"pdf";if(!allow(feat)){paywall(feat==="dxf"?"pro":"full");return;}
+    const feat=id==="sDxfBtn"?"dxf":"pdf";if(!allow(feat)){paywall(feat==="dxf"?"pro":"full",{t:"stairs"});return;}
     const msg=$("sPdfMsg"),btn=$(id);
     btn.disabled=true;msg.textContent="Qed jinbena "+what+"…";
     try{const blob=await make();msg.textContent="";const L=window.SLAST;
@@ -1505,7 +1505,7 @@ gate();
 
 IDS.forEach(k=>$(k).addEventListener("input",render));
 SIDS.forEach(k=>$(k).addEventListener("input",sRender));
-function setMode(m){if(m==="stairs"&&!allow("stairs")){paywall("pro");m="arch";}MODE=m;$("archMode").hidden=m!=="arch";$("stairMode").hidden=m!=="stairs";
+function setMode(m){if(m==="stairs"&&!allow("stairs")){paywall("pro",{t:"stairs"});m="arch";}MODE=m;$("archMode").hidden=m!=="arch";$("stairMode").hidden=m!=="stairs";
   $("mArch").setAttribute("aria-pressed",String(m==="arch"));$("mStair").setAttribute("aria-pressed",String(m==="stairs"));
   $("modeSub").textContent=m==="arch"?"Samrotti b'dwella ndaqs · numru fard · qisien netti bit-tajn imnaqqas":"Alzaturi tal-istess għoli u pedati tal-istess wisa' · 2 alzaturi + pedata = 23\"–25\" · mill-madum sal-madum";
   if(m==="stairs")sRender();else render();}
@@ -1674,4 +1674,6 @@ window.HZ_OPEN_PROJECT=txt=>{
 };
 projRender();
 window.HZ_REFRESH=()=>{render();if(MODE==="stairs")sRender();};
+window.HZ_GO=t=>{if(t==="stairs")setMode("stairs");else if(t&&t.startsWith("arch:")){setMode("arch");$("type").value=t.slice(5);render();}};
+window.HZ_CUR=()=>MODE==="stairs"?"stairs":"arch:"+$("type").value;
 </script>

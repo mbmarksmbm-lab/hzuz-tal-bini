@@ -19,9 +19,11 @@ const PRODUCTS={
 // subscriptions, each with one base plan billed every 4 months
 const ON_IOS=!!(window.Capacitor&&window.Capacitor.getPlatform&&window.Capacitor.getPlatform()==="ios");
 const PER=ON_IOS?3:4; // App Store: every 3 months; Google Play: every 4 months
+// one project: unlocks one arch type (or the stairs) with PDF and DXF for 7 days on this phone (consumable)
+const PROJECT="project_one",PROJECT_DAYS=7;
 const SUBS={sub_full:"Full – €30.99 kull "+PER+" xhur",sub_pro:"Pro – €43.99 kull "+PER+" xhur"};
 const DEFAULT_PRICE={full_lifetime:"€250",pro_lifetime:"€375",pro_upgrade_lifetime:"€125",sub_full:"€30.99",sub_pro:"€43.99",
-  full_lifetime_c25:"€187.50",pro_lifetime_c25:"€281.25",pro_upgrade_lifetime_c25:"€93.75"};
+  full_lifetime_c25:"€187.50",pro_lifetime_c25:"€281.25",pro_upgrade_lifetime_c25:"€93.75",project_one:"€4.99"};
 // =============================================
 
 const FREE_ARCH=["arkipjan","kumpass"];
@@ -35,10 +37,24 @@ function discInfo(){try{const c=localStorage.getItem("hzDisc");if(!c||typeof che
 const D=id=>discInfo()!==null?id+"_c25":id;
 const best=()=>{const t=testInfo();return t!==null&&RANK[storeEnt]<2?"pro":storeEnt;};
 ent=storeEnt;
+// ---- one-project passes: [{t:"arch:hames"|"stairs",exp:ms}] and unused credits
+const LS=(k,d)=>{try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v);}catch(e){return d;}};
+const LSset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
+const passes=()=>LS("hzPass",[]).filter(p=>p&&p.exp>Date.now());
+const hasPass=t=>passes().some(p=>p.t===t);
+const passFor=t=>passes().find(p=>p.t===t);
+const credits=()=>Math.max(0,+LS("hzCredits",0)||0);
+const cur=()=>window.HZ_CUR?window.HZ_CUR():"arch:kumpass";
+function activate(t){
+  if(!t||credits()<1)return false;
+  const ps=passes().filter(p=>p.t!==t);ps.push({t,exp:Date.now()+PROJECT_DAYS*864e5});
+  LSset("hzPass",ps);LSset("hzCredits",credits()-1);return true;
+}
 window.HZ_ALLOW=f=>{
-  if(f.startsWith("arch:"))return RANK[ent]>=1||FREE_ARCH.includes(f.slice(5));
-  if(f==="pdf")return RANK[ent]>=1;
-  if(f==="stairs"||f==="dxf")return RANK[ent]>=2;
+  if(f.startsWith("arch:"))return RANK[ent]>=1||FREE_ARCH.includes(f.slice(5))||hasPass(f);
+  if(f==="pdf")return RANK[ent]>=1||hasPass(cur());
+  if(f==="dxf")return RANK[ent]>=2||hasPass(cur());
+  if(f==="stairs")return RANK[ent]>=2||hasPass("stairs");
   return true;
 };
 const PL=()=>(window.Capacitor&&window.Capacitor.Plugins)||{};
@@ -120,6 +136,10 @@ const box=document.createElement("div");box.id="hzPay";box.hidden=true;
 box.innerHTML=`<div class="hzbox" role="dialog" aria-modal="true" aria-labelledby="hzT">
   <h2 id="hzT">Ħżuż tal-Bini – verżjoni sħiħa</h2>
   <p class="note" id="hzWhy" style="margin:0"></p>
+  <section class="hzcard" id="hzCardOne" hidden><h3>Proġett wieħed – <span id="hzOneName"></span></h3>
+    <ul><li id="hzOneWhat">Din il-ħnejja bil-mollijiet PDF u DXF</li><li>Għal ${PROJECT_DAYS} ijiem fuq dan il-mowbajl</li><li>Mingħajr abbonament – tħallas darba biss</li></ul>
+    <button type="button" class="hzbuy" data-buy="project"><span id="hzOneLbl">Ixtri dan il-proġett</span><b data-p="project">€4.99</b></button>
+  </section>
   <div class="hzcards">
     <section class="hzcard" id="hzCardFull"><h3>Full</h3>
       <ul><li>Il-ħnejjiet kollha (11-il tip)</li><li>Mollijiet f'format PDF fuq skala 1:1</li><li>Bla reklami</li></ul>
@@ -140,7 +160,10 @@ box.innerHTML=`<div class="hzbox" role="dialog" aria-modal="true" aria-labelledb
 </div>`;
 document.body.appendChild(box);
 const msg=t=>{$("hzMsg").textContent=t||"";};
-window.HZ_PAYWALL=why=>{
+let target=null;
+const tName=t=>{if(t==="stairs")return "Taraġ";const o=document.querySelector('#type option[value="'+(t||"").slice(5)+'"]');return o?(o.dataset.t||o.textContent).replace(/\s*·\s*Full$/,""):"Ħnejja";};
+window.HZ_PAYWALL=(why,ctx)=>{
+  target=(ctx&&ctx.t)||(why?cur():null);
   $("hzWhy").textContent=why==="pro"?"It-turġien u l-fajls DXF huma disponibbli fil-verżjoni Pro.":why==="full"?"Din il-funzjoni hija disponibbli fil-verżjoni Full jew Pro. Il-verżjoni b'xejn tinkludi l-arkipjan u l-ħnejja kumpass.":"Agħżel verżjoni.";
   msg("");updatePaywall();box.hidden=false;
 };
@@ -170,7 +193,8 @@ function applyTier(){
   document.querySelectorAll("#type option").forEach(o=>{o.dataset.t=o.dataset.t||o.textContent;o.textContent=o.dataset.t+(window.HZ_ALLOW("arch:"+o.value)?"":"  · Full");});
   const ms=$("mStair");if(ms)ms.textContent=RANK[ent]>=2?"Taraġ":"Taraġ · Pro";
   const ti=testInfo(),bd=$("hzBadge");
-  if(bd)bd.textContent=ti!==null&&RANK[storeEnt]<2?"Pro (test sal-"+dayStr(ti)+")":ent==="pro"?"Pro":ent==="full"?"Full":"B'xejn";
+  const np=passes().length;
+  if(bd)bd.textContent=ti!==null&&RANK[storeEnt]<2?"Pro (test sal-"+dayStr(ti)+")":ent==="pro"?"Pro":ent==="full"?"Full"+(np?" + "+np+" proġett":""):np?"B'xejn + "+np+" proġett":"B'xejn";
   const {PrivacyScreen}=PL();
   if(PrivacyScreen&&isNative()){(ent==="free"?PrivacyScreen.enable():PrivacyScreen.disable()).catch(()=>{});}
   ads(ent==="free");
@@ -194,7 +218,20 @@ function compute(){
   return pro?"pro":full?"full":"free";
 }
 const price=id=>{try{const p=store&&store.get(id,PLAT()),o=p&&p.getOffer(),ph=o&&o.pricingPhases&&o.pricingPhases[0];return (ph&&ph.price)||DEFAULT_PRICE[id];}catch(e){return DEFAULT_PRICE[id];}};
+function updateOne(){
+  const card=$("hzCardOne");if(!card)return;
+  const avail=!ready||!!(store&&store.get(PROJECT,PLAT())&&store.get(PROJECT,PLAT()).getOffer());
+  card.hidden=!target||RANK[ent]>=2||(ready&&!avail&&credits()<1);
+  if(card.hidden)return;
+  $("hzOneName").textContent=tName(target);
+  $("hzOneWhat").textContent=(target==="stairs"?"It-turġien kollha":"Din il-ħnejja")+" bil-mollijiet PDF u DXF";
+  const p=passFor(target),b=document.querySelector('[data-buy="project"]');
+  if(p){$("hzOneLbl").textContent="Diġà għandek dan il-proġett";b.querySelector("b").textContent="sal-"+new Date(p.exp).toLocaleDateString("en-GB");b.disabled=true;}
+  else if(credits()>0){$("hzOneLbl").textContent="Uża proġett li diġà xtrajt ("+credits()+")";b.querySelector("b").textContent="Iftaħ";b.disabled=false;}
+  else{$("hzOneLbl").textContent="Ixtri dan il-proġett";b.querySelector("b").textContent=price(PROJECT);b.disabled=false;}
+}
 function updatePaywall(){
+  updateOne();
   const fullL=own("full_lifetime"),subF=own("sub_full");
   $("hzCardFull").classList.toggle("on",ent==="full");$("hzCardPro").classList.toggle("on",ent==="pro");
   const set=(k,t,dis)=>{const b=document.querySelector(`[data-buy="${k}"]`);b.querySelector("b").textContent=t;b.disabled=!!dis;};
@@ -212,8 +249,11 @@ async function order(id,extra){
   if(err&&err.code!==CdvPurchase.ErrorCode.PAYMENT_CANCELLED)msg("Ix-xiri ma setax jitlesta: "+(err.message||err.code));
 }
 document.querySelectorAll("[data-buy]").forEach(b=>b.addEventListener("click",async()=>{
+  if(b.dataset.buy==="project"&&credits()>0&&target){if(activate(target)){box.hidden=true;setEnt(storeEnt);window.HZ_GO&&window.HZ_GO(target);}return;}
   if(!ready){msg(isNative()?"Il-ħanut għadu qed jitgħabba. Erġa' pprova fi ftit ħin.":"Tista' tixtri biss mill-app imniżżla mill-Play Store jew mill-App Store.");return;}
   msg("");const k=b.dataset.buy;
+  if(k==="project"){
+    LSset("hzPending",target);return order(PROJECT);}
   if(k==="full_once")return order(D("full_lifetime"));
   if(k==="pro_once")return order(D(own("full_lifetime")?"pro_upgrade_lifetime":"pro_lifetime"));
   if(k==="full_month")return order("sub_full");
@@ -252,9 +292,19 @@ function initStore(){
   store=CdvPurchase.store;
   store.verbosity=CdvPurchase.LogLevel.WARNING;
   store.register(Object.keys(PRODUCTS).map(id=>({id,type:ProductType.NON_CONSUMABLE,platform:PLAT()}))
-    .concat(Object.keys(SUBS).map(id=>({id,type:ProductType.PAID_SUBSCRIPTION,platform:PLAT()}))));
+    .concat(Object.keys(SUBS).map(id=>({id,type:ProductType.PAID_SUBSCRIPTION,platform:PLAT()})))
+    .concat([{id:PROJECT,type:ProductType.CONSUMABLE,platform:PLAT()}]));
   store.when()
-    .approved(t=>t.finish())
+    .approved(t=>{
+      if(t.products&&t.products.some(p=>p.id===PROJECT)){
+        // count each project purchase once, then open it for the arch/stairs the buyer was on
+        const done=LS("hzTx",[]),id=t.transactionId||(t.purchaseId)||"";
+        if(!id||!done.includes(id)){LSset("hzCredits",credits()+1);if(id){done.push(id);LSset("hzTx",done.slice(-50));}
+          const tg=LS("hzPending",null);LSset("hzPending",null);
+          if(tg&&activate(tg)){box.hidden=true;setEnt(storeEnt);window.HZ_GO&&window.HZ_GO(tg);
+            setTimeout(()=>{const n=$("pdfMsg")||$("sPdfMsg");if(n)n.textContent="Grazzi! Il-proġett \""+tName(tg)+"\" huwa miftuħ għal "+PROJECT_DAYS+" ijiem.";},300);}}
+      }
+      t.finish();})
     .finished(t=>{
       setEnt(compute());updatePaywall();
       if(ent!=="free")msg("Grazzi! Issa għandek aċċess għall-verżjoni "+(ent==="pro"?"Pro":"Full")+".");
