@@ -1540,7 +1540,7 @@ function applyProj(p){
   window.scrollTo({top:0,behavior:"smooth"});
 }
 // Mould orders are on hold until the laser arrives: set to true to show "Ordna l-mollijiet" again (the owner always sees it).
-const ORDERS_ON=false;
+const ORDERS_ON=true;
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function projRender(){
   const a=projAll();$("projCount").textContent=a.length?"("+a.length+")":"";
