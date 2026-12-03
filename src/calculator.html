@@ -1064,8 +1064,8 @@ function sStraight(ty,H,n,R,warn,man){
       steps.forEach((s,k)=>{o+=sPoly(s,"var(--stone)","var(--stone-edge)",sw*1.1);});
       o+=sLine([[xd,0],[xd,H]],"var(--muted)",sw);
       o+=sText([xd+fs*0.4,H/2],"H = "+fmt(H),fs*0.85,{anc:"start"});
-      o+=sText([G/2,R+fs*1.1],"P = "+fmt(G),fs*0.8);
-      o+=sText([-fs*0.4,R/2],"A = "+fmt(R),fs*0.8,{anc:"end"});
+      o+=sText([G/2,R+fs*1.1],(window.HZ_LANG==="en"?"T = ":"P = ")+fmt(G),fs*0.8);
+      o+=sText([-fs*0.4,R/2],(window.HZ_LANG==="en"?"R = ":"A = ")+fmt(R),fs*0.8,{anc:"end"});
       o+=sText([run/2,-fs*2.2],n+" skaluni · tul tal-branka "+fmt(run)+" · "+ang.toFixed(1)+"°",fs*0.85);
       return o;});
     steps.forEach(s=>cad.polys.push({pts:s,closed:true,layer:"SKALUNI"}));
