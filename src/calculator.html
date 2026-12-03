@@ -117,6 +117,8 @@ h2{font-size:1.05rem;margin:0 0 8px;text-transform:uppercase;letter-spacing:.06e
     </div>
     <label for="unit" class="unitl">Unità
       <select id="unit"><option value="in">Pulzieri (")</option><option value="cm">Ċentimetri</option><option value="mm">Millimetri</option></select></label>
+    <label for="lang" class="unitl" data-notr>Lingwa · Language
+      <select id="lang"><option value="mt">Malti</option><option value="en">English</option></select></label>
   </section>
 
   <details class="panel" id="projPanel">
@@ -662,6 +664,7 @@ function svg(g,S){
 
 // ---------- PDF ----------
 function tImg(doc,str,x,y,hmm,o={}){
+  str=(window.HZ_T||String)(str);
   const sc=12,c=document.createElement("canvas"),ctx=c.getContext("2d");
   const font=(o.bold?"600 ":"400 ")+(hmm*sc)+'px "IBM Plex Sans Condensed","Arial Narrow",Arial,sans-serif';
   ctx.font=font;const w=Math.ceil(ctx.measureText(str).width)+6;
@@ -778,7 +781,7 @@ function dPoly(pts,layer,closed,col){
 }
 const dLine=(p,q,layer,col)=>"0\nLINE\n8\n"+layer+"\n"+(col?"62\n"+col+"\n":"")+"10\n"+N6(p[0])+"\n20\n"+N6(p[1])+"\n30\n0\n11\n"+N6(q[0])+"\n21\n"+N6(q[1])+"\n31\n0\n";
 const dCircle=(p,r,layer)=>"0\nCIRCLE\n8\n"+layer+"\n10\n"+N6(p[0])+"\n20\n"+N6(p[1])+"\n30\n0\n40\n"+N6(r)+"\n";
-const dText=(p,h,t,layer)=>"0\nTEXT\n8\n"+layer+"\n10\n"+N6(p[0])+"\n20\n"+N6(p[1])+"\n30\n0\n40\n"+N6(h)+"\n1\n"+ascii(t)+"\n";
+const dText=(p,h,t,layer)=>"0\nTEXT\n8\n"+layer+"\n10\n"+N6(p[0])+"\n20\n"+N6(p[1])+"\n30\n0\n40\n"+N6(h)+"\n1\n"+ascii((window.HZ_T||String)(t))+"\n";
 const dDoc=(ents,unit)=>"0\nSECTION\n2\nHEADER\n9\n$ACADVER\n1\nAC1009\n9\n$INSUNITS\n70\n4\n0\nENDSEC\n0\nSECTION\n2\nENTITIES\n"+ents.join("")+"0\nENDSEC\n0\nEOF\n";
 // One file for the laser: every mould laid out on the laser bed (NEJE Max 4 V2: 720 x 450 mm).
 // Red (colour 1, layer QATGHA) = cut through; blue (colour 5, layer MARKA) = mark only (labels, level/plumb cross, joining ticks).
@@ -1673,6 +1676,7 @@ window.HZ_OPEN_PROJECT=txt=>{
   catch(x){$("projPanel").open=true;pmsg("Dan il-fajl mhuwiex proġett tal-Ħżuż tal-Bini.");}
 };
 projRender();
+{const lg=document.getElementById("lang");if(lg){lg.value=window.HZ_LANG==="en"?"en":"mt";lg.addEventListener("change",()=>window.HZ_SET_LANG&&window.HZ_SET_LANG(lg.value));}}
 window.HZ_REFRESH=()=>{render();if(MODE==="stairs")sRender();};
 window.HZ_GO=t=>{if(t==="stairs")setMode("stairs");else if(t&&t.startsWith("arch:")){setMode("arch");$("type").value=t.slice(5);render();}};
 window.HZ_CUR=()=>MODE==="stairs"?"stairs":"arch:"+$("type").value;
