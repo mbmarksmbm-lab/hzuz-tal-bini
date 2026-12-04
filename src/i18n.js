@@ -357,7 +357,7 @@
   ["Dawl","Span"],["Skaluna","Step"],["Galgnu","Waist"],["Ingall","Tail"],["ingall","tail"],["wisa'","width"],
   ["Raġġ (OA) = ","Radius (OA) = "],["Raġġ O (ingroppa) = ","Radius O (extrados) = "],["Raġġ C (ingroppa) = ","Radius C (extrados) = "],
   ["Raġġ","Radius"],
-  ["Foċi fuq l-assi vertikali (fuq u taħt il-punt C) = ","Foci on the vertical axis (above and below C) = "],
+  ["C–Foċi = ","C–focus = "],["Foċi fuq l-assi vertikali (fuq u taħt il-punt C) = ","Foci on the vertical axis (above and below C) = "],
   ["Foċi tad-dwella mill-punt C = ","Intrados foci from C = "],
   ["Foċi tal-ingroppa (3, 4) mill-punt C = ","Extrados foci (3, 4) from C = "],
   ["H (għoli) = ","H (height) = "],
