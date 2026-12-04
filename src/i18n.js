@@ -351,7 +351,7 @@
   ["Mhux anqas minn","At least"],
   ["bejn 23\" u 25\"","between 23\" and 25\""],
   // ---------- fragments inside results, drawings, PDF and DXF ----------
-  ["BEBBUXA","NEWEL"],["PDF u DXF","PDF & DXF"],["Bebbuxa","Newel"],
+  ["BEBBUXA","NEWEL"],["Trid il-mollijiet maqtugħin bil-laser?","Need your templates laser-cut?"],["Ibgħatilna messaġġ fuq Facebook","Message us on Facebook"],["PDF u DXF","PDF & DXF"],["Bebbuxa","Newel"],
   ["Stampa \"Actual size\" / 100%","Print \"Actual size\" / 100%"],["Il-folji jirkbu fuq xulxin b'","The sheets overlap by "],
   ["QUDDIEM (lavur)","FRONT (moulding)"],["QUDDIEM","FRONT"],["WARA","BACK"],["SKALA","SCALE"],
   ["Dawl","Span"],["Skaluna","Step"],["Galgnu","Waist"],["Ingall","Tail"],["ingall","tail"],["wisa'","width"],

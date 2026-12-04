@@ -1544,11 +1544,16 @@ function applyProj(p){
 }
 // Mould orders are on hold until the laser arrives: set to true to show "Ordna l-mollijiet" again (the owner always sees it).
 const ORDERS_ON=true;
+// Cutting and delivery is only in Gozo and Malta, so the order button shows only on phones in Malta.
+const IN_MALTA=(()=>{try{if(Intl.DateTimeFormat().resolvedOptions().timeZone==="Europe/Malta")return true;}catch(e){}
+  const l=(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||""]).map(x=>String(x).toLowerCase());
+  return l.some(x=>x==="mt"||x.startsWith("mt-")||x.endsWith("-mt"));})();
+const CUT_NOTE='<p class="note" style="margin:8px 0 0">Trid il-mollijiet maqtugħin bil-laser? <a href="https://www.facebook.com/profile.php?id=61597037377170" target="_blank" rel="noopener">Ibgħatilna messaġġ fuq Facebook</a>.</p>';
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function projRender(){
   const a=projAll();$("projCount").textContent=a.length?"("+a.length+")":"";
   $("projList").innerHTML=a.length?a.map((p,i)=>`<div class="projRow"><b>${esc(p.name)}<small>${esc(describe(p))} · ${new Date(p.saved).toLocaleDateString("en-GB")}</small></b>
-    <button type="button" data-o="${i}">Iftaħ</button>${ORDERS_ON||OWNER?`<button type="button" class="ord" data-m="${i}">Ordna l-mollijiet</button>`:""}<button type="button" class="alt" data-s="${i}">Ibgħat / Salva</button><button type="button" class="alt" data-d="${i}">Ħassar</button></div>`).join(""):'<p class="note" style="margin:0">S\'issa għadu ma ġie salvat l-ebda proġett.</p>';
+    <button type="button" data-o="${i}">Iftaħ</button>${(ORDERS_ON&&IN_MALTA)||OWNER?`<button type="button" class="ord" data-m="${i}">Ordna l-mollijiet</button>`:""}<button type="button" class="alt" data-s="${i}">Ibgħat / Salva</button><button type="button" class="alt" data-d="${i}">Ħassar</button></div>`).join("")+(IN_MALTA||OWNER?"":CUT_NOTE):'<p class="note" style="margin:0">S\'issa għadu ma ġie salvat l-ebda proġett.</p>'+(IN_MALTA||OWNER?"":CUT_NOTE);
 }
 const pmsg=t=>{$("projMsg").textContent=t||"";};
 $("projSave").addEventListener("click",()=>{
