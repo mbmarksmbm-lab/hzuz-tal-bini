@@ -1,11 +1,9 @@
-// Ħżuż tal-Bini – app layer: tiers, Google Play purchases, ads, screenshot block, native file saving.
+// Ħżuż tal-Bini – app layer: tiers, Google Play purchases, screenshot block, native file saving.
 (function(){
 "use strict";
 window.HZ_APP=true;
 
 // ===== SETTINGS TO CHANGE BEFORE RELEASE =====
-const ADS_TEST=false;                                         // real AdMob IDs below (set true only for testing)
-const AD_BANNER_ID="ca-app-pub-2840164562016649/6988011252";  // AdMob banner "Banner bottom"
 // Product IDs – create these with the same IDs in Play Console → Monetise
 const PRODUCTS={
   full_lifetime:"Full – ħlas ta' darba (€250)",
@@ -177,18 +175,7 @@ if(top){const w=document.createElement("div");w.className="hzrow";w.style.gap="8
   $("hzAcct").addEventListener("click",()=>window.HZ_PAYWALL(""));}
 
 // ---- applying the tier: labels, ads, screenshot block
-let adsOn=false,adsInit=false;
-async function ads(show){
-  const {AdMob}=PL();if(!AdMob||!isNative()||ON_IOS)return; // no ads on iPhone for now
-  try{
-    if(show&&!adsOn){
-      if(!adsInit){await AdMob.initialize({initializeForTesting:ADS_TEST});adsInit=true;
-        try{const ci=await AdMob.requestConsentInfo();if(ci.isConsentFormAvailable&&ci.status==="REQUIRED")await AdMob.showConsentForm();}catch(e){}}
-      await AdMob.showBanner({adId:AD_BANNER_ID,adSize:"ADAPTIVE_BANNER",position:"BOTTOM_CENTER",margin:0,isTesting:ADS_TEST});adsOn=true;
-    }else if(!show&&adsOn){await AdMob.removeBanner();adsOn=false;}
-  }catch(e){}
-  document.body.classList.toggle("hzads",show);
-}
+// no in-app ads (removed Dec 2026)
 function applyTier(){
   document.querySelectorAll("#type option").forEach(o=>{o.dataset.t=o.dataset.t||o.textContent;o.textContent=o.dataset.t+(window.HZ_ALLOW("arch:"+o.value)?"":"  · Full");});
   const ms=$("mStair");if(ms)ms.textContent=RANK[ent]>=2?"Taraġ":"Taraġ · Pro";
@@ -197,7 +184,6 @@ function applyTier(){
   if(bd)bd.textContent=ti!==null&&RANK[storeEnt]<2?"Pro (test sal-"+dayStr(ti)+")":ent==="pro"?"Pro":ent==="full"?"Full"+(np?" + "+np+" proġett":""):np?"B'xejn + "+np+" proġett":"B'xejn";
   const {PrivacyScreen}=PL();
   if(PrivacyScreen&&isNative()){(ent==="free"?PrivacyScreen.enable():PrivacyScreen.disable()).catch(()=>{});}
-  ads(ent==="free");
 }
 function setEnt(e){
   storeEnt=e;try{localStorage.setItem("hzEnt",e);}catch(x){}
