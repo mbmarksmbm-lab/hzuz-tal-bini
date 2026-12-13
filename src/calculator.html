@@ -1672,7 +1672,7 @@ function orderOpen(p){
       "Mollijiet: "+st.n+" · Tul tal-qatgħa "+st.cm+" cm · L-akbar moll "+st.big+" cm","Numru ta' settijiet: "+sets,"",
       "Ħlas fiss: "+eur(pr.base),"Qatgħa: "+eur(pr.cut),"Konsenja: "+eur(pr.del),"TOTAL: "+eur(pr.tot),"",
       g("oNote").value.trim()?"Noti: "+g("oNote").value.trim():null,
-      "Il-klijent ikkonferma li ċċekkja l-qisien.",window.HZ_SERVICE?"Ħlas: b'Revolut (revolut.me) bin-numru "+ref+" fin-nota, jew meta jiġborhom / jaslulu.":null,"","Il-fajl tal-proġett ("+fn+") huwa mehmuż. Biex tiftaħ il-fajl, mur fil-Ħżuż tal-Bini › Proġetti › Iftaħ proġett minn fajl."].filter(x=>x!==null).join("\n");
+      "Il-klijent ikkonferma li ċċekkja l-qisien.",window.HZ_SERVICE?"Ħlas: bil-quddiem b'Revolut (revolut.me) bin-numru "+ref+" fin-nota. Taqtax qabel ma jasal il-ħlas.":null,"","Il-fajl tal-proġett ("+fn+") huwa mehmuż. Biex tiftaħ il-fajl, mur fil-Ħżuż tal-Bini › Proġetti › Iftaħ proġett minn fajl."].filter(x=>x!==null).join("\n");
     const o={to:ORDER_TO,subject:"Ordni tal-mollijiet "+ref+" – "+v.name+" – "+eur(pr.tot),body,filename:fn,json:JSON.stringify(p,null,1)};
     g("oSend").disabled=true;
     try{

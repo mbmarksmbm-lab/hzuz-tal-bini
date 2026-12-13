@@ -59,11 +59,9 @@ function showPay(ref,tot,amt){
   const box=$("svcBox");
   box.innerHTML=`<h2>${T("Grazzi! L-ordni waslitilna","Thank you! Order received")}</h2>
   <p class="info">${T("Ordni","Order")} ${esc(ref)} · ${esc(tot)}</p>
-  <p class="note" style="margin:6px 0 12px">${T("Tista' tħallas issa b'Revolut. Fin-nota tal-ħlas ikteb in-numru tal-ordni","You can pay now with Revolut. In the payment note write the order number")} <b>${esc(ref)}</b>.</p>
+  <p class="note" style="margin:6px 0 12px">${T("Il-mollijiet jinqatgħu ladarba jasal il-ħlas. Agħfas il-buttuna biex tħallas b'Revolut, u fin-nota tal-ħlas ikteb in-numru tal-ordni","The templates are cut once payment arrives. Tap the button to pay with Revolut, and in the payment note write the order number")} <b>${esc(ref)}</b>.</p>
   <a class="btnlink" id="svcPay" href="${REVOLUT}/${amt}" target="_blank" rel="noopener" style="display:inline-block;text-align:center">${T("Ħallas","Pay")} ${esc(tot)} ${T("b'Revolut","with Revolut")}</a>
-  <button type="button" class="alt" id="svcLater" style="margin-top:10px">${T("Inħallas meta niġborhom jew jaslu","I'll pay on collection or delivery")}</button>
-  <p class="note" id="svcMsg" style="margin:10px 0 0">${T("Nikkuntattjawk dalwaqt biex nikkonfermaw l-ordni.","We'll contact you shortly to confirm the order.")}</p>`;
-  $("svcLater").addEventListener("click",()=>{$("svcMsg").textContent=T("Ok! Tħallas "+tot+" meta tiġbor il-mollijiet jew meta jaslulek. Nikkuntattjawk dalwaqt.","OK! You'll pay "+tot+" when you collect the templates or when they're delivered. We'll contact you shortly.");});
+  <p class="note" id="svcMsg" style="margin:10px 0 0">${T("Malli jasal il-ħlas, nibdew naqtgħu u nikkuntattjawk meta jkunu lesti.","As soon as payment arrives we start cutting, and we'll contact you when they're ready.")}</p>`;
   box.scrollIntoView({behavior:"smooth",block:"start"});
 }
 $("svcOrder").addEventListener("click",()=>{

@@ -270,6 +270,7 @@ h2{font-size:1.05rem;margin:0 0 8px;text-transform:uppercase;letter-spacing:.06e
 
   const P=[
   // ---------- whole sentences and notes ----------
+  ["Wara li tibgħat l-ordni, tħallas bil-quddiem b'Revolut. Naqtgħu l-mollijiet wara li jasal il-ħlas, normalment fi żmien ftit jiem.","After you send the order, you pay in advance with Revolut. We cut the templates once payment arrives, usually within a few days."],
   ["Isem u kunjom","Name and surname"],["Numru tat-telefon","Phone number"],["Noti (mhux obbligatorji)","Notes (optional)"],
   ["L-akbar moll","Largest template"],["Mollijiet","Templates"],["b'xejn","free"],["Ikteb ismek.","Enter your name."],["Ikteb numru tat-telefon validu.","Enter a valid phone number."],
   ["Ikteb l-indirizz tal-konsenja.","Enter the delivery address."],["Immarka l-kaxxa biex tikkonferma li ċċekkjajt il-qisien.","Tick the box to confirm you have checked the sizes."],
@@ -2085,7 +2086,7 @@ function orderOpen(p){
     <label for="oAddr" id="oAddrW">Indirizz tal-konsenja<input id="oAddr" type="text" autocomplete="street-address" value="${esc(c.addr||"")}"></label>
     <label for="oNote">Noti (mhux obbligatorji)<textarea id="oNote" rows="2"></textarea></label>
     <label style="flex-direction:row;align-items:flex-start;gap:8px;text-transform:none;letter-spacing:0;font-size:.9rem;font-weight:400;color:var(--ink)"><input id="oOk" type="checkbox" style="width:auto;margin-top:3px">Iċċekkjajt il-qisien li daħħalt u nieħu r-responsabbiltà għall-eżattezza tagħhom. Il-mollijiet se jinqatgħu skont dawn il-qisien.</label>
-    <p class="note" style="margin:0">Ladarba tibgħat l-ordni, nikkonfermawha u nibagħtulek ħolqa biex tħallas. Naqtgħu l-mollijiet wara li nirċievu l-ħlas, normalment fi żmien ftit jiem.</p>
+    <p class="note" style="margin:0">Wara li tibgħat l-ordni, tħallas bil-quddiem b'Revolut. Naqtgħu l-mollijiet wara li jasal il-ħlas, normalment fi żmien ftit jiem.</p>
     <p class="err" id="oErr"></p>
     <button type="button" id="oSend">Ibgħat l-ordni</button>
     <button type="button" class="alt" id="oCancel">Ikkanċella</button></div>`;
@@ -2119,7 +2120,7 @@ function orderOpen(p){
       "Mollijiet: "+st.n+" · Tul tal-qatgħa "+st.cm+" cm · L-akbar moll "+st.big+" cm","Numru ta' settijiet: "+sets,"",
       "Ħlas fiss: "+eur(pr.base),"Qatgħa: "+eur(pr.cut),"Konsenja: "+eur(pr.del),"TOTAL: "+eur(pr.tot),"",
       g("oNote").value.trim()?"Noti: "+g("oNote").value.trim():null,
-      "Il-klijent ikkonferma li ċċekkja l-qisien.",window.HZ_SERVICE?"Ħlas: b'Revolut (revolut.me) bin-numru "+ref+" fin-nota, jew meta jiġborhom / jaslulu.":null,"","Il-fajl tal-proġett ("+fn+") huwa mehmuż. Biex tiftaħ il-fajl, mur fil-Ħżuż tal-Bini › Proġetti › Iftaħ proġett minn fajl."].filter(x=>x!==null).join("\n");
+      "Il-klijent ikkonferma li ċċekkja l-qisien.",window.HZ_SERVICE?"Ħlas: bil-quddiem b'Revolut (revolut.me) bin-numru "+ref+" fin-nota. Taqtax qabel ma jasal il-ħlas.":null,"","Il-fajl tal-proġett ("+fn+") huwa mehmuż. Biex tiftaħ il-fajl, mur fil-Ħżuż tal-Bini › Proġetti › Iftaħ proġett minn fajl."].filter(x=>x!==null).join("\n");
     const o={to:ORDER_TO,subject:"Ordni tal-mollijiet "+ref+" – "+v.name+" – "+eur(pr.tot),body,filename:fn,json:JSON.stringify(p,null,1)};
     g("oSend").disabled=true;
     try{
@@ -2204,11 +2205,9 @@ function showPay(ref,tot,amt){
   const box=$("svcBox");
   box.innerHTML=`<h2>${T("Grazzi! L-ordni waslitilna","Thank you! Order received")}</h2>
   <p class="info">${T("Ordni","Order")} ${esc(ref)} · ${esc(tot)}</p>
-  <p class="note" style="margin:6px 0 12px">${T("Tista' tħallas issa b'Revolut. Fin-nota tal-ħlas ikteb in-numru tal-ordni","You can pay now with Revolut. In the payment note write the order number")} <b>${esc(ref)}</b>.</p>
+  <p class="note" style="margin:6px 0 12px">${T("Il-mollijiet jinqatgħu ladarba jasal il-ħlas. Agħfas il-buttuna biex tħallas b'Revolut, u fin-nota tal-ħlas ikteb in-numru tal-ordni","The templates are cut once payment arrives. Tap the button to pay with Revolut, and in the payment note write the order number")} <b>${esc(ref)}</b>.</p>
   <a class="btnlink" id="svcPay" href="${REVOLUT}/${amt}" target="_blank" rel="noopener" style="display:inline-block;text-align:center">${T("Ħallas","Pay")} ${esc(tot)} ${T("b'Revolut","with Revolut")}</a>
-  <button type="button" class="alt" id="svcLater" style="margin-top:10px">${T("Inħallas meta niġborhom jew jaslu","I'll pay on collection or delivery")}</button>
-  <p class="note" id="svcMsg" style="margin:10px 0 0">${T("Nikkuntattjawk dalwaqt biex nikkonfermaw l-ordni.","We'll contact you shortly to confirm the order.")}</p>`;
-  $("svcLater").addEventListener("click",()=>{$("svcMsg").textContent=T("Ok! Tħallas "+tot+" meta tiġbor il-mollijiet jew meta jaslulek. Nikkuntattjawk dalwaqt.","OK! You'll pay "+tot+" when you collect the templates or when they're delivered. We'll contact you shortly.");});
+  <p class="note" id="svcMsg" style="margin:10px 0 0">${T("Malli jasal il-ħlas, nibdew naqtgħu u nikkuntattjawk meta jkunu lesti.","As soon as payment arrives we start cutting, and we'll contact you when they're ready.")}</p>`;
   box.scrollIntoView({behavior:"smooth",block:"start"});
 }
 $("svcOrder").addEventListener("click",()=>{

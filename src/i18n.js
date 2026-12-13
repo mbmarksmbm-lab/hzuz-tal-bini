@@ -19,6 +19,7 @@
 
   const P=[
   // ---------- whole sentences and notes ----------
+  ["Wara li tibgħat l-ordni, tħallas bil-quddiem b'Revolut. Naqtgħu l-mollijiet wara li jasal il-ħlas, normalment fi żmien ftit jiem.","After you send the order, you pay in advance with Revolut. We cut the templates once payment arrives, usually within a few days."],
   ["Isem u kunjom","Name and surname"],["Numru tat-telefon","Phone number"],["Noti (mhux obbligatorji)","Notes (optional)"],
   ["L-akbar moll","Largest template"],["Mollijiet","Templates"],["b'xejn","free"],["Ikteb ismek.","Enter your name."],["Ikteb numru tat-telefon validu.","Enter a valid phone number."],
   ["Ikteb l-indirizz tal-konsenja.","Enter the delivery address."],["Immarka l-kaxxa biex tikkonferma li ċċekkjajt il-qisien.","Tick the box to confirm you have checked the sizes."],

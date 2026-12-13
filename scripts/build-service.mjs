@@ -19,6 +19,7 @@ rep('$("bugWa").href="https://wa.me/35679210844?text="+encodeURIComponent(rep);'
 rep('const ORDER_TO="mbmarks.mbm@gmail.com";','const ORDER_TO="";');
 rep('err("L-email ma nfetħitx. Uża \\"Ibgħat / Salva\\" biex tibgħat il-proġett lil "+ORDER_TO+".");','err("L-ordni ma ntbagħtitx. Erġa\' pprova, jew ibgħatilna messaġġ fuq il-paġna ta\' Facebook.");');
 if(/79210844|mbmarks\.mbm/.test(h))throw new Error("build-service: contact details still in page");
+rep("Ladarba tibgħat l-ordni, nikkonfermawha u nibagħtulek ħolqa biex tħallas. Naqtgħu l-mollijiet wara li nirċievu l-ħlas, normalment fi żmien ftit jiem.","Wara li tibgħat l-ordni, tħallas bil-quddiem b'Revolut. Naqtgħu l-mollijiet wara li jasal il-ħlas, normalment fi żmien ftit jiem.");
 rep("<h1>Ħnejjiet u Taraġ</h1>","<h1>Ordna l-mollijiet</h1>");
 rep("<title>Ħnejjiet u Taraġ</title>","<title>Ordna l-mollijiet – Ħżuż tal-Bini</title>");
 // the confirmation box: the customer confirms the sizes they typed in
