@@ -20,6 +20,7 @@ rep('const ORDER_TO="mbmarks.mbm@gmail.com";','const ORDER_TO="";');
 rep('err("L-email ma nfetħitx. Uża \\"Ibgħat / Salva\\" biex tibgħat il-proġett lil "+ORDER_TO+".");','err("L-ordni ma ntbagħtitx. Erġa\' pprova, jew ibgħatilna messaġġ fuq il-paġna ta\' Facebook.");');
 if(/79210844|mbmarks\.mbm/.test(h))throw new Error("build-service: contact details still in page");
 rep("Ladarba tibgħat l-ordni, nikkonfermawha u nibagħtulek ħolqa biex tħallas. Naqtgħu l-mollijiet wara li nirċievu l-ħlas, normalment fi żmien ftit jiem.","Wara li tibgħat l-ordni, tħallas bil-quddiem b'Revolut. Naqtgħu l-mollijiet wara li jasal il-ħlas, normalment fi żmien ftit jiem.");
+rep("Naqtgħu l-mollijiet bil-lejżer fuq kartun iebes","Naqtgħu l-mollijiet bil-'laser' fuq kartun iebes");
 rep("<h1>Ħnejjiet u Taraġ</h1>","<h1>Ordna l-mollijiet</h1>");
 rep("<title>Ħnejjiet u Taraġ</title>","<title>Ordna l-mollijiet – Ħżuż tal-Bini</title>");
 // the confirmation box: the customer confirms the sizes they typed in
@@ -29,7 +30,7 @@ rep("<script>\nwindow.LAST=null;","<script>window.HZ_SERVICE=true;</script>\n<sc
 h=h.replace(/<\/script>\s*$/,"</script>\n<script>\n"+svc+"\n</script>\n");
 // Netlify form (detected at deploy time) for the orders
 const form='<form name="mollijiet" data-netlify="true" netlify-honeypot="bot-field" hidden><input name="bot-field"><input name="subject"><textarea name="body"></textarea><textarea name="project"></textarea></form>\n';
-const head='<!doctype html><html lang="mt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta property="og:title" content="Ordna l-mollijiet tal-ħnejjiet"><meta property="og:description" content="Daħħal il-qisien tal-ħnejja u aħna naqtgħulek il-mollijiet bil-lejżer."><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body>';
+const head='<!doctype html><html lang="mt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta property="og:title" content="Ordna l-mollijiet tal-ħnejjiet"><meta property="og:description" content="Daħħal il-qisien tal-ħnejja u aħna naqtgħulek il-mollijiet bil-&#39;laser&#39;."><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body>';
 fs.mkdirSync(path.join(root,"site/mollijiet"),{recursive:true});
 fs.writeFileSync(path.join(root,"site/mollijiet/index.html"),head+form+h+"</body></html>");
 console.log("site/mollijiet built");

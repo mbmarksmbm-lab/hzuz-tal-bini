@@ -10,7 +10,7 @@ const T=(mt,en)=>EN?en:mt;
 const seg=document.querySelector(".seg");if(seg)seg.hidden=true;
 document.querySelector("header h1").textContent=T("Ordna l-mollijiet","Order your templates");
 const sub=$("modeSub");
-const setSub=()=>{sub.textContent=T("Agħżel il-ħnejja, daħħal il-qisien, u aħna naqtgħulek il-mollijiet bil-lejżer fuq kartun ta' 1 mm, fuq skala 1:1.","Choose the arch, enter the sizes, and we laser-cut the templates for you on 1 mm card, full size.");};
+const setSub=()=>{sub.textContent=T("Agħżel il-ħnejja, daħħal il-qisien, u aħna naqtgħulek il-mollijiet bil-'laser' fuq kartun ta' 1 mm, fuq skala 1:1.","Choose the arch, enter the sizes, and we laser-cut the templates for you on 1 mm card, full size.");};
 setSub();new MutationObserver(()=>{if(!sub.textContent.startsWith(T("Agħżel","Choose")))setSub();}).observe(sub,{childList:true,characterData:true,subtree:true});
 
 // order box under the drawing

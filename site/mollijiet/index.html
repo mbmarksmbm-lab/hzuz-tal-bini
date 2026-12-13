@@ -1,4 +1,4 @@
-<!doctype html><html lang="mt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta property="og:title" content="Ordna l-mollijiet tal-ħnejjiet"><meta property="og:description" content="Daħħal il-qisien tal-ħnejja u aħna naqtgħulek il-mollijiet bil-lejżer."><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body><form name="mollijiet" data-netlify="true" netlify-honeypot="bot-field" hidden><input name="bot-field"><input name="subject"><textarea name="body"></textarea><textarea name="project"></textarea></form>
+<!doctype html><html lang="mt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta property="og:title" content="Ordna l-mollijiet tal-ħnejjiet"><meta property="og:description" content="Daħħal il-qisien tal-ħnejja u aħna naqtgħulek il-mollijiet bil-&#39;laser&#39;."><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body><form name="mollijiet" data-netlify="true" netlify-honeypot="bot-field" hidden><input name="bot-field"><input name="subject"><textarea name="body"></textarea><textarea name="project"></textarea></form>
 <title>Ordna l-mollijiet – Ħżuż tal-Bini</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -326,6 +326,7 @@ h2{font-size:1.05rem;margin:0 0 8px;text-transform:uppercase;letter-spacing:.06e
   ["F'0° il-fil jippunta lejn il-lemin. L-angolu jiżdied fid-direzzjoni opposta għal dik tal-arloġġ.","At 0° the joint points to the right. The angle increases anticlockwise."],
   ["Ikteb x'mar ħażin. Ir-rapport jinkludi awtomatikament it-tip ta' ħnejja u l-qisien li daħħalt, biex inkunu nistgħu nsegwu l-istess passi u naraw jekk il-problema terġax isseħħ.","Write what went wrong. The report automatically includes the arch type and the sizes you entered, so we can follow the same steps and see whether the problem happens again."],
   ["Naqtgħu l-mollijiet bil-lejżer fuq kartun iebes ta' 1 mm ħxuna, fuq skala ta' 1:1 u eżatt skont il-qisien li joħorġu mill-kalkolu.","We laser-cut the templates in 1 mm stiff card, at 1:1 scale, exactly to the sizes from the calculation."],
+  ["Naqtgħu l-mollijiet bil-'laser' fuq kartun iebes ta' 1 mm ħxuna, fuq skala ta' 1:1 u eżatt skont il-qisien li joħorġu mill-kalkolu.","We laser-cut the templates in 1 mm stiff card, at 1:1 scale, exactly to the sizes from the calculation."],
   ["Ladarba tibgħat l-ordni, nikkonfermawha u nibagħtulek ħolqa biex tħallas. Naqtgħu l-mollijiet wara li nirċievu l-ħlas, normalment fi żmien ftit jiem.","Once you send the order, we confirm it and send you a payment link. We cut the templates after payment, usually within a few days."],
   ["Iċċekkjajt il-qisien u nieħu r-responsabbiltà għall-eżattezza tagħhom. Il-mollijiet se jinqatgħu skont il-qisien imniżżla fil-proġett.","I have checked the sizes and take responsibility for their accuracy. The templates will be cut to the sizes in the project."],
   ["Din il-funzjoni hija disponibbli fil-verżjoni Full jew Pro. Il-verżjoni b'xejn tinkludi l-arkipjan u l-ħnejja kumpass.","This feature is in the Full or Pro version. The free version includes the flat arch and the semicircular arch."],
@@ -2067,7 +2068,7 @@ function orderOpen(p){
   const w=document.createElement("div");w.id="ordWrap";
   w.innerHTML=`<div class="box" role="dialog" aria-modal="true" aria-labelledby="ordT">
     <h2 id="ordT">Ordna l-mollijiet – ${esc(p.name)}</h2>
-    <p class="note" style="margin:0">Naqtgħu l-mollijiet bil-lejżer fuq kartun iebes ta' 1 mm ħxuna, fuq skala ta' 1:1 u eżatt skont il-qisien li joħorġu mill-kalkolu.</p>
+    <p class="note" style="margin:0">Naqtgħu l-mollijiet bil-'laser' fuq kartun iebes ta' 1 mm ħxuna, fuq skala ta' 1:1 u eżatt skont il-qisien li joħorġu mill-kalkolu.</p>
     <div class="sum">
       <div><span>Mollijiet</span><b>${st.n}</b></div>
       <div><span>Tul tal-qatgħa</span><b>${st.cm} cm</b></div>
@@ -2156,7 +2157,7 @@ const T=(mt,en)=>EN?en:mt;
 const seg=document.querySelector(".seg");if(seg)seg.hidden=true;
 document.querySelector("header h1").textContent=T("Ordna l-mollijiet","Order your templates");
 const sub=$("modeSub");
-const setSub=()=>{sub.textContent=T("Agħżel il-ħnejja, daħħal il-qisien, u aħna naqtgħulek il-mollijiet bil-lejżer fuq kartun ta' 1 mm, fuq skala 1:1.","Choose the arch, enter the sizes, and we laser-cut the templates for you on 1 mm card, full size.");};
+const setSub=()=>{sub.textContent=T("Agħżel il-ħnejja, daħħal il-qisien, u aħna naqtgħulek il-mollijiet bil-'laser' fuq kartun ta' 1 mm, fuq skala 1:1.","Choose the arch, enter the sizes, and we laser-cut the templates for you on 1 mm card, full size.");};
 setSub();new MutationObserver(()=>{if(!sub.textContent.startsWith(T("Agħżel","Choose")))setSub();}).observe(sub,{childList:true,characterData:true,subtree:true});
 
 // order box under the drawing
