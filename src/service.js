@@ -29,6 +29,7 @@ function clean(){
   out.querySelectorAll("svg text").forEach(t=>{if(!KEEP.test(t.textContent))t.remove();});
   out.querySelectorAll(".dims").forEach(e=>e.remove());
   out.querySelectorAll(".info span").forEach(e=>e.remove());
+  out.querySelectorAll(".info").forEach(e=>{const t=e.textContent.replace(/\s*·\s*(Vaża minima|Minimum block)[^·]*$/i,"");if(t!==e.textContent)e.textContent=t;});
   const tb=$("tbl");if(tb&&tb.innerHTML)tb.innerHTML="";
   const tn=$("tblNote");if(tn)tn.textContent="";
   price();
