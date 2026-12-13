@@ -50,10 +50,22 @@ window.HZ_ORDER_SEND=async o=>{
   const f=new URLSearchParams({"form-name":"mollijiet",subject:o.subject,body:o.body,project:o.json});
   const r=await fetch("/",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:f.toString()});
   if(!r.ok)throw new Error("form "+r.status);
-  const m=o.subject.match(/H[0-9A-Z]{4,}/),tot=o.subject.split("–").pop().trim();
-  $("svcMsg").textContent=T("Grazzi! L-ordni "+(m?m[0]+" ":"")+"waslitilna. Nikkuntattjawk dalwaqt biex nikkonfermawha u nibagħtulek ħolqa biex tħallas "+tot+".",
-    "Thank you! Order "+(m?m[0]+" ":"")+"received. We'll contact you shortly to confirm it and send a link to pay "+tot+".");
+  const m=o.subject.match(/H[0-9A-Z]{4,}/),ref=m?m[0]:"",tot=o.subject.split("–").pop().trim(),amt=tot.replace(/[^\d.]/g,"");
+  showPay(ref,tot,amt);
 };
+// payment: Revolut link with the amount filled in, or pay on collection/delivery
+const REVOLUT="https://revolut.me/matthe993o";
+function showPay(ref,tot,amt){
+  const box=$("svcBox");
+  box.innerHTML=`<h2>${T("Grazzi! L-ordni waslitilna","Thank you! Order received")}</h2>
+  <p class="info">${T("Ordni","Order")} ${esc(ref)} · ${esc(tot)}</p>
+  <p class="note" style="margin:6px 0 12px">${T("Tista' tħallas issa b'Revolut. Fin-nota tal-ħlas ikteb in-numru tal-ordni","You can pay now with Revolut. In the payment note write the order number")} <b>${esc(ref)}</b>.</p>
+  <a class="btnlink" id="svcPay" href="${REVOLUT}/${amt}" target="_blank" rel="noopener" style="display:inline-block;text-align:center">${T("Ħallas","Pay")} ${esc(tot)} ${T("b'Revolut","with Revolut")}</a>
+  <button type="button" class="alt" id="svcLater" style="margin-top:10px">${T("Inħallas meta niġborhom jew jaslu","I'll pay on collection or delivery")}</button>
+  <p class="note" id="svcMsg" style="margin:10px 0 0">${T("Nikkuntattjawk dalwaqt biex nikkonfermaw l-ordni.","We'll contact you shortly to confirm the order.")}</p>`;
+  $("svcLater").addEventListener("click",()=>{$("svcMsg").textContent=T("Ok! Tħallas "+tot+" meta tiġbor il-mollijiet jew meta jaslulek. Nikkuntattjawk dalwaqt.","OK! You'll pay "+tot+" when you collect the templates or when they're delivered. We'll contact you shortly.");});
+  box.scrollIntoView({behavior:"smooth",block:"start"});
+}
 $("svcOrder").addEventListener("click",()=>{
   const d=new Date().toLocaleDateString("en-GB");
   orderOpen(snapshot(T("Ħnejja","Arch")+" "+d));
