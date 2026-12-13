@@ -1590,7 +1590,9 @@ $("projFile").addEventListener("change",async()=>{
 
 // ---------- mould cutting order ----------
 const ORDER_TO="mbmarks.mbm@gmail.com";
-const ORD={base:20,perCm:0.03,deliv:{gbir:["Niġborhom jien mix-Xagħra, Għawdex",0],ghawdex:["Konsenja f'Għawdex",5],malta:["Konsenja f'Malta",12]}};
+// Arches: €2 + €0.80 per mould (a mould that fits 3 to a 60x90 cm sheet; bigger ones pay their share of the sheet = €2.40/sheet).
+// Stairs: €50 + €0.10 per cm of cut.
+const ORD={arch:{base:2,perMould:0.8,sheet:[60,90],perSheet:3},stairs:{base:50,perCm:0.10},deliv:{gbir:["Niġborhom jien mix-Xagħra, Għawdex",0],ghawdex:["Konsenja f'Għawdex",5],malta:["Konsenja f'Malta",12]}};
 const eur=v=>"€"+(Math.round(v*100)/100).toFixed(2);
 function mouldStats(mode){
   const per=P=>P.reduce((t,q,i)=>{const r=P[(i+1)%P.length];return t+Math.hypot(q[0]-r[0],q[1]-r[1]);},0);
@@ -1599,11 +1601,16 @@ function mouldStats(mode){
   else{L=window.LAST;if(!L)return null;polys=groupStones(L).map(g=>orient(g.s,1).P);}
   if(!polys.length)return null;
   const k=L.unit==="in"?2.54:0.1;let cm=0,big=0;
-  polys.forEach(P=>{cm+=per(P)*k;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;P.forEach(([x,y])=>{x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)});big=Math.max(big,(x1-x0)*k,(y1-y0)*k);});
-  return {n:polys.length,cm:Math.ceil(cm),big:Math.ceil(big)};
+  const [SW,SH]=ORD.arch.sheet,fit=(w,h)=>Math.max(Math.floor(SW/w)*Math.floor(SH/h),Math.floor(SW/h)*Math.floor(SH/w));
+  let units=0;
+  polys.forEach(P=>{cm+=per(P)*k;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;P.forEach(([x,y])=>{x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)});const w=(x1-x0)*k,h=(y1-y0)*k;big=Math.max(big,w,h);
+    const f=fit(w,h),n3=ORD.arch.perSheet;units+=f>=n3?1:f>0?n3/f:n3*Math.ceil(w*h/(SW*SH));});
+  return {mode,n:polys.length,cm:Math.ceil(cm),big:Math.ceil(big),units};
 }
-function orderPrice(st,sets,dv){const cut=ORD.perCm*st.cm*sets,del=ORD.deliv[dv][1];
-  return {cut,del,tot:Math.round((ORD.base+cut+del)*100)/100};}
+function orderPrice(st,sets,dv){const del=ORD.deliv[dv][1];
+  const base=st.mode==="stairs"?ORD.stairs.base:ORD.arch.base;
+  const cut=st.mode==="stairs"?ORD.stairs.perCm*st.cm*sets:ORD.arch.perMould*st.units*sets;
+  return {base,cut,del,tot:Math.round((base+cut+del)*100)/100};}
 function orderOpen(p){
   try{applyProj(p);}catch(x){pmsg("Dan il-proġett ma setax jinfetaħ.");return;}
   const mode=p.mode==="stairs"?"stairs":"arch",st=mouldStats(mode);
@@ -1639,8 +1646,10 @@ function orderOpen(p){
   const g=id=>w.querySelector("#"+id);
   const upd=()=>{const sets=+g("oSets").value,dv=g("oDel").value,pr=orderPrice(st,sets,dv);
     g("oAddrW").style.display=dv==="gbir"?"none":"";
-    g("oSum").innerHTML=`<div><span>Ħlas fiss għax-xogħol</span><span>${eur(ORD.base)}</span></div>
-      <div><span>Qatgħa: ${st.cm} cm × ${eur(ORD.perCm)}${sets>1?" × "+sets+" settijiet":""}</span><span>${eur(pr.cut)}</span></div>
+    const xs=sets>1?" × "+sets+" settijiet":"";
+    const cutTxt=st.mode==="stairs"?`Qatgħa: ${st.cm} cm × ${eur(ORD.stairs.perCm)}${xs}`:`Mollijiet: ${st.n}${st.units>st.n?" (kbar: "+(Math.round(st.units*10)/10)+" ta' daqs normali)":""} × ${eur(ORD.arch.perMould)}${xs}`;
+    g("oSum").innerHTML=`<div><span>Ħlas fiss għax-xogħol</span><span>${eur(pr.base)}</span></div>
+      <div><span>${cutTxt}</span><span>${eur(pr.cut)}</span></div>
       <div><span>${ORD.deliv[dv][0]}</span><span>${pr.del?eur(pr.del):"b'xejn"}</span></div>
       <div class="tot"><span>Total</span><span>${eur(pr.tot)}</span></div>`;};
   g("oSets").addEventListener("change",upd);g("oDel").addEventListener("change",upd);upd();
@@ -1661,7 +1670,7 @@ function orderOpen(p){
       ORD.deliv[dv][0]+(dv!=="gbir"?": "+v.addr:""),"",
       "Proġett: "+p.name+" ("+describe(p)+")","Unità: "+p.unit,
       "Mollijiet: "+st.n+" · Tul tal-qatgħa "+st.cm+" cm · L-akbar moll "+st.big+" cm","Numru ta' settijiet: "+sets,"",
-      "Ħlas fiss: "+eur(ORD.base),"Qatgħa: "+eur(pr.cut),"Konsenja: "+eur(pr.del),"TOTAL: "+eur(pr.tot),"",
+      "Ħlas fiss: "+eur(pr.base),"Qatgħa: "+eur(pr.cut),"Konsenja: "+eur(pr.del),"TOTAL: "+eur(pr.tot),"",
       g("oNote").value.trim()?"Noti: "+g("oNote").value.trim():null,
       "Il-klijent ikkonferma li ċċekkja l-qisien.","","Il-fajl tal-proġett ("+fn+") huwa mehmuż. Biex tiftaħ il-fajl, mur fil-Ħżuż tal-Bini › Proġetti › Iftaħ proġett minn fajl."].filter(x=>x!==null).join("\n");
     const o={to:ORDER_TO,subject:"Ordni tal-mollijiet "+ref+" – "+v.name+" – "+eur(pr.tot),body,filename:fn,json:JSON.stringify(p,null,1)};
