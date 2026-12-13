@@ -2188,7 +2188,8 @@ function price(){
   const st=window.LAST&&typeof mouldStats==="function"?mouldStats("arch"):null;
   if(!st){p.textContent="–";h.textContent=T("Daħħal il-qisien tal-ħnejja.","Enter the arch sizes.");b.disabled=true;return;}
   const pr=orderPrice(st,1,"gbir");b.disabled=false;
-  p.textContent=eur(pr.tot)+" · "+st.n+" "+(st.n===1?T("moll","template"):T("mollijiet","templates"));
+  const big=st.units>st.n+1e-9,u=Math.round(st.units*10)/10;
+  p.textContent=eur(pr.tot)+" · "+st.n+" "+(st.n===1?T("moll","template"):T("mollijiet","templates"))+(big?(st.n===1?T(" kbir (jgħodd daqs "+u+" normali)"," large (counts as "+u+" normal)"):T(" (kbar: jgħoddu daqs "+u+" normali)"," (large: count as "+u+" normal)")):"");
   h.textContent=T("€2 + €0.80 kull moll. Mollijiet kbar jgħoddu skont kemm jieħdu mill-folja ta' 60×90 cm. Konsenja: b'xejn jekk tiġborhom mix-Xagħra, €5 f'Għawdex, €12 f'Malta.",
     "€2 + €0.80 per template. Large templates count by how much of a 60×90 cm sheet they take. Delivery: free if collected from Xagħra, €5 in Gozo, €12 in Malta.");
 }
