@@ -1,0 +1,2210 @@
+<!doctype html><html lang="mt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta property="og:title" content="Ordna l-mollijiet tal-ħnejjiet"><meta property="og:description" content="Daħħal il-qisien tal-ħnejja u aħna naqtgħulek il-mollijiet bil-lejżer."><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body><form name="mollijiet" data-netlify="true" netlify-honeypot="bot-field" hidden><input name="bot-field"><input name="subject"><textarea name="body"></textarea><textarea name="project"></textarea></form>
+<title>Ordna l-mollijiet – Ħżuż tal-Bini</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: one working column — arch type + inputs, elevation drawing, stone schedule, PDF */
+:root{
+  --bg:#eceee9; --panel:#f7f8f5; --ink:#1e2a2d; --muted:#5d6a6c; --line:#c7cec8;
+  --stone:#e2c88e; --stone-edge:#7d6128; --accent:#2c5a70; --guide:#8fa3ab;
+  --ok:#2f7344; --bad:#ad3b2a;
+  --f-ui:"IBM Plex Sans Condensed",system-ui,sans-serif;
+  --f-num:"IBM Plex Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#141a1c; --panel:#1c2427; --ink:#e3e8e3; --muted:#97a4a5; --line:#33403f;
+  --stone:#9c814a; --stone-edge:#d9bb7a; --accent:#7fb3cc; --guide:#55707a;
+  --ok:#6cc08a; --bad:#ec7d68; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#141a1c; --panel:#1c2427; --ink:#e3e8e3; --muted:#97a4a5; --line:#33403f;
+  --stone:#9c814a; --stone-edge:#d9bb7a; --accent:#7fb3cc; --guide:#55707a;
+  --ok:#6cc08a; --bad:#ec7d68; color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-ui);font-size:15px;line-height:1.45}
+.wrap{max-width:980px;margin:0 auto;padding-block:20px 48px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  display:flex;flex-direction:column;gap:18px}
+h1{font-size:1.7rem;font-weight:700;margin:0;letter-spacing:.01em;text-wrap:balance}
+.sub{color:var(--muted);margin:2px 0 0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px 14px}
+label{display:flex;flex-direction:column;gap:4px;font-size:.8rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600;min-width:0}
+input,select{font:500 1rem var(--f-num);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:8px 9px;width:100%;box-sizing:border-box}
+#type{font:600 1.05rem var(--f-ui)}
+input:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}
+.hint{font-size:.72rem;text-transform:none;letter-spacing:0;font-weight:400}
+.wide{grid-column:1/-1}
+.err{color:var(--bad);font-weight:600;margin:0}
+.info{margin:0;font-weight:600}
+.info span,.dims span{font-family:var(--f-num)}
+.dims{margin:0;color:var(--muted);font-size:.85rem;display:flex;flex-wrap:wrap;gap:2px 18px}
+.draw{overflow-x:auto}
+svg{display:block;width:100%;height:auto;max-height:70vh}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.88rem}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600}
+td{font-family:var(--f-num);font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}
+.ok{color:var(--ok);font-weight:600}.no{color:var(--bad);font-weight:600}
+.note{color:var(--muted);font-size:.85rem;max-width:68ch}
+button{font:600 1rem var(--f-ui);background:var(--accent);color:var(--panel);border:0;border-radius:4px;padding:10px 16px;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.pdfrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+textarea{font:400 1rem var(--f-ui);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:8px 9px;width:100%;box-sizing:border-box;resize:vertical;text-transform:none;letter-spacing:0}
+textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+#bugOut{white-space:pre-wrap;font:400 .8rem var(--f-num);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:10px;margin:10px 0 0;user-select:all;overflow-x:auto}
+.btnlink{font:600 1rem var(--f-ui);background:var(--ok);color:var(--panel);border-radius:4px;padding:10px 16px;text-decoration:none;display:inline-block}
+.btnlink:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.sel{font-family:var(--f-num);user-select:all;color:var(--ink)}
+#gate{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;align-items:center;justify-content:center;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+#gate[hidden]{display:none}
+.gbox{max-width:360px;width:100%;display:flex;flex-direction:column;gap:14px}
+#gateCode{font-size:1.3rem;letter-spacing:.12em;text-transform:uppercase}
+.mode{display:flex;flex-direction:column;gap:18px}
+.topbar{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;justify-content:space-between}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.segb{background:transparent;color:var(--ink);border-radius:0;padding:10px 20px;font:600 1.05rem var(--f-ui)}
+.segb[aria-pressed="true"]{background:var(--accent);color:var(--panel)}
+.unitl{flex-direction:row;align-items:center;gap:8px}
+.unitl select{width:auto}
+#projPanel summary{cursor:pointer;list-style:none;display:flex;align-items:baseline;gap:8px}
+#projPanel summary::-webkit-details-marker{display:none}
+#projPanel summary::before{content:"▸";color:var(--muted)}
+#projPanel[open] summary::before{content:"▾"}
+#projPanel h2{margin:0}
+.btnlike{font:600 1rem var(--f-ui);background:transparent;color:var(--accent);border:1px solid var(--accent);border-radius:4px;padding:9px 14px;cursor:pointer;text-transform:none;letter-spacing:0;display:inline-block}
+.btnlike:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+.projRow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.projRow b{flex:1;min-width:140px;font-weight:600}
+.projRow small{color:var(--muted);display:block;font-weight:400}
+.projRow button{padding:7px 12px;font-size:.92rem}
+.projRow .alt{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+h2{font-size:1.05rem;margin:0 0 8px;text-transform:uppercase;letter-spacing:.06em}
+#ordWrap{position:fixed;inset:0;z-index:40;background:rgba(10,16,18,.55);display:flex;align-items:flex-end;justify-content:center}
+#ordWrap .box{background:var(--panel);color:var(--ink);width:100%;max-width:640px;max-height:94vh;overflow:auto;border-radius:12px 12px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:10px;box-sizing:border-box}
+#ordWrap h2{margin:0;font-size:1.25rem;text-transform:none;letter-spacing:0}
+#ordWrap .sum{border:1px solid var(--line);border-radius:6px;padding:10px 12px;font-size:.95rem}
+#ordWrap .sum div{display:flex;justify-content:space-between;gap:10px;padding:2px 0}
+#ordWrap .sum .tot{border-top:1px solid var(--line);margin-top:6px;padding-top:6px;font-weight:700;font-size:1.1rem}
+#ordWrap .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:420px){#ordWrap .row2{grid-template-columns:1fr}}
+#ordWrap .alt{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+#ordWrap .err{color:#b3261e;font-size:.9rem;margin:0}
+.projRow .ord{background:var(--accent)}
+</style>
+
+<div id="gate" hidden>
+  <div class="gbox">
+    <h1>Ħnejjiet u Taraġ</h1>
+    <p class="sub" id="gateMsg">Daħħal il-kodiċi li ngħatajt biex tuża l-programm.</p>
+    <label for="gateCode">Kodiċi<input id="gateCode" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX"></label>
+    <button id="gateBtn" type="button">Idħol</button>
+    <p class="err" id="gateErr"></p>
+  </div>
+</div>
+<div class="wrap" id="app">
+  <p class="note" id="gateBadge" hidden style="margin:0"></p>
+  <header>
+    <h1>Ħnejjiet u Taraġ</h1>
+    <p class="sub" id="modeSub">Samrotti b'dwella ndaqs · numru fard · qisien netti bit-tajn imnaqqas</p>
+  </header>
+
+  <section class="panel topbar">
+    <div class="seg" role="group" aria-label="Programm">
+      <button type="button" id="mArch" class="segb" aria-pressed="true">Ħnejjiet</button>
+      <button type="button" id="mStair" class="segb" aria-pressed="false">Taraġ</button>
+    </div>
+    <label for="unit" class="unitl">Unità
+      <select id="unit"><option value="in">Pulzieri (")</option><option value="cm">Ċentimetri</option><option value="mm">Millimetri</option></select></label>
+    <label for="lang" class="unitl" data-notr>Lingwa · Language
+      <select id="lang"><option value="mt">Malti</option><option value="en">English</option></select></label>
+  </section>
+
+  <details class="panel" id="projPanel">
+    <summary><h2 style="display:inline">Proġetti</h2> <span class="note" id="projCount"></span></summary>
+    <div style="display:flex;flex-direction:column;gap:12px;margin-top:12px">
+      <p class="note" style="margin:0">Issejvja l-qisien u l-issettjar kollu taħt isem, biex tkun tista' terġa' tiftaħhom aktar tard jew tibgħathom lil xi ħadd.</p>
+      <div class="pdfrow"><label for="projName" style="flex:1;min-width:180px">Isem il-proġett<input id="projName" type="text" autocomplete="off" placeholder="Eż: Bieb ta' Ġanni, Xagħra"></label><button type="button" id="projSave" style="align-self:flex-end">Salva</button></div>
+      <div id="projList"></div>
+      <div class="pdfrow"><label for="projFile" class="btnlike">Iftaħ proġett minn fajl<input id="projFile" type="file" accept=".hzuz,.json,application/json,text/plain" hidden></label><span class="note" id="projMsg"></span></div>
+    </div>
+  </details>
+
+  <div id="archMode" class="mode">
+  <section class="panel">
+    <div class="grid">
+      <label for="type" class="wide">Tip ta' ħnejja
+        <select id="type">
+          <option value="arkipjan">Arkipjan</option>
+          <option value="kumpass">Ħnejja kumpass</option>
+          <option value="vojt">Ħnejja tal-vojt</option>
+          <option value="kalament">Ħnejja tal-vojt tal-kalament</option>
+          <option value="tliet" selected>Ħnejja tal-għoli mogħti (3 ċentri)</option>
+          <option value="elissi">Ħnejja tal-għoli mogħti elissi</option>
+          <option value="erba">Ħnejja ta' erba' ċentri</option>
+          <option value="hames">Ħnejja tal-ħames ċentri</option>
+          <option value="kwart">Ħnejja tal-kwart</option>
+          <option value="terz">Ħnejja tat-terz</option>
+          <option value="rampanti">Ħnejja rampanti</option>
+        </select></label>
+      <label for="span">Dawl (A–B)<input id="span" type="text" autocomplete="off" value="3' 6&quot;"><span class="hint">Eż: 3' 6 ½" jew 3' 6 1/2" jew 42.5</span></label>
+      <label for="rise" id="riseWrap">Għoli tal-ħnejja<input id="rise" type="text" autocomplete="off" value="1' 2&quot;"><span class="hint">Mill-imposta sal-quċċata ta' ġewwa</span></label>
+      <label for="depth"><span id="depthLbl">Għoli tas-samrott</span><input id="depth" type="text" autocomplete="off" value="9&quot;"><span class="hint">Minn ġewwa għal barra</span></label>
+      <label for="stepR" class="ramp">Għoli tat-tarġa<input id="stepR" type="text" autocomplete="off" value="6&quot;"></label>
+      <label for="stepG" class="ramp">Wisa' tat-tarġa<input id="stepG" type="text" autocomplete="off" value="11&quot;"><span class="hint">Il-pass biex jinħadem it-talut</span></label>
+      <label for="fpct" class="ramp">Post ta' F fuq it-talut (%)<input id="fpct" type="number" step="1" min="35" max="75" inputmode="numeric" value="55"><span class="hint">Mill-punt A (fil-ktieb, ftit aktar minn nofs)</span></label>
+      <label for="joint">Ħxuna tat-tajn tal-fil<select id="joint"><option value="0.5">½"</option><option value="0.333333">⅓"</option><option value="0.25" selected>¼"</option><option value="0.1875">³⁄₁₆"</option><option value="0.125">⅛"</option></select><span class="hint">Il-fil kollu (nofsu jitnaqqas minn kull vaża)</span></label>
+      <label for="blockL">Tul tal-vaża<input id="blockL" type="text" autocomplete="off" value="1' 10&quot;"></label>
+      <label for="blockH">Wisa' tal-vaża<input id="blockH" type="text" autocomplete="off" value="11&quot;"></label>
+      <label for="nmode">Numru ta' samrotti
+        <select id="nmode"><option value="auto">Awtomatiku</option><option value="man">Manwali</option></select></label>
+      <label for="nman" id="nmanWrap">Numru manwali<input id="nman" type="number" step="2" min="3" inputmode="numeric" value="7"></label>
+    </div>
+  </section>
+
+  <section id="out" class="panel" style="display:flex;flex-direction:column;gap:12px"></section>
+
+  <section class="panel" id="pdfPanel" hidden>
+    <h2>PDF u DXF</h2>
+    <p class="note" style="margin:0 0 10px">Moll wieħed għal kull forma ta' samrott, 1:1: samrotti li huma l-istess, jaqsmu l-istess moll (fil-kumpass, tal-vojt u tal-kalament, moll wieħed għal kollha; fl-oħrajn wieħed għal kull par u wieħed għall-ġonta). Il-karta (A4, A3 jew A2) tintgħażel skont id-daqs. Minn fuq il-printer agħżel "Actual size" jew 100%, mhux "Fit to page". Kull paġna għandha linja ta' 100 mm biex tiċċekkja l-iskala. Id-DXF jinżel f'file .zip: fih il-ħnejja kollha u moll f'kull file, 1:1 f'millimetri, għall-AutoCAD jew għas-CNC.</p>
+    <div class="pdfrow"><button id="pdfBtn" type="button">Niżżel il-PDF</button><button id="dxfBtn" type="button">Niżżel id-DXF</button><button id="laserBtn" type="button" hidden>Fajl tal-laser</button><span id="pdfMsg" class="note"></span></div>
+  </section>
+
+  <section class="panel" id="tblSec">
+    <h2>Skeda tas-samrotti</h2>
+    <div class="tbl" id="tbl"></div>
+    <p class="note" id="tblNote"></p>
+  </section>
+  </div>
+
+  <div id="stairMode" class="mode" hidden>
+  <section class="panel">
+    <div class="grid">
+      <label for="stype" class="wide">Tip ta' taraġ
+        <select id="stype">
+          <option value="dritt">Taraġ dritt</option>
+          <option value="pjanijiet">Taraġ bil-pjanijiet</option>
+          <option value="raggj">Taraġ tar-raġġ</option>
+          <option value="elissi">Taraġ elissi</option>
+          <option value="garigor">Taraġ garigor</option>
+        </select></label>
+      <label for="sH">Għoli mill-madum sal-madum<input id="sH" type="text" autocomplete="off" value="10' 0&quot;"><span class="hint">Bil-lest, minn sular għal sular</span></label>
+      <label for="sNmode">Numru ta' skaluni
+        <select id="sNmode"><option value="auto">Awtomatiku</option><option value="man">Manwali</option></select></label>
+      <label for="sR" id="sRwrap">Alzatura mixtieqa<input id="sR" type="text" autocomplete="off" value="6&quot;"><span class="hint">Massimu ta' 6½"</span></label>
+      <label for="sN" id="sNwrap">Numru manwali<input id="sN" type="number" min="2" step="1" inputmode="numeric" value="20"></label>
+      <label for="sRule" data-t="dritt pjanijiet raggj elissi">2 alzaturi + pedata<input id="sRule" type="text" autocomplete="off" value="23&quot;"><span class="hint">bejn 23" u 25"</span></label>
+      <label for="sW" data-t="dritt pjanijiet raggj elissi">Wisa' tat-taraġ<input id="sW" type="text" autocomplete="off" value="3' 0&quot;"></label>
+      <label for="sTL" data-t="pjanijiet">Tromba – tul<input id="sTL" type="text" autocomplete="off" value="10' 0&quot;"></label>
+      <label for="sTW" data-t="pjanijiet">Tromba – wisa'<input id="sTW" type="text" autocomplete="off" value="9' 0&quot;"></label>
+      <label for="rTW" data-t="raggj">Tromba – wisa' (A–B)<input id="rTW" type="text" autocomplete="off" value="7' 0&quot;"></label>
+      <label for="rTL" data-t="raggj">Tromba – tul (A–C)<input id="rTL" type="text" autocomplete="off" value="10' 0&quot;"></label>
+      <label for="rCorr" data-t="raggj">Korrezzjoni tat-taraġ<select id="rCorr"><option value="iva">Iva</option><option value="le">Le</option></select><span class="hint">Skaluni bilanċjati madwar ir-raġġ</span></label>
+      <label for="eL" data-t="elissi">Tromba – dawl (B–C)<input id="eL" type="text" autocomplete="off" value="18' 0&quot;"><span class="hint">Mhux anqas minn 18'</span></label>
+      <label for="eW" data-t="elissi">Tromba – wisa' (A–B)<input id="eW" type="text" autocomplete="off" value="7' 0&quot;"><span class="hint">Mhux anqas minn 7'</span></label>
+      <label for="gTL" data-t="garigor">Tromba – tul<input id="gTL" type="text" autocomplete="off" value="5' 0&quot;"><span class="hint">Mhux anqas minn 4'</span></label>
+      <label for="gTW" data-t="garigor">Tromba – wisa'<input id="gTW" type="text" autocomplete="off" value="5' 0&quot;"></label>
+      <label for="gBok" data-t="garigor">Bokka<input id="gBok" type="text" autocomplete="off" value="8&quot;"></label>
+      <label for="gBeb" data-t="garigor">Bebbuxa<input id="gBeb" type="text" autocomplete="off" value="5&quot;"><span class="hint">Bastun ta' 3" + dent ta' 1" + żgoxx ta' 1"</span></label>
+      <label for="gLap" data-t="garigor">M'usa' skwerra<input id="gLap" type="text" autocomplete="off" value="1 ¼&quot;"><span class="hint">Il-qabda fuq l-iskaluna ta' taħt</span></label>
+      <label for="gStart" data-t="garigor">Angolu tal-ewwel fil (°)<input id="gStart" type="number" step="1" inputmode="numeric" value="0"><span class="hint">F'0° il-fil jippunta lejn il-lemin. L-angolu jiżdied fid-direzzjoni opposta għal dik tal-arloġġ.</span></label>
+      <label for="sIng">Ingall ġol-ħajt<input id="sIng" type="text" autocomplete="off" value="3&quot;"></label>
+      <label for="sBack" data-t="dritt pjanijiet raggj elissi">Ħarġa wara<input id="sBack" type="text" autocomplete="off" value="2 ½&quot;"><span class="hint">Fejn titqiegħed l-iskaluna ta' fuq</span></label>
+      <label for="sGal" data-t="dritt pjanijiet">Galgnu (ħxuna fil-parti t'isfel)<input id="sGal" type="text" autocomplete="off" value="2 ½&quot;"></label>
+      <label for="sIrh" data-t="dritt pjanijiet">Ħxuna tal-irħam<input id="sIrh" type="text" autocomplete="off" value="1 ½&quot;"><span class="hint">Għat-taraġ tal-konkos. Daħħal 0 jekk it-taraġ ikun tal-ġebel.</span></label>
+    </div>
+  </section>
+
+  <section id="sOut" class="panel" style="display:flex;flex-direction:column;gap:12px"></section>
+
+  <section class="panel" id="sPdfPanel" hidden>
+    <h2>PDF u DXF</h2>
+    <p class="note" style="margin:0 0 10px">Il-PDF fih il-moll tal-iskaluna 1:1 (fit-tar-raġġ, fl-elissi u fil-garigor, moll għal kull forma differenti). Moll akbar minn A2 jinqasam fuq diversi folji A2 li jirkbu fuq xulxin. Stampa "Actual size" jew 100%, mhux "Fit to page". Id-DXF jinżel f'.zip: it-taraġ kollu (ġenb jew pjanta) u l-moll(ijiet), 1:1 f'millimetri.</p>
+    <label for="sPaper" style="max-width:340px;margin:0 0 10px">Karta għall-mollijiet kbar
+      <select id="sPaper"><option value="a2">Folji A2 (moll kbir jinqasam fuq diversi folji)</option><option value="roll">Plotter (romblu ta' 914 mm, il-moll kollu fuq paġna waħda)</option></select></label>
+    <div class="pdfrow"><button id="sPdfBtn" type="button">Niżżel il-PDF</button><button id="sDxfBtn" type="button">Niżżel id-DXF</button><span id="sPdfMsg" class="note"></span></div>
+  </section>
+
+  <section class="panel">
+    <h2>Riżultati</h2>
+    <div class="tbl" id="sTbl"></div>
+    <p class="note" id="sNote"></p>
+  </section>
+  </div>
+
+  <section class="panel" id="bugSec" hidden>
+    <h2>Irraporta problema</h2>
+    <p class="note" style="margin:0 0 10px">Ikteb x'mar ħażin. Ir-rapport jinkludi awtomatikament it-tip ta' ħnejja u l-qisien li daħħalt, biex inkunu nistgħu nsegwu l-istess passi u naraw jekk il-problema terġax isseħħ.</p>
+    <label for="bugTxt">X'ġara?<textarea id="bugTxt" rows="4" placeholder="Eż: Is-samrott nru 2 joħroġ ikbar milli suppost meta…"></textarea></label>
+    <div class="pdfrow" style="margin-top:10px"><button id="bugBtn" type="button">Ikkopja r-rapport</button><span id="bugMsg" class="note"></span></div>
+    <pre id="bugOut" hidden></pre>
+    <div id="bugSend" hidden><a id="bugWa"></a></div>
+  </section>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/polygon-clipping@0.15.7/dist/polygon-clipping.umd.min.js"></script>
+<script>window.HZ_SERVICE=true;</script>
+<script>
+// Ħżuż tal-Bini – Maltese / English.
+// The app is written in Maltese. In English mode this file translates the page as it is drawn (text, placeholders,
+// titles), and the text written into the PDF and DXF files. Longer phrases are matched before shorter ones, so whole
+// sentences win over single words. To add a translation, add a [Maltese, English] pair below.
+(function(){
+  const LS_KEY="hzLang";
+  function pick(){
+    try{const v=localStorage.getItem(LS_KEY);if(v==="mt"||v==="en")return v;}catch(e){}
+    const langs=(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||""]).map(s=>String(s).toLowerCase());
+    // Maltese phones, and English phones set to Malta, start in Maltese; everyone else in English.
+    if(langs.some(l=>l==="mt"||l.startsWith("mt-")||l.endsWith("-mt")))return "mt";
+    // Phones in Malta (time zone) also start in Maltese, so current users don't suddenly see English.
+    try{if(Intl.DateTimeFormat().resolvedOptions().timeZone==="Europe/Malta")return "mt";}catch(e){}
+    return "en";
+  }
+  const LANG=pick();
+  window.HZ_LANG=LANG;
+  window.HZ_SET_LANG=l=>{try{localStorage.setItem(LS_KEY,l);}catch(e){}location.reload();};
+
+  const P=[
+  // ---------- whole sentences and notes ----------
+  ["Isem u kunjom","Name and surname"],["Numru tat-telefon","Phone number"],["Noti (mhux obbligatorji)","Notes (optional)"],
+  ["L-akbar moll","Largest template"],["Mollijiet","Templates"],["b'xejn","free"],["Ikteb ismek.","Enter your name."],["Ikteb numru tat-telefon validu.","Enter a valid phone number."],
+  ["Ikteb l-indirizz tal-konsenja.","Enter the delivery address."],["Immarka l-kaxxa biex tikkonferma li ċċekkjajt il-qisien.","Tick the box to confirm you have checked the sizes."],
+  ["Iċċekkjajt il-qisien li daħħalt u nieħu r-responsabbiltà għall-eżattezza tagħhom. Il-mollijiet se jinqatgħu skont dawn il-qisien.","I have checked the sizes I entered and take responsibility for them. The templates will be cut to these sizes."],
+  ["L-ordni ma ntbagħtitx. Erġa' pprova, jew ibgħatilna messaġġ fuq il-paġna ta' Facebook.","The order was not sent. Try again, or send us a message on the Facebook page."],
+  ["Samrotti b'dwella ndaqs · numru fard · qisien netti bit-tajn imnaqqas","Voussoirs with equal intrados · odd number · net sizes with the joint taken off"],
+  ["Alzaturi tal-istess għoli u pedati tal-istess wisa' · 2 alzaturi + pedata = 23\"–25\" · mill-madum sal-madum","Risers of equal height and treads of equal width · 2 risers + tread = 23\"–25\" · finished floor to finished floor"],
+  ["Daħħal il-kodiċi li ngħatajt biex tuża l-programm.","Enter the code you were given to use the app."],
+  ["Issejvja l-qisien u l-issettjar kollu taħt isem, biex tkun tista' terġa' tiftaħhom aktar tard jew tibgħathom lil xi ħadd.","Save all the sizes and settings under a name, so you can open them again later or send them to someone."],
+  ["S'issa għadu ma ġie salvat l-ebda proġett.","No projects saved yet."],
+  ["Is-samrotti huma simetriċi.","The voussoirs are symmetrical."],
+  ["L-ewwel wieħed jaqbel mal-aħħar, it-tieni ma' ta' qablu, u hekk nibqgħu sejrin lejn iċ-ċentru.","The first matches the last, the second the one before it, and so on towards the centre."],
+  ["Il-qisien huma netti, bit-tajn tal-fil imnaqqas.","Sizes are net, with the mortar joint taken off."],
+  ["\"Daqs tal-vaża\" jirreferi għall-iżgħar rettangolu li minnu jista' joħroġ is-samrott.","\"Block size\" is the smallest rectangle the voussoir can be cut from."],
+  ["Il-fili joħorġu miċ-ċentru tal-ark (fl-elissi, il-fil jaqsam fi tnejn l-angolu bejn iż-żewġ foċi).","The joints run from the centre of the arc (in the ellipse, each joint bisects the angle between the two foci)."],
+  ["Il-fili joħorġu miċ-ċentru tal-ark","The joints run from the centre of the arc"],
+  ["L-angolu tal-fil jitkejjel mil-linja orizzontali.","The joint angle is measured from the horizontal."],
+  ["L-għoli jaqbeż nofs id-dawl, għalhekk l-elissi hija wieqfa u l-foċi jinsabu fuq l-assi vertikali.","The rise is more than half the span, so the ellipse stands upright and the foci lie on the vertical axis."],
+  ["Il-fili xorta jaqsmu l-angolu bejn iż-żewġ foċi.","The joints still bisect the angle between the two foci."],
+  ["L-għoli jaqbeż nofs id-dawl.","The rise is more than half the span."],
+  ["Ir-raġġ il-kbir (D, E) jibda mill-imposta u r-raġġ iż-żgħir (O) jagħlaq fil-quċċata.","The large radius (D, E) starts at the springing and the small radius (O) closes the crown."],
+  ["Iċ-ċentru D jinsab fuq in-naħa l-oħra tal-assi.","Centre D lies on the other side of the axis."],
+  ["Nota: l-arkipjan huwa dritt (mingħajr camber).","Note: the flat arch is straight (no camber)."],
+  ["Fil-ħnejja rampanti kull samrott hu differenti.","In a rampant arch every voussoir is different."],
+  ["Moll wieħed għal kull forma ta' samrott, 1:1: samrotti li huma l-istess, jaqsmu l-istess moll (fil-kumpass, tal-vojt u tal-kalament, moll wieħed għal kollha; fl-oħrajn wieħed għal kull par u wieħed għall-ġonta).","One 1:1 template for each voussoir shape: identical voussoirs share a template (semicircular and segmental arches: one template for all; the others: one per pair and one for the keystone)."],
+  ["Il-karta (A4, A3 jew A2) tintgħażel skont id-daqs.","The paper (A4, A3 or A2) is chosen by size."],
+  ["Minn fuq il-printer agħżel \"Actual size\" jew 100%, mhux \"Fit to page\".","On the printer choose \"Actual size\" or 100%, not \"Fit to page\"."],
+  ["Kull paġna għandha linja ta' 100 mm biex tiċċekkja l-iskala.","Every page has a 100 mm line to check the scale."],
+  ["Id-DXF jinżel f'file .zip: fih il-ħnejja kollha u moll f'kull file, 1:1 f'millimetri, għall-AutoCAD jew għas-CNC.","The DXF comes as a .zip file: the whole arch, and one template per file, 1:1 in millimetres, for AutoCAD or CNC."],
+  ["Il-PDF fih il-moll tal-iskaluna 1:1 (fit-tar-raġġ, fl-elissi u fil-garigor, moll għal kull forma differenti).","The PDF has the step template at 1:1 (winder, elliptical and spiral stairs: one template for each different shape)."],
+  ["Moll akbar minn A2 jinqasam fuq diversi folji A2 li jirkbu fuq xulxin.","A template bigger than A2 is split over several overlapping A2 sheets."],
+  ["Stampa \"Actual size\" jew 100%, mhux \"Fit to page\".","Print at \"Actual size\" or 100%, not \"Fit to page\"."],
+  ["Id-DXF jinżel f'.zip: it-taraġ kollu (ġenb jew pjanta) u l-moll(ijiet), 1:1 f'millimetri.","The DXF comes as a .zip: the whole stair (elevation or plan) and the template(s), 1:1 in millimetres."],
+  ["Il-brankiet iduru mat-tromba mil-lemin ('il fuq fil-pjanta).","The flights turn around the stairwell from the right (upwards on the plan)."],
+  ["Il-pjanijiet huma kwadri, b'kull naħa daqs il-wisa' tat-taraġ.","Landings are square, each side equal to the stair width."],
+  ["Fejn l-aħħar pedata ma tasalx sal-kantuniera, il-pjan jitwal.","Where the last tread does not reach the corner, the landing gets longer."],
+  ["Il-qisien huma bil-lest, mill-madum sal-madum.","Sizes are finished, floor tile to floor tile."],
+  ["Il-moll tal-iskaluna jsegwi d-dettall f'paġna 70, bil-ħarġa fuq wara u l-galgnu taħt.","The step template follows the detail on page 70, with the rear overlap and the waist underneath."],
+  ["Il-linja tat-tlugħ hija maqsuma f'pedati tal-istess daqs.","The walking line is divided into equal treads."],
+  ["Bil-korrezzjoni, l-iskaluni madwar ir-raġġ jinfirxu tul il-puġġaman.","With balancing, the steps around the turn spread along the handrail."],
+  ["Il-pedati jkunu l-iżgħar fin-nofs u jitwessgħu ftit ftit sakemm jilħqu l-wisa' sħiħa, kif jidher f'paġni 72–73.","The treads are narrowest in the middle and widen gradually to the full width, as shown on pages 72–73."],
+  ["Mingħajr il-korrezzjoni, l-iskaluni kollha jiltaqgħu fit-tarf tal-ħajt tan-nofs.","Without balancing, all the steps meet at the end of the middle wall."],
+  ["Il-linja tat-tlugħ u l-puġġaman għandhom forma ta' elissi (paġna 73).","The walking line and the handrail are elliptical (page 73)."],
+  ["Kull fil jifforma kartabun mal-elissi tal-linja tat-tlugħ.","Each joint is square to the ellipse of the walking line."],
+  ["Dan jaqsam l-angolu bejn il-foċi 1 u 2, bħal fil-ħnejja elittika.","It bisects the angle between foci 1 and 2, as in the elliptical arch."],
+  ["Il-pjanta turi l-ewwel dawra (skaluni 1–12); id-dawriet ta' fuq jirrepetu l-istess.","The plan shows the first turn (steps 1–12); the turns above repeat it."],
+  ["Kull skaluna fiha l-m'usa' skwerra fuq quddiem (fejn toqgħod fuq ta' taħtha) u l-ingall ġol-ħajt.","Each step has the square rebate at the front (where it sits on the one below) and the tail built into the wall."],
+  ["Il-forma tal-bebbuxa (bastun, dent, żgoxx) timmarkaha fuq il-kantun skont il-paġna 75.","Mark the newel profile (roll, fillet, cove) on the stone as on page 75."],
+  ["Skont il-ktieb, it-taraġ tar-raġġ isir biss f'tromba ta' 7' × 10'.","According to the book, the winder stair is only built in a 7' × 10' stairwell."],
+  ["Jekk it-tromba tkun akbar, ikun aħjar li tagħżel tip ieħor ta' taraġ.","If the stairwell is bigger, choose another type of stair."],
+  ["Skont il-ktieb, it-tromba tal-garigor trid tkun mhux anqas minn 4' × 4'.","According to the book, a spiral stairwell must be at least 4' × 4'."],
+  ["Skont il-ktieb, it-tromba tat-taraġ elissi trid tkun twila mill-inqas 18' u wiesgħa mill-inqas 7'.","According to the book, an elliptical stairwell must be at least 18' long and 7' wide."],
+  ["F'0° il-fil jippunta lejn il-lemin. L-angolu jiżdied fid-direzzjoni opposta għal dik tal-arloġġ.","At 0° the joint points to the right. The angle increases anticlockwise."],
+  ["Ikteb x'mar ħażin. Ir-rapport jinkludi awtomatikament it-tip ta' ħnejja u l-qisien li daħħalt, biex inkunu nistgħu nsegwu l-istess passi u naraw jekk il-problema terġax isseħħ.","Write what went wrong. The report automatically includes the arch type and the sizes you entered, so we can follow the same steps and see whether the problem happens again."],
+  ["Naqtgħu l-mollijiet bil-lejżer fuq kartun iebes ta' 1 mm ħxuna, fuq skala ta' 1:1 u eżatt skont il-qisien li joħorġu mill-kalkolu.","We laser-cut the templates in 1 mm stiff card, at 1:1 scale, exactly to the sizes from the calculation."],
+  ["Ladarba tibgħat l-ordni, nikkonfermawha u nibagħtulek ħolqa biex tħallas. Naqtgħu l-mollijiet wara li nirċievu l-ħlas, normalment fi żmien ftit jiem.","Once you send the order, we confirm it and send you a payment link. We cut the templates after payment, usually within a few days."],
+  ["Iċċekkjajt il-qisien u nieħu r-responsabbiltà għall-eżattezza tagħhom. Il-mollijiet se jinqatgħu skont il-qisien imniżżla fil-proġett.","I have checked the sizes and take responsibility for their accuracy. The templates will be cut to the sizes in the project."],
+  ["Din il-funzjoni hija disponibbli fil-verżjoni Full jew Pro. Il-verżjoni b'xejn tinkludi l-arkipjan u l-ħnejja kumpass.","This feature is in the Full or Pro version. The free version includes the flat arch and the semicircular arch."],
+  ["It-turġien u l-fajls DXF huma disponibbli fil-verżjoni Pro.","Stairs and DXF files are in the Pro version."],
+  ["L-abbonament jiġġedded awtomatikament kull 4 xhur.","The subscription renews automatically every 4 months."],
+  ["L-abbonament jiġġedded awtomatikament kull 3 xhur.","The subscription renews automatically every 3 months."],
+  ["Tista' tikkanċellah meta trid minn","You can cancel it any time in"],
+  ["Settings → ismek → Abbonamenti","Settings → your name → Subscriptions"],
+  ["Google Play → Abbonamenti","Google Play → Subscriptions"],
+  ["Meta jintemm il-perjodu tal-abbonament, l-app terġa' lura għall-verżjoni b'xejn.","When the subscription period ends, the app goes back to the free version."],
+  ["Jekk għandek il-verżjoni Full u taqleb għal Pro, tħallas biss id-differenza.","If you have Full and switch to Pro, you only pay the difference."],
+  ["Il-kodiċi tal-iskont ġie aċċettat: 25% inqas fuq il-ħlas ta' darba (Full u Pro) sal-","Discount code accepted: 25% off the one-time purchase (Full and Pro) until "],
+  ["Il-kodiċi ġie aċċettat. Għandek aċċess għall-verżjoni Pro sal-","Code accepted. You have the Pro version until "],
+  ["Tista' tixtri biss mill-app imniżżla mill-Play Store jew mill-App Store.","You can only buy in the app downloaded from the Play Store or the App Store."],
+  ["Il-prodott bħalissa mhux disponibbli. Iċċekkja l-konnessjoni mal-internet u erġa' pprova.","The product isn't available right now. Check your internet connection and try again."],
+  ["Il-ħanut għadu qed jitgħabba. Erġa' pprova fi ftit ħin.","The store is still loading. Try again in a moment."],
+  ["Il-programm għadu qed jitgħabba. Erġa' pprova fi ftit ħin.","The app is still loading. Try again in a moment."],
+  ["Id-data fuq it-telefon mhix korretta. Ikkoreġiha u erġa' pprova.","The date on the phone is wrong. Correct it and try again."],
+  ["Għad m'hemmx kalkolu validu għal dan il-proġett. Iftaħ il-proġett, irranġa l-qisien u salvah mill-ġdid.","There is no valid calculation for this project yet. Open it, fix the sizes and save it again."],
+  ["Il-linja punteġġjata turi fejn toqgħod l-iskaluna ta' fuq. Aqleb il-moll għan-naħa l-oħra tat-taraġ.","The dotted line shows where the step above sits. Flip the template for the other side of the stair."],
+  ["Għat-taraġ tal-konkos. Daħħal 0 jekk it-taraġ ikun tal-ġebel.","For concrete stairs. Enter 0 for a stone stair."],
+  ["B'dan it-talut u b'din il-ħxuna ma tistax tifforma ħnejja rampanti. Ibdel il-pożizzjoni ta' F jew ibdel it-tarġa.","With this slope and thickness a rampant arch can't be formed. Change the position of F or the step."],
+  ["B'dan l-għoli ma tistax tifforma ħnejja ta' tliet ċentri valida.","A valid three-centred arch can't be formed with this rise."],
+  ["Il-ħnejja ma setgħetx tinqasam fin-numru ta' samrotti li għażilt.","The arch couldn't be divided into the number of voussoirs you chose."],
+  ["Numru par: m'hemmx ġonta fin-nofs. Uża numru fard.","Even number: there is no keystone in the middle. Use an odd number."],
+  ["Daħħal valur akbar minn 0 kemm għad-dawl kif ukoll għall-għoli tas-samrott.","Enter a value above 0 for both the span and the voussoir depth."],
+  ["Daħħal il-valur ta' \"2 alzaturi + pedata\" u l-wisa' tat-taraġ.","Enter the \"2 risers + tread\" value and the stair width."],
+  ["Il-valur tal-pedata huwa żero jew anqas. Żid il-valur ta' \"2 alzaturi + pedata\".","The tread comes out at zero or less. Increase the \"2 risers + tread\" value."],
+  ["Daħħal l-għoli mill-wiċċ tal-madum ta' isfel sal-wiċċ tal-madum ta' fuq.","Enter the height from the lower finished floor to the upper finished floor."],
+  ["Daħħal il-qisien tat-tromba, tal-bokka u tal-bebbuxa.","Enter the stairwell, opening and newel sizes."],
+  ["Ma nstabx għadd ta' skaluni li jaqbel ma' dan l-għoli.","No number of steps fits this height."],
+  ["It-taraġ ma joqgħodx f'din it-tromba f'dawra waħda. Kabbar it-tromba jew naqqas il-pedata.","The stair doesn't fit this stairwell in one turn. Make the stairwell bigger or the tread smaller."],
+  ["Il-bebbuxa ma toqgħodx f'din it-tromba.","The newel doesn't fit in this stairwell."],
+  ["L-għoli tal-elissi hu kbir wisq (il-massimu hu 3 darbiet nofs id-dawl).","The ellipse rise is too big (the maximum is 3 times half the span)."],
+  ["L-għoli hu kbir wisq (il-massimu hu 3 darbiet nofs id-dawl).","The rise is too big (the maximum is 3 times half the span)."],
+  ["L-għoli huwa baxx wisq għal garigor.","The height is too low for a spiral stair."],
+  ["Immarka l-kaxxa biex tikkonferma li ċċekkjajt il-qisien.","Tick the box to confirm you have checked the sizes."],
+  ["Żgur li trid tħassru? Agħfas għal darb'oħra biex tikkonferma.","Delete it? Press again to confirm."],
+  ["Dan il-fajl mhuwiex proġett tal-Ħżuż tal-Bini.","This file isn't an Arches & Stairs Stone Calc project."],
+  ["Il-proġett ma setax jiġi salvat fuq dan l-apparat.","The project couldn't be saved on this device."],
+  ["Dan il-kodiċi mhuwiex validu. Iċċekkja li daħħaltu sew.","This code isn't valid. Check you typed it correctly."],
+  ["Il-kodiċi tiegħek skada. Itlob kodiċi ġdid.","Your code has expired. Ask for a new one."],
+  ["Verżjoni ta' prova. Il-kodiċi jibqa' validu sal-","Trial version. The code is valid until "],
+  ["Ma nstab l-ebda xiri fuq dan il-kont.","No purchases found on this account."],
+  ["Ix-xiri tiegħek ġie restawrat: ","Your purchase was restored: "],
+  ["Qed infittxu x-xiri tiegħek…","Looking for your purchases…"],
+  ["Ix-xiri ma setax jitlesta: ","The purchase couldn't be completed: "],
+  ["Grazzi! Issa għandek aċċess għall-verżjoni ","Thanks! You now have the "],
+  ["Il-fajl ġie salvat f'Documents › Hzuz tal-Bini › ","File saved in Documents › Hzuz tal-Bini › "],
+  ["Salva fuq il-mowbajl (Documents › Hzuz tal-Bini)","Save on the phone (Documents › Hzuz tal-Bini)"],
+  ["Ibgħat / Aqsam (WhatsApp, email, Drive…)","Send / Share (WhatsApp, email, Drive…)"],
+  ["Mill-punt A (fil-ktieb, ftit aktar minn nofs)","From point A (in the book, a little over half)"],
+  ["Plotter (romblu ta' 914 mm, il-moll kollu fuq paġna waħda)","Plotter (914 mm roll, the whole template on one page)"],
+  ["Folji A2 (moll kbir jinqasam fuq diversi folji)","A2 sheets (a large template is split over several sheets)"],
+  ["Il-fil kollu (nofsu jitnaqqas minn kull vaża)","The whole joint (half is taken off each block)"],
+  ["Eż: Is-samrott nru 2 joħroġ ikbar milli suppost meta…","E.g. Voussoir no. 2 comes out bigger than it should when…"],
+  ["Eż: 3' 6 ½\" jew 3' 6 1/2\" jew 42.5","E.g. 3' 6 ½\" or 3' 6 1/2\" or 42.5"],
+  ["Eż: Bieb ta' Ġanni, Xagħra","E.g. John's door, Xagħra"],
+  ["Mollijiet (pjanta, bil-ħarġa wara u l-ingall):","Templates (plan, with rear overlap and tail):"],
+  ["Għażliet oħra (bil-valur ta' \"2 alzaturi + pedata\" = ","Other options (with \"2 risers + tread\" = "],
+  ["(mill-wiċċ tal-ewwel skaluna sal-wiċċ tal-aħħar waħda)","(from the face of the first step to the face of the last)"],
+  [" hija lesta. Agħfas \"Send\" biex tibgħatha. Aħna nikkonfermaw l-ordni u nibagħtulek ħolqa biex tħallas "," is ready. Press \"Send\" to send it. We will confirm the order and send you a payment link "],
+  ["Ibgħatu permezz ta' WhatsApp jew email."," Send it by WhatsApp or email."],
+  ["L-email ma nfetħitx. Uża \"Ibgħat / Salva\" biex tibgħat il-proġett lil ","Email didn't open. Use \"Send / Save\" to send the project to "],
+  [" huwa mehmuż. Biex tiftaħ il-fajl, mur fil-Ħżuż tal-Bini › Proġetti › Iftaħ proġett minn fajl."," is attached. To open it, go to Arches & Stairs Stone Calc › Projects › Open project from file."],
+  [" mm. Qabbel il-linji u waħħal il-folji flimkien."," mm. Match the lines and tape the sheets together."],
+  ["Kejjel din il-linja biex tiċċekkja l-iskala.","Measure this line to check the scale."],
+  ["Il-wisa' tat-tromba trid tkun mill-inqas id-doppju tal-wisa' tat-taraġ (","The stairwell must be at least twice the stair width ("],
+  ["It-tromba trid tkun usa' mid-doppju tal-wisa' tat-taraġ (","The stairwell must be wider than twice the stair width ("],
+  ["It-tromba hija żgħira wisq għal din il-wisa' tat-taraġ.","The stairwell is too small for this stair width."],
+  ["It-tromba hija qasira wisq għal din il-wisa'.","The stairwell is too short for this width."],
+  ["It-taraġ huwa usa' mit-tromba.","The stair is wider than the stairwell."],
+  ["Is-samrott ma joħroġx minn din il-vaża. L-għoli tas-samrott (","The voussoir doesn't fit this block. The voussoir depth ("],
+  [") irid ikun inqas mill-wisgħa tal-vaża ("," must be less than the block width ("],
+  ["Xi samrotti ma joħorġux mill-vaża (","Some voussoirs don't fit the block ("],
+  ["). Żid in-numru.","). Increase the number."],
+  [". Ibdel il-qisien.",". Change the sizes."],
+  ["L-għoli jrid ikun bejn 0 u nofs id-dawl (","The rise must be between 0 and half the span ("],
+  ["L-imposta tal-lemin hi ogħla minn dik tax-xellug b'","The right springing is higher than the left by "],
+  ["Il-pedata fuq il-linja tat-tlugħ (","The tread on the walking line ("],
+  [") mhix bejn 10\" u 12\"."," is not between 10\" and 12\"."],
+  ["Il-pedata (","The tread ("],
+  ["L-alzatura (","The riser ("],
+  [") hi akbar minn 6½\"."," is more than 6½\"."],
+  [") hi anqas minn 7 pulzieri: il-headroom ("," is less than 7': the headroom ("],
+  [") ma jasalx 7 piedi."," doesn't reach 7 feet."],
+  ["Ma stajtx naħdem il-moll tal-iskaluna ","Couldn't work out the template for step "],
+  ["Ma stajtx naħdem l-iskaluna ","Couldn't work out step "],
+  ["Messaġġ fuq l-iskrin: ","Message on screen: "],
+  ["RAPPORT DWAR PROBLEMA – Taraġ","PROBLEM REPORT – Stairs"],
+  ["RAPPORT DWAR PROBLEMA","PROBLEM REPORT"],
+  ["Ikkopja r-rapport t'hawn taħt.","Copy the report below."],
+  ["Ikteb x'mar ħażin l-ewwel.","Write what went wrong first."],
+  ["Il-klijent ikkonferma li ċċekkja l-qisien.","The client confirmed they checked the sizes."],
+  ["Dan il-kodiċi tal-iskont skada fil-","This discount code expired on "],
+  ["Dan il-kodiċi skada fil-","This code expired on "],
+  ["Dan il-proġett ma setax jinfetaħ.","This project couldn't be opened."],
+  ["Il-fajl ma setax jintbagħat.","The file couldn't be sent."],
+  ["Il-fajl ma setax jiġi salvat.","The file couldn't be saved."],
+  ["Stenna ftit u erġa' pprova.","Wait a moment and try again."],
+  ["Erġa' pprova fi ftit ħin.","Try again in a moment."],
+  ["Ir-rapport ġie kkupjat.","Report copied."],
+  ["Il-fajl DXF qed jitħejja…","Preparing the DXF file…"],
+  ["Il-fajl PDF qed jitħejja…","Preparing the PDF file…"],
+  ["Il-fajl DXF ma tniżżilx. ","The DXF file didn't download. "],
+  ["Il-fajl PDF ma tniżżilx. ","The PDF file didn't download. "],
+  ["Il-fajl tal-laser ma tniżżilx. ","The laser file didn't download. "],
+  ["Il-fajl ma tniżżilx. ","The file didn't download. "],
+  ["Il-fajl DXF tniżżel.","DXF file downloaded."],
+  ["Il-fajl PDF tniżżel.","PDF file downloaded."],
+  ["Ikteb isem għall-proġett.","Type a name for the project."],
+  ["Ikteb l-indirizz tal-konsenja.","Type the delivery address."],
+  ["Daħħal id-daqs tal-vaża.","Enter the block size."],
+  ["Daħħal il-qisien tat-tromba.","Enter the stairwell sizes."],
+  ["Daħħal l-għoli tal-elissi.","Enter the ellipse rise."],
+  ["Daħħal l-għoli tal-ħnejja.","Enter the arch rise."],
+  ["Daħħal l-għoli u l-wisa' tat-tarġa.","Enter the step height and width."],
+  ["Daħħal l-għoli.","Enter the rise."],
+  ["Agħżel verżjoni.","Choose a version."],
+  ["Il-ħnejjiet kollha (11-il tip)","All arches (11 types)"],
+  ["It-turġien kollha (5 tipi)","All stairs (5 types)"],
+  ["It-turġien kollha","All stairs"],
+  ["Mollijiet f'format PDF fuq skala 1:1","1:1 PDF templates"],
+  ["Fajls DXF għall-CAD u għas-CNC","DXF files for CAD and CNC"],
+  ["Kollox li hemm f'Full","Everything in Full"],
+  ["Mingħajr abbonament – tħallas darba biss","No subscription – pay once"],
+  ["Għal 7 ijiem fuq dan il-mowbajl","For 7 days on this phone"],
+  ["Din il-ħnejja bil-mollijiet PDF u DXF","This arch with PDF and DXF templates"],
+  ["It-turġien kollha bil-mollijiet PDF u DXF","All stairs with PDF and DXF templates"],
+  ["Diġà għandek dan il-proġett","You already have this project"],
+  ["Uża proġett li diġà xtrajt (","Use a project you already bought ("],
+  ["Ixtri dan il-proġett","Buy this project"],
+  ["Proġett wieħed –","One project –"],
+  ["Ħżuż tal-Bini – verżjoni sħiħa","Arches & Stairs Stone Calc – full version"],["Ħżuż tal-Bini","Arches & Stairs Stone Calc"],
+  ["Full – ħlas ta' darba, skont (","Full – one-time, discounted ("],
+  ["Pro – ħlas ta' darba, skont (","Pro – one-time, discounted ("],
+  ["Minn Full għal Pro, skont (","From Full to Pro, discounted ("],
+  ["Full – ħlas ta' darba (","Full – one-time ("],
+  ["Pro – ħlas ta' darba (","Pro – one-time ("],
+  ["Minn Full għal Pro (","From Full to Pro ("],
+  ["Kodiċi ta' prova jew skont","Trial or discount code"],
+  ["Politika tal-privatezza","Privacy policy"],
+  ["Termini tal-użu (EULA)","Terms of use (EULA)"],
+  ["Bil-lest, minn sular għal sular","Finished, floor to floor"],
+  ["Mill-imposta sal-quċċata ta' ġewwa","From the springing to the inner crown"],
+  ["Minn ġewwa għal barra","From inside to outside"],
+  ["Fejn titqiegħed l-iskaluna ta' fuq","Where the step above sits"],
+  ["Il-qabda fuq l-iskaluna ta' taħt","The bearing on the step below"],
+  ["Il-wisa' minima fuq il-puġġaman","Minimum width at the handrail"],
+  ["Il-pass biex jinħadem it-talut","The step used to set out the slope"],
+  ["Tal-konkos bl-irħam: l-ewwel tarġa","Concrete with marble: first step"],
+  ["Bastun ta' 3\" + dent ta' 1\" + żgoxx ta' 1\"","3\" roll + 1\" fillet + 1\" cove"],
+  ["Skaluni bilanċjati madwar ir-raġġ","Balanced steps around the turn"],
+  ["12 (30° għal kull skaluna)","12 (30° per step)"],
+  ["Niġborhom jien mix-Xagħra, Għawdex","I'll collect from Xagħra, Gozo"],
+  ["Indirizz tal-email (għall-irċevuta)","Email address (for the receipt)"],
+  ["Ħlas fiss għax-xogħol","Fixed charge for the work"],
+  ["Ordni tal-mollijiet ","Template order "],
+  ["Ordna l-mollijiet – ","Order templates – "],
+  // ---------- labels and names ----------
+  ["Ħnejja tal-għoli mogħti (3 ċentri)","Three-centred arch, given rise (3 ċentri)"],
+  ["Ħnejja tal-għoli mogħti elissi","Elliptical arch, given rise (elissi)"],
+  ["Ħnejja tal-vojt tal-kalament","Segmental arch, given rise (tal-kalament)"],
+  ["Ħnejja tal-ħames ċentri","Five-centred arch (ħames ċentri)"],
+  ["Ħnejja ta' erba' ċentri","Four-centred arch (erba' ċentri)"],
+  ["Ħnejja tal-vojt","Segmental arch, radius = span (tal-vojt)"],
+  ["Ħnejja tal-kwart","Three-centred arch, quarter (tal-kwart)"],
+  ["Ħnejja tat-terz","Three-centred arch, third (tat-terz)"],
+  ["Ħnejja rampanti","Rampant arch (rampanti)"],
+  ["Ħnejja kumpass","Semicircular arch (kumpass)"],
+  ["Taraġ bil-pjanijiet","Stair with landings"],
+  ["Taraġ tar-raġġ","Winder stair (tar-raġġ)"],
+  ["Taraġ garigor","Spiral stair (garigor)"],
+  ["Taraġ elissi","Elliptical stair"],
+  ["Taraġ dritt","Straight stair"],
+  ["Ħnejjiet u Taraġ","Arches and Stairs"],
+  ["Tip ta' ħnejja","Arch type"],
+  ["Tip ta' taraġ","Stair type"],
+  ["Dawl (A–B)","Span (A–B)"],
+  ["Għoli tal-ħnejja","Arch rise"],
+  ["Għoli tal-arkipjan (H)","Flat arch height (H)"],
+  ["Għoli tas-samrott (ingroppa)","Voussoir depth (ingroppa)"],
+  ["Għoli tas-samrott: ","Voussoir depth: "],
+  ["Għoli tas-samrott","Voussoir depth"],
+  ["Ħxuna tat-tajn tal-fil","Mortar joint thickness"],
+  ["Tajn tal-fil: ","Joint: "],
+  ["tajn tal-fil","joint"],
+  ["Tul tal-vaża","Block length"],
+  ["Wisa' tal-vaża","Block width"],
+  ["Daqs tal-vaża","Block size"],
+  ["Vaża minima (pjanta)","Minimum block (plan)"],
+  ["Vaża minima","Minimum block"],
+  ["Vaża għal kull skaluna","Block for each step"],
+  ["Numru ta' samrotti","Number of voussoirs"],
+  ["Numru ta' skaluni","Number of steps"],
+  ["Numru ta' settijiet","Number of sets"],
+  ["Numru manwali","Manual number"],
+  ["Skeda tas-samrotti","Voussoir schedule"],
+  ["Angolu tal-ewwel fil (°)","First joint angle (°)"],
+  ["Angolu tal-fil","Joint angle"],
+  ["Angolu tat-taraġ","Stair angle"],
+  ["Post ta' F fuq it-talut (%)","Position of F on the slope (%)"],
+  ["Wisa' tat-taraġ","Stair width"],
+  ["Wisa' tat-tarġa","Step width"],
+  ["Għoli tat-tarġa","Step height"],
+  ["Għoli mill-madum sal-madum","Height floor to floor"],
+  ["Alzatura mixtieqa","Desired riser"],
+  ["Massimu ta' 6½\"","Maximum 6½\""],
+  ["2 alzaturi + pedata (fuq il-linja tat-tlugħ)","2 risers + tread (on the walking line)"],
+  ["2 alzaturi + pedata","2 risers + tread"],
+  ["Pedata fuq il-linja tat-tlugħ","Tread on the walking line"],
+  ["Tul tal-linja tat-tlugħ","Walking line length"],
+  ["Korrezzjoni tat-taraġ","Stair balancing"],
+  ["Tromba – dawl (B–C)","Stairwell – span (B–C)"],
+  ["Tromba – tul (A–C)","Stairwell – length (A–C)"],
+  ["Tromba – wisa' (A–B)","Stairwell – width (A–B)"],
+  ["Tromba – tul","Stairwell – length"],
+  ["Tromba – wisa'","Stairwell – width"],
+  ["Bebbuxa (dijametru ta' barra)","Newel (outside diameter)"],
+  ["Skaluni f'dawra","Steps per turn"],
+  ["Skaluni (alzaturi)","Steps (risers)"],
+  ["Galgnu (ħxuna fil-parti t'isfel)","Waist (thickness at the bottom)"],
+  ["Ħxuna tal-irħam","Marble thickness"],
+  ["Ingall ġol-ħajt","Tail into the wall"],
+  ["M'usa' skwerra","Square rebate"],
+  ["Ħarġa wara","Rear overlap"],
+  ["Tul tal-branka","Flight length"],
+  ["Tul tal-iskaluna","Step length"],
+  ["Tul tal-qatgħa","Cut length"],
+  ["Karta għall-mollijiet kbar","Paper for large templates"],
+  ["Isem il-proġett","Project name"],
+  ["Iftaħ proġett minn fajl","Open project from file"],
+  ["Ibgħat / Salva","Send / Save"],
+  ["Ibgħat fuq WhatsApp","Send on WhatsApp"],
+  ["Ibgħat l-ordni","Send the order"],
+  ["Ordna l-mollijiet","Order templates"],
+  ["Ġbir jew konsenja","Collection or delivery"],
+  ["Indirizz tal-konsenja","Delivery address"],
+  ["Konsenja f'Għawdex","Delivery in Gozo"],
+  ["Konsenja f'Malta","Delivery in Malta"],
+  ["Irraporta problema","Report a problem"],
+  ["Ikkopja r-rapport","Copy the report"],
+  ["Irrestawra x-xiri","Restore purchases"],
+  ["Niżżel id-DXF","Download the DXF"],
+  ["Niżżel il-PDF","Download the PDF"],
+  ["Fajl tal-laser","Laser file"],
+  ["Linja tat-tlugħ","Walking line"],
+  ["linja tat-tlugħ","walking line"],
+  ["LINJA TAT-TLUGĦ","WALKING LINE"],
+  ["Ħlas ta' darba","One-time purchase"],
+  ["Kull 4 xhur","Every 4 months"],
+  ["Kull 3 xhur","Every 3 months"],
+  ["Bla reklami","No ads"],
+  ["Forom differenti","Different shapes"],
+  ["Jew email lil","Or email"],
+  ["Ix-xiri","Buy"],
+  ["Riżultati","Results"],
+  ["Proġetti","Projects"],
+  ["Proġett: ","Project: "],
+  ["Proġett","Project"],
+  ["Ħnejjiet","Arches"],
+  ["Ħnejja","Arch"],
+  ["Taraġ · Pro","Stairs · Pro"],
+  ["Taraġ","Stairs"],
+  ["Arkipjan","Flat arch (arkipjan)"],
+  ["Pulzieri (\")","Inches (\")"],
+  ["Ċentimetri","Centimetres"],
+  ["Millimetri","Millimetres"],
+  ["Unità","Units"],
+  ["Awtomatiku","Automatic"],
+  ["Manwali","Manual"],
+  ["Iva","Yes"],["Le","No"],
+  ["Agħlaq","Close"],["Ikkanċella","Cancel"],["Ħassar","Delete"],["Iftaħ","Open"],["Salva","Save"],["Idħol","Enter"],["Daħħal","Enter"],
+  ["Kodiċi","Code"],["Programm","App"],["Joħroġ?","Fits?"],["X'ġara?","What happened?"],["żball","error"],
+  ["Għandek","You have"],
+  ["Bebbuxa","Newel"],["Bokka","Opening"],["Dawriet","Turns"],["Dwella","Intrados"],["Ingroppa","Extrados"],
+  ["Pjanijiet","Landings"],["Skaluni","Steps"],["Alzatura","Riser"],["Pedata","Tread"],["Biċċiet","Pieces"],["Nru","No."],
+  ["Moll","Template"],["Vaża","Block"],["Mollijiet:","Templates:"],["Ċentru","Centre"],["Għoli","Rise"],
+  ["Headroom (12 alzaturi)","Headroom (12 risers)"],
+  ["Mhux anqas minn","At least"],
+  ["bejn 23\" u 25\"","between 23\" and 25\""],
+  // ---------- fragments inside results, drawings, PDF and DXF ----------
+  ["BEBBUXA","NEWEL"],["Trid il-mollijiet maqtugħin bil-laser?","Need your templates laser-cut?"],["Ibgħatilna messaġġ fuq Facebook","Message us on Facebook"],["PDF u DXF","PDF & DXF"],["Bebbuxa","Newel"],
+  ["Stampa \"Actual size\" / 100%","Print \"Actual size\" / 100%"],["Il-folji jirkbu fuq xulxin b'","The sheets overlap by "],
+  ["QUDDIEM (lavur)","FRONT (moulding)"],["QUDDIEM","FRONT"],["WARA","BACK"],["SKALA","SCALE"],
+  ["Dawl","Span"],["Skaluna","Step"],["Galgnu","Waist"],["Ingall","Tail"],["ingall","tail"],["wisa'","width"],
+  ["Raġġ (OA) = ","Radius (OA) = "],["Raġġ O (ingroppa) = ","Radius O (extrados) = "],["Raġġ C (ingroppa) = ","Radius C (extrados) = "],
+  ["Raġġ","Radius"],
+  ["C–Foċi = ","C–focus = "],["Foċi fuq l-assi vertikali (fuq u taħt il-punt C) = ","Foci on the vertical axis (above and below C) = "],
+  ["Foċi tad-dwella mill-punt C = ","Intrados foci from C = "],
+  ["Foċi tal-ingroppa (3, 4) mill-punt C = ","Extrados foci (3, 4) from C = "],
+  ["H (għoli) = ","H (height) = "],
+  ["Talut: ","Slope: "],
+  ["Ħlas fiss: ","Fixed charge: "],
+  ["Qatgħa: ","Cut: "],
+  ["Riżultat: ","Result: "],
+  ["Tarġa: ","Step: "],
+  ["Vaża: ","Block: "],
+  ["Għoli: ","Rise: "],
+  ["Ċentru: ","Centre: "],
+  ["miċ-ċentru","from the centre"],
+  ["mill-puġġaman","from the handrail"],
+  ["fuq il-linja tat-tlugħ","on the walking line"],
+  ["(tromba kwadra)","(square stairwell)"],
+  ["(ġonta)","(keystone)"],
+  ["Samrotti kollha","All voussoirs"],
+  ["aqleb il-moll","flip the template"],
+  ["(Aqleb il-moll għan-naħa l-oħra)","(Flip the template for the other side)"],
+  ["sular ta' fuq","upper floor"],
+  ["jew akbar","or larger"],
+  ["tul tal-branka","flight length"],
+  ["mollijiet","templates"],["brankiet","flights"],["pjanijiet","landings"],["Branka","Flight"],
+  ["skaluni","steps"],["alzatura","riser"],["pedati","treads"],["pedata","tread"],["dawriet","turns"],
+  ["Samrotti","Voussoirs"],["Samrott","Voussoir"],["samrotti","voussoirs"],["samrott","voussoir"],
+  ["biċċiet","pieces"],["biċċa","piece"],["bicciet","pieces"],["bicca","piece"],
+  ["dawl","span"],["għoli","rise"],["pjan","landing"],
+  ["Tromba","Stairwell"],
+  ["Linja tat-tlugħ (blu)","Walking line (blue)"],["linja tat-tlugħ (blu)","walking line (blue)"],["ingall (punteġġjat)","tail (dotted)"],
+  ["↑ TLUGĦ","↑ UP"],["PUĠĠAMAN","HANDRAIL"],["ĦAJT","WALL"],["PJAN","LANDING"],["FUQ","UP"],
+  ["DWELLA","INTRADOS"],["INGROPPA","EXTRADOS"],
+  ["Jannar","January"],["Frar","February"],["Marzu","March"],["Mejju","May"],["Ġunju","June"],["Lulju","July"],["Awwissu","August"],["Settembru","September"],["Ottubru","October"],["Novembru","November"],["Diċembru","December"],
+  ["Il-proġett \"","Project \""],["Infetaħ il-proġett \"","Opened project \""],["Grazzi! Il-proġett \"","Thanks! Project \""],
+  ["\" infetaħ u ġie salvat.","\" opened and saved."],["\" ġie aġġornat.","\" updated."],["\" ġie salvat.","\" saved."],["\" tħassar.","\" deleted."],
+  ["\" huwa miftuħ għal ","\" is unlocked for "],[" ijiem."," days."],
+  ["Il-fajl tal-proġett (","The project file ("],
+  ["Ibgħat lil: ","Send to: "],
+  ["L-email tal-ordni ","The order email "],
+  ];
+
+  // Build one regex: longest Maltese text first, so whole sentences win over the words inside them.
+  const map=new Map();P.forEach(([m,e])=>{if(!map.has(m))map.set(m,e);});
+  // DXF text has no Maltese letters (Ħ→H…); add those spellings too.
+  const plain=s=>s.replace(/[ħĦ]/g,c=>c==="ħ"?"h":"H").replace(/[ġĠ]/g,c=>c==="ġ"?"g":"G").replace(/[żŻ]/g,c=>c==="ż"?"z":"Z").replace(/[ċĊ]/g,c=>c==="ċ"?"c":"C");
+  [...map.keys()].forEach(k=>{const p=plain(k);if(p!==k&&!map.has(p))map.set(p,map.get(k));});
+  const keys=[...map.keys()].sort((a,b)=>b.length-a.length);
+  const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+  const L="A-Za-zĦħĠġŻżĊċÀ-ÿ";
+  let re;
+  try{re=new RegExp(keys.map(k=>(/^[A-Za-zĦħĠġŻżĊċ]/.test(k)?"(?<!["+L+"'’-])":"")+esc(k)+(/[A-Za-zĦħĠġŻżĊċ]$/.test(k)?"(?!["+L+"])":"")).join("|"),"g");}
+  catch(e){re=new RegExp(keys.map(k=>esc(k)+(/[A-Za-zĦħĠġŻżĊċ]$/.test(k)?"(?!["+L+"])":"")).join("|"),"g");} // older phones without look-behind
+  function tr(s){
+    if(LANG!=="en"||typeof s!=="string"||!s)return s;
+    s=s.replace(/(\d+)-il skaluna f'dawra/g,"$1 steps per turn").replace(/(\d+) skaluni f'dawra/g,"$1 steps per turn");
+    s=s.replace(/folja (\d+) minn (\d+) \(ringiela (\d+), kolonna (\d+)\)/g,"sheet $1 of $2 (row $3, column $4)");
+    return s.replace(re,m=>map.get(m)??m);
+  }
+  window.HZ_T=tr;
+  if(LANG!=="en")return;
+
+  // Translate the page as it is drawn.
+  const ATTR=["placeholder","title","aria-label"];
+  const SKIP=new Set(["SCRIPT","STYLE","TEXTAREA"]);
+  function node(n){
+    if(n.nodeType===3){const p=n.parentElement;if(!p||SKIP.has(p.tagName)||p.closest("[data-notr]"))return;const v=n.nodeValue,t=tr(v);if(t!==v)n.nodeValue=t;return;}
+    if(n.nodeType!==1||n.tagName==="SCRIPT"||n.tagName==="STYLE"||n.hasAttribute("data-notr"))return;
+    for(const a of ATTR){const v=n.getAttribute(a);if(v){const t=tr(v);if(t!==v)n.setAttribute(a,t);}}
+    if(n.tagName==="TEXTAREA")return;
+    for(let c=n.firstChild;c;c=c.nextSibling)node(c);
+  }
+  const mo=new MutationObserver(ms=>{mo.disconnect();for(const m of ms){if(m.type==="characterData")node(m.target);else if(m.type==="attributes")node(m.target);else m.addedNodes.forEach(node);}watch();});
+  const watch=()=>mo.observe(document.documentElement,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:ATTR});
+  node(document.documentElement);watch();
+  document.addEventListener("DOMContentLoaded",()=>{node(document.body);document.title=tr(document.title);document.documentElement.lang="en";});
+  // Text written into PDFs.
+  const hookPdf=()=>{const J=window.jspdf&&window.jspdf.jsPDF;if(!J||J.__hz)return !!J;const o=J.API.text;J.API.text=function(t,...r){return o.call(this,Array.isArray(t)?t.map(tr):tr(t),...r);};J.__hz=1;return true;};
+  if(!hookPdf()){const iv=setInterval(()=>{if(hookPdf())clearInterval(iv);},200);setTimeout(()=>clearInterval(iv),20000);}
+  // Native messages.
+  ["alert","confirm"].forEach(f=>{const o=window[f];if(o)window[f]=m=>o.call(window,tr(String(m)));});
+})();
+
+</script>
+<script>
+window.LAST=null;
+const $=id=>document.getElementById(id);
+const allow=f=>f.startsWith("arch:");
+const paywall=(t,c)=>{if(window.HZ_PAYWALL)window.HZ_PAYWALL(t,c);};
+let lastType=null;
+const PI=Math.PI, SQ3=Math.sqrt(3);
+const IDS=["type","unit","span","rise","depth","stepR","stepG","fpct","joint","blockL","blockH","nmode","nman"];
+let MODE="arch",STAIRS_SAVED=false;
+try{const s=JSON.parse(localStorage.getItem("hnejja3c")||"null");if(s){IDS.forEach(k=>{if(s[k]!=null&&$(k))$(k).value=s[k]});
+  ["stype","sH","sNmode","sR","sN","sRule","sW","sTL","sTW","rTW","rTL","rCorr","eL","eW","gTL","gTW","gBok","gBeb","gLap","gStart","sIng","sBack","sGal","sIrh"].forEach(k=>{if(s[k]!=null&&$(k)){$(k).value=s[k];STAIRS_SAVED=true;}});
+  if(s.mode==="stairs")MODE="stairs";}}catch(e){}
+function saveAll(){try{const s={mode:MODE};IDS.forEach(k=>s[k]=$(k).value);if(typeof SIDS!=="undefined")SIDS.forEach(k=>s[k]=$(k).value);localStorage.setItem("hnejja3c",JSON.stringify(s));}catch(e){}}
+if(!$("joint").value)$("joint").value="0.25";
+if(!$("type").value)$("type").value="tliet";
+
+const NAMES={arkipjan:"Arkipjan",kumpass:"Ħnejja kumpass",vojt:"Ħnejja tal-vojt",kalament:"Ħnejja tal-vojt tal-kalament",tliet:"Ħnejja tal-għoli mogħti (3 ċentri)",elissi:"Ħnejja tal-għoli mogħti elissi",erba:"Ħnejja ta' erba' ċentri",hames:"Ħnejja tal-ħames ċentri",kwart:"Ħnejja tal-kwart",terz:"Ħnejja tat-terz",rampanti:"Ħnejja rampanti"};
+const NEEDS_RISE={kalament:1,tliet:1,elissi:1};
+
+// ---------- units ----------
+function parseLen(str,u){
+  u=u||$("unit").value;
+  let s=String(str==null?"":str).trim().replace(/,/g,".");
+  if(!s) return NaN;
+  if(u==="mm") return parseFloat(s);
+  if(u==="cm") return parseFloat(s)*10;
+  s=s.replace(/[″”“]/g,'"').replace(/[′’‘`]/g,"'").replace(/''/g,'"');
+  const UF={"½":"1/2","¼":"1/4","¾":"3/4","⅛":"1/8","⅜":"3/8","⅝":"5/8","⅞":"7/8","⅓":"1/3"};
+  s=s.replace(/[½¼¾⅛⅜⅝⅞⅓]/g,c=>" "+UF[c]+" ").replace(/(\d)-(\d)/g,"$1 $2");
+  let ft=0;
+  const m=s.match(/^\s*([\d.]+)\s*'(.*)$/);
+  if(m){ft=parseFloat(m[1]);s=m[2];}
+  s=s.replace(/"|in\b/g," ").trim();
+  let tot=0;
+  if(s){for(const tk of s.split(/\s+/)){
+    if(/^\d+\/\d+$/.test(tk)){const [a,b]=tk.split("/").map(Number);if(!b)return NaN;tot+=a/b;}
+    else if(/^\d*\.?\d+$/.test(tk)) tot+=parseFloat(tk);
+    else return NaN;
+  }}
+  return ft*12+tot;
+}
+let EXPORT_MM=false; // PDF and DXF always show measurements in mm
+function fmt(v,u){
+  u=u||$("unit").value;
+  if(EXPORT_MM){if(u==="in")v*=25.4;u="mm";}
+  if(u==="mm") return Math.round(v)+" mm";
+  if(u==="cm") return (Math.round(v)/10).toFixed(1).replace(/\.0$/,"")+" cm";
+  const neg=v<0; v=Math.abs(v);
+  const s=Math.round(v*16), ft=Math.floor(s/192), inch=Math.floor((s%192)/16); let f=s%16, d=16;
+  const U={"1/2":"½","1/4":"¼","3/4":"¾","1/8":"⅛","3/8":"⅜","5/8":"⅝","7/8":"⅞"};
+  let fr="";
+  if(f){while(f%2===0){f/=2;d/=2} const SUP="⁰¹²³⁴⁵⁶⁷⁸⁹",SUB="₀₁₂₃₄₅₆₇₈₉";fr=U[f+"/"+d]||(String(f).replace(/\d/g,c=>SUP[c])+"⁄"+String(d).replace(/\d/g,c=>SUB[c]));}
+  let inPart;
+  if(ft&&!inch&&!fr) inPart='0"';
+  else if(!inch&&fr) inPart=fr+'"';
+  else inPart=inch+(fr?" "+fr:"")+'"';
+  return (neg?"-":"")+(ft?ft+"' ":"")+inPart;
+}
+const deg=r=>r*180/Math.PI;
+// value to put back in an input box: metric without the unit word
+const fmtIn=(v,u)=>u==="mm"?String(Math.round(v)):u==="cm"?String(Math.round(v)/10):fmt(v,"in");
+const MET=()=>$("unit").value!=="in";
+const TOL=()=>MET()?0.5:1/64;
+function fmtUp(v,u){u=u||$("unit").value;if(EXPORT_MM)return Math.ceil((u==="in"?v*25.4:v)-0.05)+" mm";return u==="mm"?Math.ceil(v-0.05)+" mm":u==="cm"?fmt(Math.ceil(v-0.05),"cm"):fmt(Math.ceil(v*16-0.02)/16,"in");}
+const hyp=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]);
+function lineX(p1,p2,p3,p4){ // intersection of line p1p2 with line p3p4
+  const d=(p1[0]-p2[0])*(p3[1]-p4[1])-(p1[1]-p2[1])*(p3[0]-p4[0]);
+  const a=p1[0]*p2[1]-p1[1]*p2[0], b=p3[0]*p4[1]-p3[1]*p4[0];
+  return [(a*(p3[0]-p4[0])-(p1[0]-p2[0])*b)/d,(a*(p3[1]-p4[1])-(p1[1]-p2[1])*b)/d];
+}
+
+// ---------- curve builders ----------
+// sample an arc chain: arcs [{cx,cy,r,a0,a1,c}] (angles decreasing), offset d added to radius
+function chainPts(arcs,d,res){
+  const pts=[];
+  arcs.forEach((A,ai)=>{
+    const r=A.r+d; let a1=A.a1;
+    if(A.toAxis) a1=Math.acos(Math.max(-1,Math.min(1,-A.cx/r)));
+    const N=Math.max(6,Math.ceil(Math.abs(A.a0-a1)*r/res));
+    for(let j=(ai?1:0);j<=N;j++){
+      const th=A.a0+(a1-A.a0)*j/N;
+      pts.push({x:A.cx+r*Math.cos(th),y:A.cy+r*Math.sin(th),ux:Math.cos(th),uy:Math.sin(th),c:A.c,cr:A.cr||A.c});
+    }
+  });
+  return pts;
+}
+function mirror(left){
+  const r=left.slice(0,-1).reverse().map(p=>({x:-p.x,y:p.y,ux:-p.ux,uy:p.uy,c:p.cr,cr:p.c}));
+  return left.concat(r);
+}
+
+// ---------- arch geometry per type ----------
+function geom(type,P){
+  const s=P.span,a=s/2,t=P.t,res=s/900;
+  const g={sym:true,points:[],cons:[],dims:[],jambs:[],extra:[]};
+  const pt=(n,x,y)=>g.points.push({n,x,y});
+  const ln=(p,q)=>g.cons.push({l:[p,q]});
+  const arc=(cx,cy,r,a0,a1)=>g.cons.push({a:[cx,cy,r,a0,a1]});
+  const vd=(x,y1,y2,tx)=>g.dims.push({k:"v",x,y1,y2,t:tx});
+  const hd=(x1,x2,row,tx)=>g.dims.push({k:"h",x1,x2,row,t:tx});
+  let left,leftOut;
+  const fromChain=(arcs)=>{left=chainPts(arcs,0,res);leftOut=chainPts(arcs,t,res);};
+  if(type==="arkipjan"){
+    const oy=-s*SQ3/2;
+    const inner=[],N=600;
+    for(let j=0;j<=N;j++){const x=-a+s*j/N,ux=x,uy=-oy,L=Math.hypot(ux,uy);inner.push({x,y:0,ux:ux/L,uy:uy/L,c:"O",cr:"O"});}
+    const W=a+t*s/(s*SQ3/2)+t*2,outer=[];
+    for(let j=0;j<=N;j++){const x=-W+2*W*j/N;outer.push({x,y:t});}
+    g.inner=inner;g.outer=outer;
+    pt("A",-a,0);pt("B",a,0);pt("O",0,oy);
+    arc(-a,0,s,-PI/2.4,-PI/6);arc(a,0,s,-PI+PI/6,-PI+PI/2.4);
+    ln([-a,0],[0,oy]);ln([a,0],[0,oy]);
+    vd(0,0,oy,"SO = "+fmt(-oy));
+    g.jambs=[[-a,0],[a,0]];
+    g.note="Nota: l-arkipjan huwa dritt (mingħajr camber).";
+    g.extra.push("H (għoli) = "+fmt(t));
+    return g;
+  }
+  if(type==="elissi"){
+    const h=P.rise; if(!(h>0)) return {err:"Daħħal l-għoli tal-elissi."};
+    if(h>3*a) return {err:"L-għoli tal-elissi hu kbir wisq (il-massimu hu 3 darbiet nofs id-dawl)."};
+    const N=900,inner=[],outer=[];
+    const A2=a+t,B2=h+t;
+    for(let j=0;j<=N;j++){const ph=PI-PI/2*j/N;const x=a*Math.cos(ph),y=h*Math.sin(ph);let ux=x/(a*a),uy=y/(h*h);const L=Math.hypot(ux,uy);inner.push({x,y,ux:ux/L,uy:uy/L,c:"—",cr:"—"});
+      outer.push({x:A2*Math.cos(ph),y:B2*Math.sin(ph)});}
+    g.inner=mirror(inner);g.outer=mirror(outer.map(p=>({...p,ux:0,uy:1,c:"",cr:""})));
+    const tall=h>a,c=Math.sqrt(Math.abs(a*a-h*h)),c2=Math.sqrt(Math.abs(A2*A2-B2*B2));
+    pt("A",-a,0);pt("B",a,0);pt("C",0,0);pt("H",0,h);
+    if(!tall){pt("F1",-c,0);pt("F2",c,0);ln([-c,0],[0,h]);ln([c,0],[0,h]);hd(-c,0,0,"C–Foċi = "+fmt(c));}
+    else if(c>1e-9){pt("F1",0,c);pt("F2",0,-c);ln([-a,0],[0,c]);ln([a,0],[0,c]);ln([-a,0],[0,-c]);ln([a,0],[0,-c]);}
+    vd(0,0,h,"CH = "+fmt(h));
+    g.extra.push((tall?"Foċi fuq l-assi vertikali (fuq u taħt il-punt C) = ":"Foċi tad-dwella mill-punt C = ")+fmt(c),"Foċi tal-ingroppa (3, 4) mill-punt C = "+fmt(c2),"Ingroppa: "+fmt(2*A2)+" × "+fmt(B2));
+    if(tall)g.note="L-għoli jaqbeż nofs id-dawl, għalhekk l-elissi hija wieqfa u l-foċi jinsabu fuq l-assi vertikali. Il-fili xorta jaqsmu l-angolu bejn iż-żewġ foċi.";
+    g.jambs=[[-a,0],[a,0]];
+    return g;
+  }
+  if(type==="rampanti"){
+    const m=P.stepR/P.stepG, f=P.fpct/100;
+    if(!(m>=0)||!(f>0.2&&f<0.9)) return {err:"Daħħal l-għoli u l-wisa' tat-tarġa."};
+    const k=Math.sqrt(1+m*m), AB=(s+2*t)*k, AF=f*AB, FB=AB-AF;
+    const yA=AF, A=[-t,yA], B=[s+t,yA+m*(s+2*t)];
+    const F=[A[0]+AF/k,A[1]+AF*m/k];
+    const D=[-t,0], O=[F[0]+F[1]*m,0], RO=O[0]+t;
+    const E=[s+t,B[1]-FB];
+    const mu=(F[1]-E[1])/(F[1]-O[1]);
+    const C=[F[0]+mu*(O[0]-F[0]),F[1]+mu*(O[1]-F[1])], RC=(s+t)-C[0];
+    if(!(RO>t&&RC>t&&mu>0&&mu<1)) return {err:"B'dan it-talut u b'din il-ħxuna ma tistax tifforma ħnejja rampanti. Ibdel il-pożizzjoni ta' F jew ibdel it-tarġa."};
+    const thF=Math.atan2(F[1]-O[1],F[0]-O[0]);
+    const arcs=[{cx:O[0],cy:O[1],r:RO-t,a0:PI,a1:thF,c:"O"},{cx:C[0],cy:C[1],r:RC-t,a0:thF,a1:0,c:"C"}];
+    g.inner=chainPts(arcs,0,res);g.outer=chainPts(arcs,t,res);g.sym=false;
+    pt("A",...A);pt("B",...B);pt("F",...F);pt("D",...D);pt("E",...E);pt("O",...O);pt("C",...C);
+    ln(A,B);ln(F,O);ln(D,O);ln(E,C);
+    g.jambs=[[0,0],[s,E[1]]];
+    g.extra.push("L-imposta tal-lemin hi ogħla minn dik tax-xellug b'"+fmt(E[1]),"AD = AF = "+fmt(AF),"BE = BF = "+fmt(FB),"Raġġ O (ingroppa) = "+fmt(RO),"Raġġ C (ingroppa) = "+fmt(RC),"Talut: "+(Math.atan(m)*180/PI).toFixed(1)+"°");
+    return g;
+  }
+  // symmetric arc chains (left half to the crown)
+  let arcs;
+  if(type==="kumpass"){
+    arcs=[{cx:0,cy:0,r:a,a0:PI,toAxis:1,c:"O"}];
+    pt("A",-a,0);pt("B",a,0);pt("O",0,0);
+    g.extra.push("Raġġ = "+fmt(a));
+  }else if(type==="vojt"||type==="kalament"){
+    let r,oy,h;
+    if(type==="vojt"){r=s;oy=-s*SQ3/2;h=r+oy;}
+    else{h=P.rise;if(!(h>0&&h<=a))return {err:"L-għoli jrid ikun bejn 0 u nofs id-dawl ("+fmt(a)+")."};r=(a*a+h*h)/(2*h);oy=h-r;}
+    arcs=[{cx:0,cy:oy,r,a0:Math.atan2(-oy,-a),toAxis:1,c:"O"}];
+    pt("A",-a,0);pt("B",a,0);pt("C",0,0);pt("H",0,h);pt("O",0,oy);
+    ln([-a,0],[0,oy]);ln([a,0],[0,oy]);
+    if(type==="kalament"){ln([-a,0],[0,h]);ln([a,0],[0,h]);}
+    else{arc(-a,0,s,-PI/2.6,-PI/4.5);arc(a,0,s,-PI+PI/4.5,-PI+PI/2.6);}
+    vd(0,0,h,"CH = "+fmt(h));vd(0,0,oy,"CO = "+fmt(-oy));
+    g.extra.push("Raġġ (OA) = "+fmt(r));
+  }else if(type==="tliet"){
+    const h=P.rise;if(!(h>0))return {err:"Daħħal l-għoli."};
+    if(h>3*a)return {err:"L-għoli hu kbir wisq (il-massimu hu 3 darbiet nofs id-dawl)."};
+    if(h>a+1e-9){
+      // tall: same construction with span and rise swapped – big radius at the springing, small radius at the crown
+      const c=Math.hypot(h,a),rc=c*(c-h+a)/(2*h),kk=((h-rc)**2-(a-rc)**2)/(2*(a-rc)),Rs=a+kk;
+      const D=[-a+Rs,0],O=[0,h-rc],L=Math.hypot(O[0]-D[0],O[1]-D[1]),u=[(O[0]-D[0])/L,(O[1]-D[1])/L];
+      const th=Math.atan2(u[1],u[0]),Q=[D[0]+Rs*u[0],D[1]+Rs*u[1]];
+      arcs=[{cx:D[0],cy:0,r:Rs,a0:PI,a1:th,c:"D",cr:"E"},{cx:0,cy:O[1],r:rc,a0:th,toAxis:1,c:"O"}];
+      pt("A",-a,0);pt("B",a,0);pt("S",0,0);pt("H",0,h);pt("O",0,O[1]);pt("D",D[0],0);pt("E",-D[0],0);
+      ln(D,Q);ln([-D[0],0],[-Q[0],Q[1]]);ln([-a,0],[0,h]);ln([a,0],[0,h]);
+      vd(0,0,h,"SH = "+fmt(h));vd(0,0,O[1],"SO = "+fmt(O[1]));
+      hd(-a,D[0],0,"AD = "+fmt(Rs));
+      g.extra.push("Raġġ D, E = "+fmt(Rs),"Raġġ O = "+fmt(rc));
+      g.note="L-għoli jaqbeż nofs id-dawl. Ir-raġġ il-kbir (D, E) jibda mill-imposta u r-raġġ iż-żgħir (O) jagħlaq fil-quċċata. Iċ-ċentru D jinsab fuq in-naħa l-oħra tal-assi.";
+    }else{
+    let r1,R2,k,th;
+    if(Math.abs(h-a)<1e-9){r1=a;R2=a;k=0;th=PI/2;}
+    else{const c=Math.hypot(a,h);r1=c*(c-a+h)/(2*a);k=((a-r1)**2-(h-r1)**2)/(2*(h-r1));R2=h+k;th=Math.atan2(k,-(a-r1));}
+    if(!(r1>0)||(r1>=h-1e-9&&Math.abs(h-a)>1e-9))return {err:"B'dan l-għoli ma tistax tifforma ħnejja ta' tliet ċentri valida."};
+    const Dx=-(a-r1);
+    arcs=[{cx:Dx,cy:0,r:r1,a0:PI,a1:th,c:"D",cr:"E"},{cx:0,cy:-k,r:R2,a0:th,toAxis:1,c:"O"}];
+    pt("A",-a,0);pt("B",a,0);pt("S",0,0);pt("H",0,h);pt("O",0,-k);
+    if(Math.abs(Dx)>1e-6){pt("D",Dx,0);pt("E",-Dx,0);}
+    arc(0,0,a,0,PI);ln([-a,0],[0,h]);ln([a,0],[0,h]);
+    const Q=[Dx+r1*Math.cos(th),r1*Math.sin(th)];ln([0,-k],Q);ln([0,-k],[-Q[0],Q[1]]);
+    vd(0,0,h,"SH = "+fmt(h));vd(0,0,-k,"SO = "+fmt(k));
+    if(Math.abs(Dx)>1e-6){hd(-a,Dx,0,"AD = "+fmt(r1));hd(Dx,0,1,"DS = "+fmt(-Dx));}
+    g.extra.push("Raġġ D, E = "+fmt(r1),"Raġġ O = "+fmt(R2));
+    }
+  }else if(type==="kwart"||type==="terz"){
+    const d=type==="kwart"?a/2:a/3; // half distance between D and E
+    const oy=-d*SQ3, rs=a-d, rt=2*d+rs;
+    arcs=[{cx:-d,cy:0,r:rs,a0:PI,a1:2*PI/3,c:"D",cr:"E"},{cx:0,cy:oy,r:rt,a0:2*PI/3,toAxis:1,c:"O"}];
+    const h=oy+rt;
+    pt("A",-a,0);pt("B",a,0);pt("C",0,0);pt("D",-d,0);pt("E",d,0);pt("O",0,oy);pt("H",0,h);
+    ln([-d,0],[0,oy]);ln([d,0],[0,oy]);
+    const Q=[-d+rs*Math.cos(2*PI/3),rs*Math.sin(2*PI/3)];ln([0,oy],Q);ln([0,oy],[-Q[0],Q[1]]);
+    vd(0,0,h,"CH = "+fmt(h));vd(0,0,oy,"CO = "+fmt(-oy));
+    hd(-a,-d,0,"AD = "+fmt(rs));hd(-d,0,1,"DC = "+fmt(d));
+    g.extra.push("Raġġ D, E = "+fmt(rs),"Raġġ O = "+fmt(rt));
+  }else if(type==="erba"){
+    const R=[-a/2,0],S=[a/2,0],O=[0,-a*SQ3/2],E=[-a/2,-a*SQ3],D=[a/2,-a*SQ3];
+    const rs=a/2, rD=hyp(D,R)+rs;
+    arcs=[{cx:R[0],cy:0,r:rs,a0:PI,a1:2*PI/3,c:"R",cr:"S"},{cx:D[0],cy:D[1],r:rD,a0:2*PI/3,toAxis:1,c:"D",cr:"E"}];
+    const h=D[1]+Math.sqrt(rD*rD-D[0]*D[0]);
+    pt("A",-a,0);pt("B",a,0);pt("C",0,0);pt("R",...R);pt("S",...S);pt("O",...O);pt("E",...E);pt("D",...D);pt("H",0,h);
+    ln(R,D);ln(S,E);ln(R,E);ln(S,D);
+    vd(0,0,h,"CH = "+fmt(h));
+    hd(-a,R[0],0,"AR = "+fmt(rs));
+    g.extra.push("Raġġ R, S = "+fmt(rs),"Raġġ D, E = "+fmt(rD),"RE = SD = "+fmt(a*SQ3));
+  }else if(type==="hames"){
+    const R=[-0.3*s,0],K=[-0.1*s,0],L=[0.1*s,0],S=[0.3*s,0],O=[0,-s*SQ3/2],Q=[0,-0.3*SQ3*s];
+    const F=lineX(Q,R,O,K);
+    const r1=0.2*s, aR=Math.atan2(R[1]-F[1],R[0]-F[0]), rF=hyp(F,R)+r1, aO=Math.atan2(F[1]-O[1],F[0]-O[0]), rO=hyp(O,F)+rF;
+    arcs=[{cx:R[0],cy:0,r:r1,a0:PI,a1:aR,c:"R",cr:"S"},{cx:F[0],cy:F[1],r:rF,a0:aR,a1:aO,c:"F",cr:"D"},{cx:0,cy:O[1],r:rO,a0:aO,toAxis:1,c:"O"}];
+    const h=O[1]+rO;
+    pt("A",-a,0);pt("B",a,0);pt("R",...R);pt("K",...K);pt("L",...L);pt("S",...S);pt("O",...O);pt("Q",...Q);pt("F",...F);pt("D",-F[0],F[1]);pt("H",0,h);
+    ln(Q,R);ln(Q,S);ln(O,K);ln(O,L);
+    vd(0,0,h,"CH = "+fmt(h));
+    hd(-a,R[0],0,"AR = "+fmt(r1));
+    g.extra.push("Raġġ R, S = "+fmt(r1),"Raġġ F, D = "+fmt(rF),"Raġġ O = "+fmt(rO),"CO = "+fmt(-O[1]),"CQ = "+fmt(-Q[1]));
+  }
+  fromChain(arcs);
+  g.inner=mirror(left);g.outer=mirror(leftOut);
+  g.jambs=[[-a,0],[a,0]];
+  return g;
+}
+
+// ---------- stones ----------
+function prep(g){
+  const pts=g.inner,cum=[0];
+  for(let i=1;i<pts.length;i++)cum.push(cum[i-1]+Math.hypot(pts[i].x-pts[i-1].x,pts[i].y-pts[i-1].y));
+  g.L=cum[cum.length-1];g.cum=cum;
+  const ext=(arr,e)=>{const n=arr.length,a0=arr[0],a1=arr[1],z0=arr[n-1],z1=arr[n-2];
+    const d0=Math.hypot(a0.x-a1.x,a0.y-a1.y)||1,d1=Math.hypot(z0.x-z1.x,z0.y-z1.y)||1;
+    return [[a0.x+(a0.x-a1.x)/d0*e,a0.y+(a0.y-a1.y)/d0*e]].concat(arr.map(p=>[p.x,p.y]),[[z0.x+(z0.x-z1.x)/d1*e,z0.y+(z0.y-z1.y)/d1*e]]);};
+  g.inP=ext(g.inner,g.t*0.6);g.outP=ext(g.outer,g.t*0.6);
+}
+function at(g,s){
+  const c=g.cum,p=g.inner;let lo=0,hi=c.length-1;
+  s=Math.max(0,Math.min(g.L,s));
+  while(hi-lo>1){const m=(lo+hi)>>1;if(c[m]<=s)lo=m;else hi=m;}
+  const f=c[hi]>c[lo]?(s-c[lo])/(c[hi]-c[lo]):0,A=p[lo],B=p[hi];
+  let ux=A.ux+(B.ux-A.ux)*f,uy=A.uy+(B.uy-A.uy)*f;const L=Math.hypot(ux,uy)||1;
+  return {x:A.x+(B.x-A.x)*f,y:A.y+(B.y-A.y)*f,ux:ux/L,uy:uy/L,c:(f<0.5?A:B).c};
+}
+function hit(poly,P,u,mode){
+  let best=null;
+  for(let k=0;k<poly.length-1;k++){
+    const q=poly[k],r=poly[k+1],ex=r[0]-q[0],ey=r[1]-q[1];
+    const den=u[0]*ey-u[1]*ex; if(Math.abs(den)<1e-12)continue;
+    const wx=q[0]-P[0],wy=q[1]-P[1];
+    const lam=(wx*ey-wy*ex)/den, mu=(wx*u[1]-wy*u[0])/den;
+    if(mu<-1e-9||mu>1+1e-9)continue;
+    const score=mode==="in"?Math.abs(lam):(lam>1e-9?lam:Infinity);
+    if(!best||score<best.score)best={score,k,mu,p:[q[0]+mu*ex,q[1]+mu*ey]};
+  }
+  return best;
+}
+function between(poly,h0,h1){
+  const out=[h0.p];
+  for(let k=h0.k+1;k<=h1.k;k++)out.push(poly[k]);
+  out.push(h1.p);return out;
+}
+const plen=a=>{let L=0;for(let i=1;i<a.length;i++)L+=hyp(a[i],a[i-1]);return L;};
+function minRect(P){
+  let best=null;
+  for(let q=0;q<90;q+=0.25){
+    const t=q*Math.PI/180,c=Math.cos(t),s=Math.sin(t);
+    let x0=1e18,x1=-1e18,y0=1e18,y1=-1e18;
+    for(const [x,y] of P){const u=x*c+y*s,v=-x*s+y*c;x0=Math.min(x0,u);x1=Math.max(x1,u);y0=Math.min(y0,v);y1=Math.max(y1,v)}
+    const A=(x1-x0)*(y1-y0);
+    if(!best||A<best.A)best={A,w:Math.max(x1-x0,y1-y0),h:Math.min(x1-x0,y1-y0),q:t};
+  }
+  return best;
+}
+function stones(g,n,gr,bl,bh){
+  const out=[],seg=g.L/n;
+  const J=[];for(let i=0;i<=n;i++)J.push(at(g,i*seg));
+  const side=(j,sg)=>{const P=J[j],T=[P.uy,-P.ux];return {P:[P.x+sg*gr*T[0],P.y+sg*gr*T[1]],u:[P.ux,P.uy]};};
+  for(let i=0;i<n;i++){
+    const L0=side(i,1),L1=side(i+1,-1);
+    const i0=hit(g.inP,L0.P,L0.u,"in"),i1=hit(g.inP,L1.P,L1.u,"in");
+    const o0=hit(g.outP,L0.P,L0.u,"out"),o1=hit(g.outP,L1.P,L1.u,"out");
+    if(!i0||!i1||!o0||!o1) return null;
+    const inn=between(g.inP,i0,i1),ext=between(g.outP,o0,o1);
+    const poly=inn.concat(ext.slice().reverse());
+    const R=minRect(poly);
+    const ang=j=>deg(Math.atan2(Math.abs(J[j].uy),Math.abs(J[j].ux)));
+    const c0=at(g,i*seg+seg*0.02).c,c1=at(g,(i+1)*seg-seg*0.02).c;
+    const mi=Math.floor(inn.length/2),mo=Math.floor(ext.length/2);
+    out.push({i,poly,dwella:plen(inn),ext:plen(ext),j0:hyp(i0.p,o0.p),j1:hyp(i1.p,o1.p),rect:R,
+      fit:R.w<=bl+TOL()&&R.h<=bh+TOL(),cen:c0===c1?c0:c0+"/"+c1,a0:ang(i),a1:ang(i+1),midIn:inn[mi],midOut:ext[mo]});
+  }
+  return out;
+}
+
+// ---------- render ----------
+function render(){
+  const v=k=>(k==="nman"||k==="fpct")?parseFloat($(k).value):parseLen($(k).value);
+  if(!allow("arch:"+$("type").value)){paywall("full",{t:"arch:"+$("type").value});$("type").value=lastType&&allow("arch:"+lastType)?lastType:"kumpass";}
+  lastType=$("type").value;
+  saveAll();
+  const type=$("type").value;
+  $("nmanWrap").hidden=$("nmode").value!=="man";
+  $("riseWrap").hidden=!NEEDS_RISE[type];
+  document.querySelectorAll(".ramp").forEach(el=>el.hidden=type!=="rampanti");
+  $("depthLbl").textContent=type==="arkipjan"?"Għoli tal-arkipjan (H)":"Għoli tas-samrott (ingroppa)";
+  const span=v("span"),h=v("rise"),t=v("depth"),gr=(parseFloat($("joint").value)||0.25)*(MET()?25.4:1)/2;
+  let bl=v("blockL"),bh=v("blockH"); if(bh>bl)[bl,bh]=[bh,bl];
+  const out=$("out"),tbl=$("tbl");
+  const fail=m=>{out.innerHTML='<p class="err">'+m+'</p>';tbl.innerHTML="";$("tblNote").textContent="";window.LAST=null;$("pdfBtn").disabled=true;$("dxfBtn").disabled=true;};
+  if(!(span>0&&t>0)) return fail("Daħħal valur akbar minn 0 kemm għad-dawl kif ukoll għall-għoli tas-samrott.");
+  if(NEEDS_RISE[type]&&!(h>0)) return fail("Daħħal l-għoli tal-ħnejja.");
+  const g=geom(type,{span,rise:h,t,stepR:v("stepR"),stepG:v("stepG"),fpct:v("fpct")});
+  if(g.err) return fail(g.err);
+  g.t=t;prep(g);
+
+  let n,S;
+  if($("nmode").value==="auto"){
+    if(!(bl>0&&bh>0)) return fail("Daħħal id-daqs tal-vaża.");
+    for(n=3;n<=151;n+=2){S=stones(g,n,gr,bl,bh);if(S&&S.every(s=>s.fit))break;}
+    if(n>151||!S) return fail("Is-samrott ma joħroġx minn din il-vaża. L-għoli tas-samrott ("+fmt(t)+") irid ikun inqas mill-wisgħa tal-vaża ("+fmt(bh)+").");
+  }else{
+    n=Math.max(3,Math.round(v("nman"))||3);
+    S=stones(g,n,gr,bl||1e9,bh||1e9);
+    if(!S) return fail("Il-ħnejja ma setgħetx tinqasam fin-numru ta' samrotti li għażilt.");
+  }
+  const allFit=S.every(s=>s.fit);
+  const mx=k=>Math.max(...S.map(s=>s.rect[k]));
+  out.innerHTML=`
+  ${n%2===0?'<p class="err">Numru par: m\'hemmx ġonta fin-nofs. Uża numru fard.</p>':''}
+  ${!allFit?'<p class="err">Xi samrotti ma joħorġux mill-vaża ('+fmt(bl)+' × '+fmt(bh)+'). Żid in-numru.</p>':''}
+  <p class="info">${n} samrotti${$("nmode").value==="man"?' · Vaża minima: <span>'+fmtUp(mx("w"))+' tul × '+fmtUp(mx("h"))+' wisgħa</span>':''}</p>
+  <div class="draw">${svg(g,S)}</div>
+  ${g.extra.length?'<p class="dims">'+g.extra.map(x=>'<span>'+x+'</span>').join("")+'</p>':''}
+  ${g.note?'<p class="note" style="margin:0">'+g.note+'</p>':''}`;
+
+  window.LAST={S,g,n,t,sym:g.sym,type,note:g.note||"",unit:$("unit").value,joint:$("joint").selectedOptions[0].text,jointMM:((parseFloat($("joint").value)||0.25)*25.4).toFixed(1).replace(/\.0$/,"")+" mm",span,h,bl,bh};
+  $("pdfBtn").disabled=false;$("dxfBtn").disabled=false;
+  const rows=g.sym?Math.ceil(n/2):n;
+  let html="";
+  for(let i=0;i<rows;i++){
+    const s=S[i],key=g.sym&&i===n-1-i,pair=!g.sym||key?String(i+1):(i+1)+" / "+(n-i);
+    const jt=Math.abs(s.j0-s.j1)>0.02*t?fmt(s.j0)+" → "+fmt(s.j1):fmt((s.j0+s.j1)/2);
+    html+=`<tr><td>${pair}${key?" (ġonta)":""}</td><td>${s.cen}</td><td>${fmt(s.dwella)}</td><td>${fmt(s.ext)}</td><td>${jt}</td><td>${s.a0.toFixed(1)}° → ${s.a1.toFixed(1)}°</td><td>${fmtUp(s.rect.w)} × ${fmtUp(s.rect.h)}</td><td class="${s.fit?"ok":"no"}">${s.fit?"Iva":"Le"}</td></tr>`;
+  }
+  tbl.innerHTML=`<table><thead><tr><th>Nru</th><th>Ċentru</th><th>Dwella</th><th>Ingroppa</th><th>Għoli</th><th>Angolu tal-fil</th><th>Daqs tal-vaża</th><th>Joħroġ?</th></tr></thead><tbody>${html}</tbody></table>`;
+  $("tblNote").textContent=(g.sym?"Is-samrotti huma simetriċi. L-ewwel wieħed jaqbel mal-aħħar, it-tieni ma' ta' qablu, u hekk nibqgħu sejrin lejn iċ-ċentru. ":"Fil-ħnejja rampanti kull samrott hu differenti. ")+"Il-qisien huma netti, bit-tajn tal-fil imnaqqas. \"Daqs tal-vaża\" jirreferi għall-iżgħar rettangolu li minnu jista' joħroġ is-samrott. Il-fili joħorġu miċ-ċentru tal-ark"+(type==="elissi"?" (fl-elissi, il-fil jaqsam fi tnejn l-angolu bejn iż-żewġ foċi)":"")+". L-angolu tal-fil jitkejjel mil-linja orizzontali."+(g.note?" "+g.note:"");
+}
+
+function svg(g,S){
+  let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
+  const grow=(x,y)=>{x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);};
+  S.forEach(s=>s.poly.forEach(p=>grow(p[0],p[1])));
+  const W0=x1-x0;
+  const nRows=g.dims.filter(d=>d.k==="h").reduce((m,d)=>Math.max(m,d.row+1),0)+(g.sym?1:0);
+  const fsPre=W0*1.14*0.026;
+  const floor=Math.min(...g.jambs.map(j=>j[1]))-Math.max(W0*0.12,g.t,fsPre*(2.6+nRows*1.9));
+  grow(x0,floor);
+  const lim=y0-W0*0.9;
+  g.points.forEach(p=>{if(p.y>=lim)grow(p.x,p.y)});
+  const pad=W0*0.07;x0-=pad;x1+=pad;y0-=pad;y1+=pad*0.6;
+  const W=x1-x0,H=y1-y0,fs=W*0.026,sw=W*0.0022;
+  const P=([x,y])=>x.toFixed(2)+","+(-y).toFixed(2);
+  const cl=y=>Math.max(y,lim);
+  let o=`<svg viewBox="${x0} ${-y1} ${W} ${H}" xmlns="http://www.w3.org/2000/svg" font-family="IBM Plex Mono,monospace" font-size="${fs}">`;
+  const G1=`stroke="var(--guide)" stroke-width="${sw}" fill="none" stroke-dasharray="${sw*4} ${sw*3}"`;
+  g.cons.forEach(c=>{
+    if(c.l)o+=`<line x1="${c.l[0][0]}" y1="${-cl(c.l[0][1])}" x2="${c.l[1][0]}" y2="${-cl(c.l[1][1])}" ${G1}/>`;
+    else{const [cx,cy,r,a0,a1]=c.a;const p0=[cx+r*Math.cos(a0),cy+r*Math.sin(a0)],p1=[cx+r*Math.cos(a1),cy+r*Math.sin(a1)];
+      if(Math.min(p0[1],p1[1])<lim)return;
+      o+=`<path d="M${P(p0)} A${r},${r} 0 ${Math.abs(a1-a0)>PI?1:0} ${a1>a0?0:1} ${P(p1)}" ${G1}/>`;}
+  });
+  const J=`stroke="var(--ink)" stroke-width="${sw*1.3}"`;
+  g.jambs.forEach(([x,y])=>o+=`<line x1="${x}" y1="${-y}" x2="${x}" y2="${-floor}" ${J}/>`);
+  if(g.sym)o+=`<line x1="${x0+pad}" y1="0" x2="${x1-pad}" y2="0" stroke="var(--guide)" stroke-width="${sw}"/>`;
+  for(const s of S){
+    o+=`<polygon points="${s.poly.map(P).join(" ")}" fill="var(--stone)" stroke="${s.fit?"var(--stone-edge)":"var(--bad)"}" stroke-width="${sw*1.2}" stroke-linejoin="round"/>`;
+    const cx=(s.midIn[0]+s.midOut[0])/2,cy=(s.midIn[1]+s.midOut[1])/2;
+    o+=`<text x="${cx}" y="${-cy}" fill="var(--ink)" text-anchor="middle" dominant-baseline="central" font-weight="500">${s.i+1}</text>`;
+  }
+  const lab=(x,y,txt,anc)=>`<text x="${x}" y="${y}" fill="var(--ink)" font-size="${fs*0.82}" font-weight="500" text-anchor="${anc}" dominant-baseline="central" stroke="var(--panel)" stroke-width="${fs*0.3}" paint-order="stroke">${txt}</text>`;
+  g.points.forEach(p=>{
+    if(p.y<lim){o+=`<text x="${p.x+fs*0.5}" y="${-lim}" fill="var(--accent)" font-weight="500">${p.n} ↓ ${fmt(-p.y)}</text>`;return;}
+    o+=`<circle cx="${p.x}" cy="${-p.y}" r="${sw*2.6}" fill="var(--accent)"/><text x="${p.x+fs*0.45}" y="${-p.y+fs*1.05}" fill="var(--accent)" font-weight="500">${p.n}</text>`;
+  });
+  g.dims.forEach(d=>{
+    if(d.k==="v"){let ym=(d.y1+d.y2)/2;if(ym<0)ym=Math.min(ym,-fs*(2.6+(nRows-0.3)*1.9));o+=lab(d.x-fs*0.4,-cl(ym),d.t,"end");}
+    else{const yy=fs*(2.6+d.row*1.9);
+      o+=`<line x1="${d.x1}" y1="${yy-fs*0.85}" x2="${d.x2}" y2="${yy-fs*0.85}" stroke="var(--muted)" stroke-width="${sw}"/>`;
+      o+=lab((d.x1+d.x2)/2,yy,d.t,"middle");}
+  });
+  if(g.sym){const a=Math.max(...g.jambs.map(j=>Math.abs(j[0]))),dy=fs*(2.6+(nRows-1)*1.9)-fs*0.85;
+    o+=`<line x1="${-a}" y1="${dy}" x2="${a}" y2="${dy}" stroke="var(--muted)" stroke-width="${sw}"/>`;
+    o+=lab(a*0.5,dy+fs*0.85,"AB = "+fmt(2*a),"middle");}
+  return o+"</svg>";
+}
+
+// ---------- PDF ----------
+function tImg(doc,str,x,y,hmm,o={}){
+  str=(window.HZ_T||String)(str);
+  const sc=12,c=document.createElement("canvas"),ctx=c.getContext("2d");
+  const font=(o.bold?"600 ":"400 ")+(hmm*sc)+'px "IBM Plex Sans Condensed","Arial Narrow",Arial,sans-serif';
+  ctx.font=font;const w=Math.ceil(ctx.measureText(str).width)+6;
+  c.width=w;c.height=Math.ceil(hmm*sc*1.35);
+  ctx.font=font;ctx.fillStyle="#000";ctx.textBaseline="top";ctx.fillText(str,3,hmm*sc*0.12);
+  const wm=w/sc,hm=c.height/sc,xx=o.align==="center"?x-wm/2:o.align==="right"?x-wm:x;
+  doc.addImage(c.toDataURL("image/png"),"PNG",xx,y,wm,hm);
+}
+function orient(s,k){
+  const q=s.rect.q,c=Math.cos(q),sn=Math.sin(q);
+  const rot=([x,y])=>[(x*c+y*sn)*k,(-x*sn+y*c)*k];
+  let P=s.poly.map(rot),mi=rot(s.midIn),mo=rot(s.midOut),ex=rot([1,0]),ey=rot([0,1]);
+  let best=null;
+  for(let r=0;r<4;r++){
+    const sc=(mo[1]-mi[1])/Math.hypot(mo[0]-mi[0],mo[1]-mi[1]);
+    if(!best||sc>best.sc)best={sc,P:P.map(p=>p.slice()),mi:mi.slice(),mo:mo.slice(),ex:ex.slice(),ey:ey.slice()};
+    const r90=([x,y])=>[-y,x];P=P.map(r90);mi=r90(mi);mo=r90(mo);ex=r90(ex);ey=r90(ey);
+  }
+  return best;
+}
+function groupStones(L){
+  const polyA=P=>{let a=0;for(let i=0;i<P.length;i++){const p=P[i],q=P[(i+1)%P.length];a+=p[0]*q[1]-q[0]*p[1];}return Math.abs(a/2);};
+  const same=(x,y)=>Math.abs(x-y)<=Math.max(Math.abs(x),Math.abs(y))*0.002+1e-9;
+  const single={kumpass:1,vojt:1,kalament:1}[L.type];
+  const G=[];
+  L.S.forEach(s=>{const a=polyA(s.poly);let g=G.find(g=>same(g.s.rect.w,s.rect.w)&&same(g.s.rect.h,s.rect.h)&&same(g.a,a));if(!g){g={s,a,nums:[]};G.push(g);}g.nums.push(s.i+1);});
+  return G.map((g,k)=>{const n=L.n,c=g.nums.length,key=L.sym&&n%2===1&&c===1&&g.nums[0]===(n+1)/2&&!single;
+    const which=c===n&&c>1?"Samrotti kollha (1–"+n+")":(c>1?"Samrotti ":"Samrott ")+g.nums.join(", ")+(key?" (ġonta)":"");
+    const symStone=L.type!=="elissi"&&L.type!=="arkipjan"&&!String(g.s.cen).includes("/");
+    const flip=c>1&&!single&&!symStone&&L.sym&&g.nums.some(x=>x>(n+1)/2)&&g.nums.some(x=>x<(n+1)/2);
+    return {s:g.s,k:k+1,label:which,count:c,flip,title:"Moll "+(k+1)+"  ·  "+which+"  ·  "+c+(c>1?" biċċiet":" biċċa")+(flip?" (Aqleb il-moll għan-naħa l-oħra)":"")};});
+}
+async function makePdf(){EXPORT_MM=true;try{return await makePdf0();}finally{EXPORT_MM=false;}}
+async function makePdf0(){
+  const L=window.LAST;if(!L)throw new Error("no data");
+  try{await Promise.all([document.fonts.load('400 20px "IBM Plex Sans Condensed"'),document.fonts.load('600 20px "IBM Plex Sans Condensed"')]);}catch(e){}
+  const k=L.unit!=="in"?1:25.4;
+  const {jsPDF}=window.jspdf;
+  const SZ=[["a4",210,297],["a3",297,420],["a2",420,594],["a1",594,841],["a0",841,1189]];
+  const M=8,TOP=L.note?30:25,BOT=11;
+  let doc=null;
+  groupStones(L).forEach(gr=>{
+    const s=gr.s,best=orient(s,k);
+    let P=best.P;
+    let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;P.forEach(([x,y])=>{x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)});
+    const W=x1-x0,H=y1-y0,needW=Math.max(W+2*M,130),needH=H+2*M+TOP+BOT;
+    let pg=null;
+    for(const [nm,a,b] of SZ){
+      if(needW<=a&&needH<=b){pg={nm,o:"portrait",w:a,h:b};break;}
+      if(needW<=b&&needH<=a){pg={nm,o:"landscape",w:b,h:a};break;}
+    }
+    if(!pg)pg={nm:"a0",o:"portrait",w:841,h:1189};
+    if(!doc)doc=new jsPDF({unit:"mm",format:pg.nm,orientation:pg.o});else doc.addPage(pg.nm,pg.o);
+    const ox=(pg.w-W)/2-x0, oy=M+TOP+(pg.h-2*M-TOP-BOT-H)/2+y1;
+    const T=([x,y])=>[ox+x,oy-y];
+    doc.setDrawColor(150);doc.setLineWidth(0.2);doc.setLineDashPattern([2,1.5],0);
+    doc.rect(ox+x0,oy-y1,W,H);
+    doc.setLineDashPattern([],0);
+    doc.setDrawColor(0);doc.setLineWidth(0.35);
+    for(let j=0;j<P.length;j++){const a=T(P[j]),b=T(P[(j+1)%P.length]);doc.line(a[0],a[1],b[0],b[1]);}
+    const title=gr.title;
+    const jt=Math.abs(s.j0-s.j1)>0.02*L.t?fmt(s.j0,L.unit)+" → "+fmt(s.j1,L.unit):fmt((s.j0+s.j1)/2,L.unit);
+    tImg(doc,title,M,M,6,{bold:true});
+    tImg(doc,"Dwella: "+fmt(s.dwella,L.unit)+"   ·   Ingroppa: "+fmt(s.ext,L.unit)+"   ·   Għoli: "+jt+"   ·   Ċentru: "+s.cen,M,M+8,3.6);
+    tImg(doc,NAMES[L.type]+"   ·   Dawl "+fmt(L.span,L.unit)+(NEEDS_RISE[L.type]?", għoli "+fmt(L.h,L.unit):"")+"   ·   Vaża minima: "+fmtUp(s.rect.w,L.unit)+" × "+fmtUp(s.rect.h,L.unit)+"   ·   Tajn tal-fil: "+L.jointMM,M,M+13,3.6);
+    tImg(doc,"SKALA 1:1  ·  "+pg.nm.toUpperCase()+"  ·  Stampa \"Actual size\" / 100%",M,M+18,3.6,{bold:true});
+    if(L.note)tImg(doc,L.note,M,M+23,3.6,{bold:true});
+    const mo2=T(best.mo),mi2=T(best.mi);
+    tImg(doc,"INGROPPA",mo2[0],mo2[1]+1.5,3.2,{align:"center"});
+    tImg(doc,"DWELLA",mi2[0],mi2[1]-6,3.2,{align:"center"});
+    const by=pg.h-M-6;
+    doc.setLineWidth(0.3);doc.line(M,by,M+100,by);
+    for(let t=0;t<=100;t+=10){const hh=t%50===0?3:1.5;doc.line(M+t,by-hh,M+t,by);}
+    tImg(doc,"100 mm – Kejjel din il-linja biex tiċċekkja l-iskala.",M,by+1.2,3);
+  });
+  return doc.output("blob");
+}
+// ---------- level / plumb cross (10 cm) ----------
+// A mould shared by stones at different angles (e.g. ħnejja kumpass) gets no cross: it would be right for one stone only.
+function polyCentroid(P){let a=0,cx=0,cy=0;for(let i=0;i<P.length;i++){const [x0,y0]=P[i],[x1,y1]=P[(i+1)%P.length],f=x0*y1-x1*y0;a+=f;cx+=(x0+x1)*f;cy+=(y0+y1)*f;}
+  if(Math.abs(a)<1e-9){const n=P.length;return [P.reduce((t,p)=>t+p[0],0)/n,P.reduce((t,p)=>t+p[1],0)/n];}return [cx/(3*a),cy/(3*a)];}
+// returns line segments (in mould coordinates) for a cross whose arms are half-length r, plus an arrow on the plumb arm pointing up
+function levelCross(c,ex,ey,r){
+  const n=v=>{const l=Math.hypot(v[0],v[1]);return [v[0]/l,v[1]/l];};const h=n(ex),v=n(ey);
+  const P=(a,b)=>[c[0]+h[0]*a+v[0]*b,c[1]+h[1]*a+v[1]*b];
+  return {segs:[[P(-r,0),P(r,0)],[P(0,-r),P(0,r)],[P(0,r),P(-r*0.12,r*0.82)],[P(0,r),P(r*0.12,r*0.82)],
+    [P(-r,-r*0.08),P(-r,r*0.08)],[P(r,-r*0.08),P(r,r*0.08)],[P(-r*0.08,-r),P(r*0.08,-r)]],
+    level:P(r*0.15,r*0.06),plumb:P(r*0.06,r*0.55),h,v};
+}
+// simple single-stroke font for laser marking (grid 4 wide x 6 high)
+const SF={"0":[[[0,0],[4,0],[4,6],[0,6],[0,0],[4,6]]],"1":[[[1,5],[2,6],[2,0]],[[1,0],[3,0]]],"2":[[[0,6],[4,6],[4,3],[0,3],[0,0],[4,0]]],"3":[[[0,6],[4,6],[4,0],[0,0]],[[1,3],[4,3]]],
+ "4":[[[0,6],[0,3],[4,3]],[[3,6],[3,0]]],"5":[[[4,6],[0,6],[0,3],[4,3],[4,0],[0,0]]],"6":[[[4,6],[0,6],[0,0],[4,0],[4,3],[0,3]]],"7":[[[0,6],[4,6],[1,0]]],
+ "8":[[[0,0],[4,0],[4,6],[0,6],[0,0]],[[0,3],[4,3]]],"9":[[[0,0],[4,0],[4,6],[0,6],[0,3],[4,3]]],
+ A:[[[0,0],[2,6],[4,0]],[[1,3],[3,3]]],B:[[[0,0],[0,6],[3,6],[4,5],[3,3],[0,3]],[[3,3],[4,1.5],[3,0],[0,0]]],C:[[[4,6],[0,6],[0,0],[4,0]]],D:[[[0,0],[0,6],[3,6],[4,4.5],[4,1.5],[3,0],[0,0]]],
+ E:[[[4,6],[0,6],[0,0],[4,0]],[[0,3],[3,3]]],F:[[[4,6],[0,6],[0,0]],[[0,3],[3,3]]],G:[[[4,6],[0,6],[0,0],[4,0],[4,3],[2,3]]],H:[[[0,0],[0,6]],[[4,0],[4,6]],[[0,3],[4,3]]],
+ I:[[[1,6],[3,6]],[[2,6],[2,0]],[[1,0],[3,0]]],J:[[[4,6],[4,0],[0,0],[0,2]]],K:[[[0,0],[0,6]],[[4,6],[0,3],[4,0]]],L:[[[0,6],[0,0],[4,0]]],M:[[[0,0],[0,6],[2,3],[4,6],[4,0]]],
+ N:[[[0,0],[0,6],[4,0],[4,6]]],O:[[[0,0],[4,0],[4,6],[0,6],[0,0]]],P:[[[0,0],[0,6],[4,6],[4,3],[0,3]]],Q:[[[0,0],[4,0],[4,6],[0,6],[0,0]],[[2.5,1.5],[4.5,-0.5]]],
+ R:[[[0,0],[0,6],[4,6],[4,3],[0,3],[4,0]]],S:[[[4,6],[0,6],[0,3],[4,3],[4,0],[0,0]]],T:[[[0,6],[4,6]],[[2,6],[2,0]]],U:[[[0,6],[0,0],[4,0],[4,6]]],V:[[[0,6],[2,0],[4,6]]],
+ W:[[[0,6],[1,0],[2,3],[3,0],[4,6]]],X:[[[0,0],[4,6]],[[0,6],[4,0]]],Y:[[[0,6],[2,3],[4,6]],[[2,3],[2,0]]],Z:[[[0,6],[4,6],[0,0],[4,0]]],
+ "-":[[[1,3],[3,3]]],"/":[[[0,0],[4,6]]],".":[[[2,0],[2,0.4]]],",":[[[2,0.5],[1.5,-1]]],":":[[[2,1],[2,1.4]],[[2,4],[2,4.4]]],"(":[[[3,6],[2,4.5],[2,1.5],[3,0]]],")":[[[1,6],[2,4.5],[2,1.5],[1,0]]],
+ "'":[[[2,6],[2,4.5]]],"\"":[[[1.5,6],[1.5,4.5]],[[2.5,6],[2.5,4.5]]],"+":[[[2,1],[2,5]],[[0,3],[4,3]]],"=":[[[0,2],[4,2]],[[0,4],[4,4]]]};
+// polylines for text t, starting at p, character height ch, direction d (unit vector)
+function strokeText(t,p,ch,d){const s=ch/6,out=[],up=[-d[1],d[0]];let x=0;
+  for(const c0 of ascii(t).toUpperCase()){const g=SF[c0];if(g)g.forEach(pl=>out.push(pl.map(([a,b])=>[p[0]+d[0]*(x+a*s)+up[0]*b*s,p[1]+d[1]*(x+a*s)+up[1]*b*s])));x+=6*s;}
+  return out;}
+// ---------- DXF ----------
+const ascii=t=>String(t).replace(/[ħĦ]/g,c=>c==="ħ"?"h":"H").replace(/[ġĠ]/g,c=>c==="ġ"?"g":"G").replace(/[ċĊ]/g,c=>c==="ċ"?"c":"C").replace(/[żŻ]/g,c=>c==="ż"?"z":"Z")
+  .replace(/½/g," 1/2").replace(/¼/g," 1/4").replace(/¾/g," 3/4").replace(/⅛/g," 1/8").replace(/⅜/g," 3/8").replace(/⅝/g," 5/8").replace(/⅞/g," 7/8").replace(/⅓/g," 1/3")
+  .replace(/([⁰¹²³⁴⁵⁶⁷⁸⁹]+)⁄([₀₁₂₃₄₅₆₇₈₉]+)/g,(m,a,b)=>" "+[...a].map(c=>"⁰¹²³⁴⁵⁶⁷⁸⁹".indexOf(c)).join("")+"/"+[...b].map(c=>"₀₁₂₃₄₅₆₇₈₉".indexOf(c)).join("")).replace(/[^\x20-\x7e]/g,"").replace(/  +/g," ");
+let DXF_K=1;const N6=v=>(+v*DXF_K).toFixed(5);
+function dPoly(pts,layer,closed,col){
+  return "0\nPOLYLINE\n8\n"+layer+"\n"+(col?"62\n"+col+"\n":"")+"66\n1\n70\n"+(closed?1:0)+"\n10\n0\n20\n0\n30\n0\n"+
+    pts.map(p=>"0\nVERTEX\n8\n"+layer+"\n10\n"+N6(p[0])+"\n20\n"+N6(p[1])+"\n30\n0\n").join("")+"0\nSEQEND\n8\n"+layer+"\n";
+}
+const dLine=(p,q,layer,col)=>"0\nLINE\n8\n"+layer+"\n"+(col?"62\n"+col+"\n":"")+"10\n"+N6(p[0])+"\n20\n"+N6(p[1])+"\n30\n0\n11\n"+N6(q[0])+"\n21\n"+N6(q[1])+"\n31\n0\n";
+const dCircle=(p,r,layer)=>"0\nCIRCLE\n8\n"+layer+"\n10\n"+N6(p[0])+"\n20\n"+N6(p[1])+"\n30\n0\n40\n"+N6(r)+"\n";
+const dText=(p,h,t,layer)=>"0\nTEXT\n8\n"+layer+"\n10\n"+N6(p[0])+"\n20\n"+N6(p[1])+"\n30\n0\n40\n"+N6(h)+"\n1\n"+ascii((window.HZ_T||String)(t))+"\n";
+const dDoc=(ents,unit)=>"0\nSECTION\n2\nHEADER\n9\n$ACADVER\n1\nAC1009\n9\n$INSUNITS\n70\n4\n0\nENDSEC\n0\nSECTION\n2\nENTITIES\n"+ents.join("")+"0\nENDSEC\n0\nEOF\n";
+// One file for the laser: every mould laid out on the laser bed (NEJE Max 4 V2: 720 x 450 mm).
+// Red (colour 1, layer QATGHA) = cut through; blue (colour 5, layer MARKA) = mark only (labels, level/plumb cross, joining ticks).
+const BED_W=720,BED_H=450;
+function laserDoc(L,items,u){
+  const MM=u==="in"?1/25.4:1,SW=BED_W*MM,SH=BED_H*MM,G=10*MM,ch=5*MM,e=[];
+  let x=G,y=G,row=0,sheet=0;
+  const shift=(pts,dx,dy)=>pts.map(([a,b])=>[a+dx,b+dy]);
+  const put=(t,cx,cy,h)=>strokeText(t,[cx-ascii(t).length*h/2,cy],h,[1,0]).forEach(pl=>e.push(dPoly(pl,"MARKA",false,5)));
+  items.forEach(it=>{
+    if(x+it.W+G>SW&&x>G){x=G;y+=row+G;row=0;}
+    if(y+it.H+G>SH&&y>G){sheet++;x=G;y=G;row=0;}
+    const ox=x,oy=y+sheet*(SH+100*MM),T=p=>[p[0]+ox,p[1]+oy];
+    e.push(dPoly(shift(it.P,ox,oy),"QATGHA",true,1));
+    const c0=T(polyCentroid(it.P)),small=Math.min(it.W,it.H)<130*MM;
+    if(it.cross&&!small){
+      const X=levelCross(c0,it.ex,it.ey,Math.min(50*MM,it.H*0.3));
+      X.segs.forEach(([p1,p2])=>e.push(dLine(p1,p2,"MARKA",5)));
+      strokeText("LIVELL",[X.level[0],X.level[1]],ch*0.7,X.h).forEach(pl=>e.push(dPoly(pl,"MARKA",false,5)));
+      strokeText("COMB",[X.plumb[0],X.plumb[1]],ch*0.7,X.v).forEach(pl=>e.push(dPoly(pl,"MARKA",false,5)));
+      put(it.label,c0[0],c0[1]-Math.min(55*MM,it.H*0.35)-ch,ch);
+    } else put(it.label,c0[0],c0[1],ch);
+    if(L.note&&!it.part)put(L.note,c0[0],c0[1]-55*MM-ch*2.8,ch*0.8);
+    if(it.mi&&it.mo){const mi=T(it.mi),mo=T(it.mo),dv=[mo[0]-mi[0],mo[1]-mi[1]],dl=Math.hypot(dv[0],dv[1])||1;
+      put("DWELLA",mi[0]+dv[0]/dl*8*MM,mi[1]+dv[1]/dl*8*MM,ch*0.7);
+      put("INGROPPA",mo[0]-dv[0]/dl*12*MM,mo[1]-dv[1]/dl*12*MM,ch*0.7);}
+    (it.ticks||[]).forEach(([p1,p2])=>e.push(dLine(T(p1),T(p2),"MARKA",5)));
+    (it.joinTxt||[]).forEach(([t,p])=>put(t,T(p)[0],T(p)[1],ch*0.7));
+    x+=it.W+G;row=Math.max(row,it.H);
+  });
+  for(let k=0;k<=sheet;k++){const oy=k*(SH+100*MM);e.push(dPoly([[0,oy],[SW,oy],[SW,oy+SH],[0,oy+SH]],"FOLJU_"+BED_W+"x"+BED_H,true,8));}
+  return dDoc(e,u);
+}
+// keep the part of polygon P with a*x+b*y <= c (Sutherland–Hodgman, one edge)
+function clipHalf(P,a,b,c){const out=[],f=p=>a*p[0]+b*p[1]-c;
+  for(let i=0;i<P.length;i++){const p=P[i],q=P[(i+1)%P.length],fp=f(p),fq=f(q);
+    if(fp<=0)out.push(p);
+    if((fp<0&&fq>0)||(fp>0&&fq<0)){const t=fp/(fp-fq);out.push([p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t]);}}
+  return out;}
+// Owner only (mould-cutting orders): one mould per voussoir with its 10 cm level/plumb cross.
+// A mould is turned to fit the bed; if it still doesn't fit it is cut into pieces with blue joining ticks.
+async function makeLaserDxf(){EXPORT_MM=true;try{
+  const L=window.LAST;if(!L)throw new Error("no data");const u=L.unit;DXF_K=u==="in"?25.4:1;const it=[];
+  const MM=u==="in"?1/25.4:1,MW=(BED_W-20)*MM,MH=(BED_H-20)*MM;
+  const bbox=P=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;P.forEach(([x,y])=>{x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)});return {x0,y0,x1,y1,W:x1-x0,H:y1-y0};};
+  L.S.forEach(st=>{const b=orient(st,1);
+    const key=L.sym&&L.n%2===1&&st.i+1===(L.n+1)/2,label="SAMROTT "+(st.i+1)+"/"+L.n+(key?" GONTA":"");
+    // try angles from 0 outwards; first one that fits the bed wins
+    let pick=null;
+    for(let d=0;d<=90&&!pick;d+=1)for(const a of d?[d,-d]:[0]){const q=a*Math.PI/180,c=Math.cos(q),s=Math.sin(q),R=([x,y])=>[x*c-y*s,x*s+y*c];
+      const P=b.P.map(R),bb=bbox(P);if(bb.W<=MW&&bb.H<=MH){pick={R,P,bb};break;}}
+    if(!pick){const P=b.P,bb=bbox(P);pick={R:p=>p,P,bb};}
+    const R=pick.R,bb=pick.bb,sh=p=>[p[0]-bb.x0,p[1]-bb.y0];
+    const base={cross:true,ex:R(b.ex),ey:R(b.ey),mi:sh(R(b.mi)),mo:sh(R(b.mo))};
+    const P0=pick.P.map(sh);
+    if(bb.W<=MW&&bb.H<=MH){it.push(Object.assign({label,P:P0,W:bb.W,H:bb.H},base));return;}
+    // too long: cut across its length into equal pieces
+    const k=Math.ceil(bb.W/MW),step=bb.W/k,TL=15*MM;
+    for(let j=0;j<k;j++){let P=P0;if(j>0)P=clipHalf(P,-1,0,-j*step);if(j<k-1)P=clipHalf(P,1,0,(j+1)*step);
+      const pb=bbox(P),ticks=[],joinTxt=[];
+      const edge=(xe,dir,txt)=>{const ys=P.filter(p=>Math.abs(p[0]-xe)<1e-4).map(p=>p[1]);if(ys.length<2)return;const ya=Math.min(...ys),yb=Math.max(...ys);
+        [1/3,2/3].forEach(f=>{const yy=ya+(yb-ya)*f;ticks.push([[xe,yy],[xe+dir*TL,yy]]);});joinTxt.push([txt,[xe+dir*TL*1.6,(ya+yb)/2+(yb-ya)*0.05]]);};
+      if(j>0)edge(j*step,1,"<"+j);
+      if(j<k-1)edge((j+1)*step,-1,(j+2)+">");
+      const S=p=>[p[0]-pb.x0,p[1]-pb.y0],inside=pt=>pt[0]>=pb.x0-1e-6&&pt[0]<=pb.x1+1e-6;
+      it.push({label:label+" ("+(j+1)+"/"+k+")",part:true,P:P.map(S),W:pb.W,H:pb.H,cross:j===Math.floor((k-1)/2),ex:base.ex,ey:base.ey,
+        mi:inside(base.mi)?S(base.mi):null,mo:inside(base.mo)?S(base.mo):null,
+        ticks:ticks.map(([p1,p2])=>[S(p1),S(p2)]),joinTxt:joinTxt.map(([t,p])=>[t,S(p)])});}
+  });
+  return new Blob([laserDoc(L,it,u)],{type:"application/dxf"});
+}finally{EXPORT_MM=false;}}
+const OWNER=(()=>{try{if(location.hash==="#laser")localStorage.setItem("hzOwner","1");return localStorage.getItem("hzOwner")==="1";}catch(e){return location.hash==="#laser";}})();
+async function makeDxfZip(){EXPORT_MM=true;try{return await makeDxfZip0();}finally{EXPORT_MM=false;}}
+async function makeDxfZip0(){
+  const L=window.LAST;if(!L)throw new Error("no data");
+  const zip=new JSZip(), u=L.unit, th=u!=="in"?8:0.3, ents=[];DXF_K=u==="in"?25.4:1;
+  L.S.forEach(s=>{ents.push(dPoly(s.poly,"SAMROTTI",true));
+    ents.push(dText([(s.midIn[0]+s.midOut[0])/2,(s.midIn[1]+s.midOut[1])/2],th*1.5,String(s.i+1),"NUMRI"));});
+  L.g.points.forEach(p=>{ents.push(dCircle([p.x,p.y],th*0.3,"CENTRI"));ents.push(dText([p.x+th*0.5,p.y-th*1.5],th,p.n,"CENTRI"));});
+  L.g.cons.forEach(c=>{if(c.l)ents.push(dLine(c.l[0],c.l[1],"KOSTRUZZJONI"));});
+  L.g.jambs.forEach(([x,y])=>ents.push(dLine([x,y],[x,y-L.t*2],"GNUB")));
+  const yt=Math.min(...L.g.jambs.map(j=>j[1]))-L.t*2.6;
+  ents.push(dText([L.g.jambs[0][0],yt],th*1.2,NAMES[L.type]+" - dawl "+fmt(L.span,u)+(NEEDS_RISE[L.type]?", gholi "+fmt(L.h,u):"")+" - "+L.n+" samrotti - tajn tal-fil "+L.jointMM,"NOTI"));
+  if(L.note)ents.push(dText([L.g.jambs[0][0],yt-th*2],th*1.2,L.note,"NOTI"));
+  zip.file(L.type+"_hnejja_kollha.dxf",dDoc(ents,u));
+  groupStones(L).forEach(gr=>{
+    const s=gr.s,i=gr.k-1,b=orient(s,1);
+    let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;b.P.forEach(([x,y])=>{x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)});
+    const P=b.P.map(([x,y])=>[x-x0,y-y0]),W=x1-x0,H=y1-y0;
+    const nm=gr.label+" ("+gr.count+(gr.count>1?" bicciet":" bicca")+(gr.flip?", aqleb il-moll":"")+")";
+    const e=[dPoly(P,"MOLL",true),dPoly([[0,0],[W,0],[W,H],[0,H]],"VAZA",true),
+      dText([0,H+th*2.2],th*1.3,"Moll "+(i+1)+" - "+nm,"NOTI"),
+      dText([0,H+th*0.8],th,"Dwella "+fmt(s.dwella,u)+" - Ingroppa "+fmt(s.ext,u)+" - Vaza "+fmtUp(W,u)+" x "+fmtUp(H,u),"NOTI"),
+      dText([b.mi[0]-x0,b.mi[1]-y0-th*1.6],th*0.8,"DWELLA","NOTI"),dText([b.mo[0]-x0,b.mo[1]-y0+th*0.6],th*0.8,"INGROPPA","NOTI")];
+    if(L.note)e.push(dText([0,-th*1.6],th,L.note,"NOTI"));
+    zip.file("moll_"+String(i+1).padStart(2,"0")+".dxf",dDoc(e,u));
+  });
+
+  return zip.generateAsync({type:"blob",compression:"DEFLATE"});
+}
+
+(async()=>{
+  let dl=null;
+  if(window.claude&&window.claude.use){try{dl=await window.claude.use("downloads");}catch(e){dl=null}if(!dl)return;}
+  else dl=window.HZ_SAVE||{save:async({filename,data})=>{const url=URL.createObjectURL(data);const a=document.createElement("a");a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);return {status:"saved"};}};
+  $("pdfPanel").hidden=false;
+  $("pdfBtn").addEventListener("click",async()=>{
+    if(!allow("pdf")){paywall("full",{t:"arch:"+$("type").value});return;}
+    const msg=$("pdfMsg"),btn=$("pdfBtn");
+    btn.disabled=true;msg.textContent="Il-fajl PDF qed jitħejja…";
+    try{
+      const blob=await makePdf();
+      msg.textContent="";
+      const L=window.LAST;
+      await dl.save({filename:L.type+"_"+L.n+"_samrotti.pdf",data:blob});
+      msg.textContent=window.HZ_LAST_SAVED||"Il-fajl PDF tniżżel.";window.HZ_LAST_SAVED="";
+    }catch(e){
+      const c=e&&e.code;
+      msg.textContent=c==="declined"?"":c==="rate_limited"?"Stenna ftit u erġa' pprova.":"Il-fajl PDF ma tniżżilx. "+(e&&e.message||"");
+    }finally{btn.disabled=!window.LAST;}
+  });
+  $("dxfBtn").addEventListener("click",async()=>{
+    if(!allow("dxf")){paywall("pro",{t:"arch:"+$("type").value});return;}
+    const msg=$("pdfMsg"),btn=$("dxfBtn");
+    btn.disabled=true;msg.textContent="Il-fajl DXF qed jitħejja…";
+    try{
+      const blob=await makeDxfZip();
+      msg.textContent="";
+      const L=window.LAST;
+      await dl.save({filename:L.type+"_"+L.n+"_samrotti_dxf.zip",data:blob});
+      msg.textContent=window.HZ_LAST_SAVED||"Il-fajl DXF tniżżel.";window.HZ_LAST_SAVED="";
+    }catch(e){
+      const c=e&&e.code;
+      msg.textContent=c==="declined"?"":c==="rate_limited"?"Stenna ftit u erġa' pprova.":"Il-fajl DXF ma tniżżilx. "+(e&&e.message||"");
+    }finally{btn.disabled=!window.LAST;}
+  });
+  if(OWNER){$("laserBtn").hidden=false;$("laserBtn").addEventListener("click",async()=>{
+    const msg=$("pdfMsg");try{const L=window.LAST;if(!L)return;
+      await dl.save({filename:"LASER_"+L.type+"_"+L.n+"_samrotti.dxf",data:await makeLaserDxf()});msg.textContent="Il-fajl tal-laser tniżżel.";}
+    catch(e){msg.textContent=e&&e.code==="declined"?"":"Il-fajl tal-laser ma tniżżilx. "+(e&&e.message||"");}});}
+  $("sPdfPanel").hidden=false;
+  const wire=(id,make,name,what)=>$(id).addEventListener("click",async()=>{
+    const feat=id==="sDxfBtn"?"dxf":"pdf";if(!allow(feat)){paywall(feat==="dxf"?"pro":"full",{t:"stairs"});return;}
+    const msg=$("sPdfMsg"),btn=$(id);
+    btn.disabled=true;msg.textContent="Qed jinbena "+what+"…";
+    try{const blob=await make();msg.textContent="";const L=window.SLAST;
+      await dl.save({filename:L.type+"_"+L.n+"_skaluni"+name,data:blob});msg.textContent=window.HZ_LAST_SAVED?window.HZ_LAST_SAVED:what.replace(/^(il-|id-)/,m=>m[0].toUpperCase()+m.slice(1))+" tniżżel.";window.HZ_LAST_SAVED="";}
+    catch(e){const c=e&&e.code;msg.textContent=c==="declined"?"":c==="rate_limited"?"Stenna ftit u erġa' pprova.":"Il-fajl ma tniżżilx. "+(e&&e.message||"");}
+    finally{btn.disabled=!window.SLAST;}
+  });
+  wire("sPdfBtn",stairPdf,".pdf","il-PDF");
+  wire("sDxfBtn",stairDxf,"_dxf.zip","id-DXF");
+})();
+
+// ================= TARAĠ =================
+const SIDS=["stype","sH","sNmode","sR","sN","sRule","sW","sTL","sTW","rTW","rTL","rCorr","eL","eW","gTL","gTW","gBok","gBeb","gLap","gStart","sIng","sBack","sGal","sIrh"];
+const SLEN=["sH","sR","sRule","sW","sTL","sTW","rTW","rTL","eL","eW","gTL","gTW","gBok","gBeb","gLap","sIng","sBack","sGal","sIrh"];
+const SNAMES={dritt:"Taraġ dritt",pjanijiet:"Taraġ bil-pjanijiet",raggj:"Taraġ tar-raġġ",elissi:"Taraġ elissi",garigor:"Taraġ garigor"};
+const IN=x=>MET()?x*25.4:x;
+const PT=([x,y])=>x.toFixed(2)+","+(-y).toFixed(2);
+const kvTable=rows=>'<table><tbody>'+rows.map(([k,v])=>`<tr><td>${k}</td><td>${v}</td></tr>`).join("")+'</tbody></table>';
+
+function clipHP(poly,f){
+  const out=[];
+  for(let i=0;i<poly.length;i++){
+    const P=poly[i],Q=poly[(i+1)%poly.length],fp=f(P),fq=f(Q);
+    if(fp>=0)out.push(P);
+    if((fp>=0)!==(fq>=0)){const t=fp/(fp-fq);out.push([P[0]+t*(Q[0]-P[0]),P[1]+t*(Q[1]-P[1])]);}
+  }
+  return out;
+}
+function cutCircle(poly,r){
+  const ins=p=>p[0]*p[0]+p[1]*p[1]<r*r;
+  const k0=poly.findIndex(p=>!ins(p));
+  if(k0<0)return [];
+  poly=poly.slice(k0).concat(poly.slice(0,k0));
+  const out=[];let entry=null;
+  for(let i=0;i<poly.length;i++){
+    const P=poly[i],Q=poly[(i+1)%poly.length];
+    if(!ins(P))out.push(P);
+    const dx=Q[0]-P[0],dy=Q[1]-P[1],a=dx*dx+dy*dy,b=2*(P[0]*dx+P[1]*dy),c=P[0]*P[0]+P[1]*P[1]-r*r,disc=b*b-4*a*c;
+    if(!(a>0)||disc<=0)continue;
+    const sq=Math.sqrt(disc),ts=[(-b-sq)/(2*a),(-b+sq)/(2*a)].filter(t=>t>0&&t<1);
+    for(const t of ts){
+      const X=[P[0]+t*dx,P[1]+t*dy];
+      if(2*a*t+b<0){out.push(X);entry=X;}
+      else{
+        if(entry){let a0=Math.atan2(entry[1],entry[0]);const a1=Math.atan2(X[1],X[0]);
+          while(a0<a1)a0+=2*PI;const N=Math.max(4,Math.ceil((a0-a1)/0.04));
+          for(let j=1;j<N;j++){const th=a0+(a1-a0)*j/N;out.push([r*Math.cos(th),r*Math.sin(th)]);}}
+        out.push(X);entry=null;
+      }
+    }
+  }
+  return out;
+}
+function pip(pt,poly){let c=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const a=poly[i],b=poly[j];if((a[1]>pt[1])!==(b[1]>pt[1])&&pt[0]<(b[0]-a[0])*(pt[1]-a[1])/(b[1]-a[1])+a[0])c=!c;}return c;}
+function runsInside(pts,poly){const runs=[];let cur=[];for(const p of pts){if(pip(p,poly))cur.push(p);else{if(cur.length>1)runs.push(cur);cur=[];}}if(cur.length>1)runs.push(cur);return runs;}
+function rectPts(hx,hy,N){const c=[[hx,-hy],[hx,hy],[-hx,hy],[-hx,-hy],[hx,-hy]],o=[];for(let i=0;i<4;i++)for(let j=0;j<N;j++){const t=j/N;o.push([c[i][0]+(c[i+1][0]-c[i][0])*t,c[i][1]+(c[i+1][1]-c[i][1])*t]);}o.push(c[0]);return o;}
+function circPts(r,N){const o=[];for(let j=0;j<=N;j++){const t=2*PI*j/N;o.push([r*Math.cos(t),r*Math.sin(t)]);}return o;}
+function stepSection(G,R,b,g){
+  const A=[0,0],F=[G+b,0],C=[0,-R],Hh=[b,-R],L=Math.hypot(G,R),nv=[R/L,-G/L];
+  return [A,F,[F[0]+g*nv[0],F[1]+g*nv[1]],[Hh[0]+g*nv[0],Hh[1]+g*nv[1]],Hh,C];
+}
+function garStep(a0,X,Y,lap,rIn){
+  const a1=a0+PI/6,c0=Math.cos(a0),s0=Math.sin(a0),c1=Math.cos(a1),s1=Math.sin(a1);
+  let P=[[-X,-Y],[X,-Y],[X,Y],[-X,Y]];
+  P=clipHP(P,p=>-(c1*p[1]-s1*p[0]));
+  P=clipHP(P,p=>(c0*p[1]-s0*p[0])+lap);
+  return cutCircle(P,rIn);
+}
+function sSvg(b,body){
+  const W0=b.x1-b.x0,H0=b.y1-b.y0,pad=Math.max(W0,H0)*0.04;
+  const x0=b.x0-pad,y1=b.y1+pad,W=W0+2*pad,H=H0+2*pad,fs=Math.max(W,H*0.9)*0.032,sw=Math.max(W,H)*0.0022;
+  return `<svg viewBox="${x0} ${-y1} ${W} ${H}" xmlns="http://www.w3.org/2000/svg" font-family="IBM Plex Mono,monospace" font-size="${fs}">`+body(fs,sw)+"</svg>";
+}
+const sPoly=(pts,fill,stroke,sw,extra="")=>`<polygon points="${pts.map(PT).join(" ")}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round" ${extra}/>`;
+const sLine=(pts,stroke,sw,dash)=>`<polyline points="${pts.map(PT).join(" ")}" fill="none" stroke="${stroke}" stroke-width="${sw}"${dash?` stroke-dasharray="${dash}"`:""}/>`;
+const sText=(p,t,fs,o={})=>`<text x="${p[0]}" y="${-p[1]}" fill="${o.fill||"var(--ink)"}" font-size="${fs}" font-weight="500" text-anchor="${o.anc||"middle"}" dominant-baseline="central" stroke="var(--panel)" stroke-width="${fs*0.3}" paint-order="stroke">${t}</text>`;
+const okMark=b=>b?'<span class="ok">✓</span>':'<span class="no">✗</span>';
+
+function sRender(){
+  saveAll();
+  const ty=$("stype").value,man=$("sNmode").value==="man",ga=ty==="garigor";
+  const wi=ty==="raggj"||ty==="elissi";
+  document.querySelectorAll("#stairMode label[data-t]").forEach(el=>el.hidden=!el.dataset.t.split(" ").includes(ty));
+  $("sNwrap").hidden=!man;$("sRwrap").hidden=man||ga||wi;
+  const v=k=>parseLen($(k).value);
+  const out=$("sOut"),tbl=$("sTbl");
+  const fail=m=>{out.innerHTML='<p class="err">'+m+'</p>';tbl.innerHTML="";$("sNote").textContent="";window.SLAST=null;$("sPdfBtn").disabled=true;$("sDxfBtn").disabled=true;};
+  const H=v("sH");
+  if(!(H>0))return fail("Daħħal l-għoli mill-wiċċ tal-madum ta' isfel sal-wiċċ tal-madum ta' fuq.");
+  if(wi){const warn=[],res=sWinder(ty,H,man,warn);if(res.err)return fail(res.err);
+    out.innerHTML=warn.map(w=>'<p class="err">'+w+'</p>').join("")+'<p class="info">'+res.head+'</p><div class="draw">'+res.svg+'</div>';
+    tbl.innerHTML=res.table;$("sNote").textContent=res.note||"";
+    window.SLAST={type:ty,unit:$("unit").value,n:res.n,R:res.R,pieces:res.pieces,cad:res.cad};
+    $("sPdfBtn").disabled=false;$("sDxfBtn").disabled=false;return;}
+  let n;
+  if(man){n=Math.round(parseFloat($("sN").value));if(!(n>=2))return fail("Irid ikun hemm mill-inqas 2 skaluni.");}
+  else if(ga){n=Math.floor(H/IN(7)+1e-6);if(n<2)return fail("L-għoli huwa baxx wisq għal garigor.");}
+  else{const Rd=v("sR");if(!(Rd>0))return fail("Daħħal l-alzatura mixtieqa.");n=Math.max(2,Math.round(H/Rd));while(H/n>IN(6.5)+TOL())n++;}
+  const R=H/n,warn=[];
+  const res=ga?sGarigor(H,n,R,warn):sStraight(ty,H,n,R,warn,man);
+  if(res.err)return fail(res.err);
+  out.innerHTML=warn.map(w=>'<p class="err">'+w+'</p>').join("")+'<p class="info">'+res.head+'</p><div class="draw">'+res.svg+'</div>';
+  tbl.innerHTML=res.table;$("sNote").textContent=res.note||"";
+  window.SLAST={type:ty,unit:$("unit").value,n,R,pieces:res.pieces,cad:res.cad};
+  $("sPdfBtn").disabled=false;$("sDxfBtn").disabled=false;
+}
+
+function sStraight(ty,H,n,R,warn,man){
+  const v=k=>parseLen($(k).value);
+  const rule=v("sRule"),W=v("sW"),ing=v("sIng")||0,b=v("sBack")||0,gal=v("sGal")||0,irh=v("sIrh")||0;
+  if(!(rule>0&&W>0))return {err:"Daħħal il-valur ta' \"2 alzaturi + pedata\" u l-wisa' tat-taraġ."};
+  const G=rule-2*R;
+  if(!(G>0))return {err:"Il-valur tal-pedata huwa żero jew anqas. Żid il-valur ta' \"2 alzaturi + pedata\"."};
+  if(R>IN(6.5)+TOL())warn.push("L-alzatura ("+fmt(R)+") hi akbar minn 6½\".");
+  if(G<IN(10)-TOL()||G>IN(12)+TOL())warn.push("Il-pedata ("+fmt(G)+") mhix bejn 10\" u 12\".");
+  if(rule<IN(23)-TOL()||rule>IN(25)+TOL())warn.push("2 alzaturi + pedata ("+fmt(rule)+") mhux bejn 23\" u 25\".");
+  const sec=stepSection(G,R,b,gal),len=W+ing,run=(n-1)*G,ang=Math.atan2(R,G)*180/PI,box=minRect(sec);
+  const piece={fixed:true,poly:sec,rect:box,marks:[[[0,-R],[G,0]]],
+    labels:[{p:[G*0.3,-R*0.3],t:"QUDDIEM (lavur)"},{p:[G+b*0.35,-IN(0.9)],t:"WARA"}],
+    title:"Skaluna  ·  "+n+" biċċiet",
+    lines:["Alzatura "+fmt(R)+"   ·   Pedata "+fmt(G)+"   ·   Ħarġa wara "+fmt(b)+"   ·   Galgnu "+fmt(gal),
+      "Tul tal-iskaluna "+fmt(len)+" (wisa' "+fmt(W)+" + ingall "+fmt(ing)+")   ·   Vaża minima "+fmtUp(box.w)+" × "+fmtUp(box.h)+" × "+fmtUp(len),
+      SNAMES[ty]+"   ·   Għoli "+fmt(H)+"   ·   "+n+" skaluni"]};
+  const rows=[["Skaluni (alzaturi)",String(n)],["Alzatura",fmt(R)],["Pedata",fmt(G)],["2 alzaturi + pedata",fmt(2*R+G)],
+    ["Angolu tat-taraġ",ang.toFixed(1)+"°"],["Tul tal-iskaluna",fmt(len)],["Vaża għal kull skaluna",fmtUp(box.w)+" × "+fmtUp(box.h)+" × "+fmtUp(len)]];
+  if(irh>0)rows.push(["Tal-konkos bl-irħam: l-ewwel tarġa",fmt(R-irh)+" ("+fmt(R)+" − "+fmt(irh)+")"]);
+  let svg,cad={polys:[],circles:[],texts:[]},head,note="";
+  if(ty==="dritt"){
+    rows.splice(4,0,["Tul tal-branka",fmt(run)+" (mill-wiċċ tal-ewwel skaluna sal-wiċċ tal-aħħar waħda)"]);
+    const steps=[];for(let k=0;k<n;k++)steps.push(sec.map(([x,y])=>[x+k*G,y+(k+1)*R]));
+    const lo=[[-IN(24),0],[IN(30),0]],up=[[run,H],[run+G+IN(36),H]];
+    let y0=0;steps.forEach(s=>s.forEach(p=>y0=Math.min(y0,p[1])));
+    const xd=run+G+IN(42);
+    svg=sSvg({x0:-IN(24)-run*0.06,x1:xd+run*0.2+IN(10),y0:Math.min(y0-IN(4),-run*0.1),y1:H+IN(6)},(fs,sw)=>{
+      let o=sLine(lo,"var(--ink)",sw*1.4)+sLine(up,"var(--ink)",sw*1.4);
+      o+=sLine([[0,0],[run,H]],"var(--guide)",sw,`${sw*4} ${sw*3}`);
+      steps.forEach((s,k)=>{o+=sPoly(s,"var(--stone)","var(--stone-edge)",sw*1.1);});
+      o+=sLine([[xd,0],[xd,H]],"var(--muted)",sw);
+      o+=sText([xd+fs*0.4,H/2],"H = "+fmt(H),fs*0.85,{anc:"start"});
+      o+=sText([G/2,R+fs*1.1],(window.HZ_LANG==="en"?"T = ":"P = ")+fmt(G),fs*0.8);
+      o+=sText([-fs*0.4,R/2],(window.HZ_LANG==="en"?"R = ":"A = ")+fmt(R),fs*0.8,{anc:"end"});
+      o+=sText([run/2,-fs*2.2],n+" skaluni · tul tal-branka "+fmt(run)+" · "+ang.toFixed(1)+"°",fs*0.85);
+      return o;});
+    steps.forEach(s=>cad.polys.push({pts:s,closed:true,layer:"SKALUNI"}));
+    cad.polys.push({pts:lo,layer:"ART"},{pts:up,layer:"ART"});
+    head=n+" skaluni · alzatura "+fmt(R)+" · pedata "+fmt(G)+" · tul tal-branka "+fmt(run);
+  }else{
+    const TL=v("sTL"),TW=v("sTW");
+    if(!(TL>0&&TW>0))return {err:"Daħħal il-qisien tat-tromba."};
+    const lens=[TL,TW-W,TL-W,TW-W];
+    const ra=(s,a,c)=>s===0?[TW-W,a,TW,c]:s===1?[TW-W-c,TL-W,TW-W-a,TL]:s===2?[0,TL-W-c,W,TL-W-a]:[W+a,0,W+c,W];
+    const ctr=(s,d)=>s===0?[TW-W/2,d]:s===1?[TW-W-d,TL-W/2]:s===2?[W/2,TL-W-d]:[W+d,W/2];
+    const corner=[null,[TW-W/2,TL-W/2],[W/2,TL-W/2],[W/2,W/2]];
+    if(W>TW+TOL()||W>TL+TOL())return {err:"It-taraġ huwa usa' mit-tromba."};
+    let rem=n-1,level=0;const fl=[],la=[];
+    for(let s=0;s<4&&rem>0;s++){
+      if(s>0&&lens[s]-W<-TOL())return {err:"Il-wisa' tat-tromba trid tkun mill-inqas id-doppju tal-wisa' tat-taraġ ("+fmt(2*W)+")."};
+      const maxT=Math.max(0,Math.floor((lens[s]-W)/G+1e-6));
+      if(rem<=maxT){fl.push({s,t:rem,from:level});level+=rem;rem=0;break;}
+      if(s===3)break;
+      if(maxT>0){fl.push({s,t:maxT,from:level});level+=maxT;rem-=maxT;}
+      la.push({s,at:maxT*G,level:level+1});level+=1;rem-=1;
+    }
+    if(rem>0)return {err:"It-taraġ ma joqgħodx f'din it-tromba f'dawra waħda. Kabbar it-tromba jew naqqas il-pedata."};
+    const last=fl[fl.length-1]||{s:0,t:0};
+    const path=[ctr(0,0)];for(let s=1;s<=last.s;s++)path.push(corner[s]);path.push(ctr(last.s,last.t*G));
+    rows.splice(4,0,...fl.map((f,i)=>["Branka "+(i+1),f.t+" pedati"+(i<la.length?" → pjan "+fmt(W)+" × "+fmt(W)+" jew akbar":" → sular ta' fuq")]));
+    rows.splice(4+fl.length,0,["Pjanijiet",String(la.length)]);
+    svg=sSvg({x0:0,x1:TW,y0:-Math.max(TL,TW)*0.13,y1:TL},(fs,sw)=>{
+      let o="";
+      la.forEach(l=>{const r=ra(l.s,l.at,lens[l.s]);o+=`<rect x="${r[0]}" y="${-r[3]}" width="${r[2]-r[0]}" height="${r[3]-r[1]}" fill="var(--line)" stroke="var(--stone-edge)" stroke-width="${sw}"/>`;});
+      fl.forEach(f=>{for(let i=0;i<f.t;i++){const r=ra(f.s,i*G,(i+1)*G);
+        o+=`<rect x="${r[0]}" y="${-r[3]}" width="${r[2]-r[0]}" height="${r[3]-r[1]}" fill="var(--stone)" stroke="var(--stone-edge)" stroke-width="${sw}"/>`;
+        const c=ctr(f.s,(i+0.5)*G),off=(f.s===0||f.s===2)?[W*0.32*(f.s===0?1:-1),0]:[0,W*0.32*(f.s===1?1:-1)];
+        o+=sText([c[0]+off[0],c[1]+off[1]],String(f.from+i+1),Math.min(fs*0.7,G*0.7));}});
+      la.forEach(l=>{const r=ra(l.s,l.at,lens[l.s]);o+=sText([(r[0]+r[2])/2+W*0.18,(r[1]+r[3])/2+W*0.18],"PJAN",fs*0.7,{fill:"var(--muted)"});});
+      o+=sLine(path,"var(--accent)",sw*1.2,`${sw*5} ${sw*3}`);
+      o+=`<rect x="0" y="${-TL}" width="${TW}" height="${TL}" fill="none" stroke="var(--ink)" stroke-width="${sw*2.2}"/>`;
+      const p0=ctr(0,0);o+=sText([p0[0],p0[1]-fs*1.1],"↑ TLUGĦ",fs*0.8,{fill:"var(--accent)"});
+      const pe=path[path.length-1];o+=sText([pe[0],pe[1]],"FUQ",fs*0.8,{fill:"var(--accent)"});
+      o+=sText([TW/2,-fs*2.8],"Tromba "+fmt(TW)+" × "+fmt(TL)+" · linja tat-tlugħ (blu)",fs*0.8,{fill:"var(--muted)"});
+      return o;});
+    const rp=r=>[[r[0],r[1]],[r[2],r[1]],[r[2],r[3]],[r[0],r[3]]];
+    cad.polys.push({pts:rp([0,0,TW,TL]),closed:true,layer:"TROMBA"});
+    fl.forEach(f=>{for(let i=0;i<f.t;i++)cad.polys.push({pts:rp(ra(f.s,i*G,(i+1)*G)),closed:true,layer:"PEDATI"});});
+    la.forEach(l=>cad.polys.push({pts:rp(ra(l.s,l.at,lens[l.s])),closed:true,layer:"PJANIJIET"}));
+    cad.polys.push({pts:path,layer:"LINJA_TLUGH"});
+    head=n+" skaluni · alzatura "+fmt(R)+" · pedata "+fmt(G)+" · "+fl.length+" brankiet, "+la.length+" pjanijiet";
+    note="Il-brankiet iduru mat-tromba mil-lemin ('il fuq fil-pjanta). Il-pjanijiet huma kwadri, b'kull naħa daqs il-wisa' tat-taraġ. Fejn l-aħħar pedata ma tasalx sal-kantuniera, il-pjan jitwal.";
+  }
+  if(!man){
+    const opt=[];for(const m of [n-1,n,n+1]){if(m<2)continue;const r=H/m,g=rule-2*r;
+      opt.push(`<tr${m===n?' style="font-weight:600"':""}><td>${m}</td><td>${fmt(r)} ${okMark(r<=IN(6.5)+TOL())}</td><td>${g>0?fmt(g)+" "+okMark(g>=IN(10)-TOL()&&g<=IN(12)+TOL()):"—"}</td><td>${g>0?fmt((m-1)*g):"—"}</td></tr>`);}
+    var optT='<p class="note" style="margin:14px 0 6px">Għażliet oħra (bil-valur ta\' "2 alzaturi + pedata" = '+fmt(rule)+'):</p><table><thead><tr><th>Skaluni</th><th>Alzatura</th><th>Pedata</th><th>Tul tal-branka</th></tr></thead><tbody>'+opt.join("")+'</tbody></table>';
+  }
+  return {head,svg,table:kvTable(rows)+(optT||""),pieces:[piece],cad,note:note+(note?" ":"")+"Il-qisien huma bil-lest, mill-madum sal-madum. Il-moll tal-iskaluna jsegwi d-dettall f'paġna 70, bil-ħarġa fuq wara u l-galgnu taħt."};
+}
+
+function sGarigor(H,n,R,warn){
+  const v=k=>parseLen($(k).value);
+  const TL=v("gTL"),TW=v("gTW"),bok=v("gBok"),beb=v("gBeb"),lap=v("gLap")||0,ing=v("sIng")||0,st=(parseFloat($("gStart").value)||0)*PI/180;
+  if(!(TL>0&&TW>0&&bok>0&&beb>=0))return {err:"Daħħal il-qisien tat-tromba, tal-bokka u tal-bebbuxa."};
+  const hx=TW/2,hy=TL/2,rIn=bok/2,rB=rIn+beb,hm=Math.min(hx,hy);
+  if(rB>=hm)return {err:"Il-bebbuxa ma toqgħodx f'din it-tromba."};
+  if(TL<IN(48)-TOL()||TW<IN(48)-TOL())warn.push("Skont il-ktieb, it-tromba tal-garigor trid tkun mhux anqas minn 4' × 4'.");
+  if(R<IN(7)-TOL())warn.push("L-alzatura ("+fmt(R)+") hi anqas minn 7 pulzieri: il-headroom ("+fmt(12*R)+") ma jasalx 7 piedi.");
+  const rw=(hm+rB)/2,Gw=rw*PI/6,X=hx+ing,Y=hy+ing,square=Math.abs(TL-TW)<TOL(),Pd=square?3:6;
+  const turn=[];for(let j=0;j<Math.min(n,12);j++)turn.push(garStep(st+j*PI/6,X,Y,lap,rIn));
+  const sc=Math.max(X,Y)/300;
+  const pieces=[],mrows=[];
+  for(let id=0;id<Math.min(Pd,n);id++){
+    const a0=st+id*PI/6,am=a0+PI/12,poly=garStep(a0,X,Y,lap,rIn),js=[];
+    for(let j=id;j<n;j+=Pd)js.push(j+1);
+    const dWall=Math.min(hx/Math.max(1e-9,Math.abs(Math.cos(am))),hy/Math.max(1e-9,Math.abs(Math.sin(am))));
+    const rayPts=[];for(let r=0;r<=dWall+ing;r+=sc)rayPts.push([r*Math.cos(a0),r*Math.sin(a0)]);
+    const marks=[].concat(runsInside(rectPts(hx,hy,400),poly),runsInside(circPts(rB,720),poly),runsInside(circPts(rw,720),poly),runsInside(rayPts,poly));
+    const box=minRect(poly),at=r=>[r*Math.cos(am),r*Math.sin(am)];
+    pieces.push({poly,rect:box,marks,midIn:at((rIn+rB)/2),midOut:at(dWall),
+      labels:[{p:at(rB+IN(1.5)),t:"BEBBUXA"},{p:at(rw),t:"LINJA TAT-TLUGĦ"},{p:at(dWall-IN(2.5)),t:"ĦAJT"}],
+      title:"Moll "+(id+1)+"  ·  skaluni "+js.join(", ")+"  ·  "+js.length+" biċċiet",
+      lines:["Alzatura "+fmt(R)+"   ·   12-il skaluna f'dawra   ·   M'usa' skwerra "+fmt(lap)+"   ·   Ingall "+fmt(ing),
+        "Bokka "+fmt(bok)+"   ·   Bebbuxa "+fmt(beb)+"   ·   Tromba "+fmt(TW)+" × "+fmt(TL)+"   ·   Vaża minima "+fmtUp(box.w)+" × "+fmtUp(box.h),
+        "Taraġ garigor   ·   Għoli "+fmt(H)+"   ·   "+n+" skaluni"]});
+    mrows.push(`<tr><td>Moll ${id+1}</td><td>${js.join(", ")}</td><td>${js.length}</td><td>${fmtUp(box.w)} × ${fmtUp(box.h)}</td></tr>`);
+  }
+  const head12=12*R;
+  const rows=[["Skaluni (alzaturi)",String(n)],["Alzatura",fmt(R)+" "+okMark(R>=IN(7)-TOL())],["Skaluni f'dawra","12 (30° għal kull skaluna)"],
+    ["Dawriet",(n/12).toFixed(2)],["Headroom (12 alzaturi)",fmt(head12)+" "+okMark(head12>=IN(84)-TOL())],
+    ["Linja tat-tlugħ","Raġġ "+fmt(rw)+" miċ-ċentru"],["Pedata fuq il-linja tat-tlugħ",fmt(Gw)],["2 alzaturi + pedata (fuq il-linja tat-tlugħ)",fmt(2*R+Gw)],
+    ["Bebbuxa (dijametru ta' barra)",fmt(2*rB)],["Forom differenti",String(Math.min(Pd,n))+(square?" (tromba kwadra)":" (tromba li mhix kwadra)")]];
+  const table=kvTable(rows)+'<p class="note" style="margin:14px 0 6px">Mollijiet:</p><table><thead><tr><th>Moll</th><th>Skaluni</th><th>Biċċiet</th><th>Vaża minima (pjanta)</th></tr></thead><tbody>'+mrows.join("")+'</tbody></table>';
+  const svg=sSvg({x0:-X,x1:X,y0:-Y-Math.max(X,Y)*0.12,y1:Y},(fs,sw)=>{
+    let o=`<rect x="${-X}" y="${-Y}" width="${2*X}" height="${2*Y}" fill="none" stroke="var(--guide)" stroke-width="${sw}" stroke-dasharray="${sw*4} ${sw*3}"/>`;
+    turn.forEach((p,j)=>{o+=sPoly(p,"var(--stone)","var(--stone-edge)",sw*1.1,'fill-opacity="0.85"');});
+    o+=`<circle cx="0" cy="0" r="${rB}" fill="none" stroke="var(--stone-edge)" stroke-width="${sw*1.2}"/>`;
+    o+=`<circle cx="0" cy="0" r="${rIn}" fill="var(--bg)" stroke="var(--ink)" stroke-width="${sw*1.2}"/>`;
+    o+=`<circle cx="0" cy="0" r="${rw}" fill="none" stroke="var(--accent)" stroke-width="${sw*1.2}" stroke-dasharray="${sw*8} ${sw*3} ${sw*1.5} ${sw*3}"/>`;
+    o+=`<rect x="${-hx}" y="${-hy}" width="${2*hx}" height="${2*hy}" fill="none" stroke="var(--ink)" stroke-width="${sw*2.2}"/>`;
+    turn.forEach((p,j)=>{const am=st+j*PI/6+PI/12,r=(rw+hm)/2;o+=sText([r*Math.cos(am),r*Math.sin(am)],String(j+1),fs*0.85,j===0?{fill:"var(--accent)"}:{});});
+    o+=sText([0,-Y-fs*1.3],"Tromba "+fmt(TW)+" × "+fmt(TL)+" · Linja tat-tlugħ (blu) · ingall (punteġġjat)",fs*0.75,{fill:"var(--muted)"});
+    return o;});
+  const cad={polys:[],circles:[{c:[0,0],r:rIn,layer:"BOKKA"},{c:[0,0],r:rB,layer:"BEBBUXA"},{c:[0,0],r:rw,layer:"LINJA_TLUGH"}],texts:[]};
+  turn.forEach(p=>cad.polys.push({pts:p,closed:true,layer:"SKALUNI"}));
+  cad.polys.push({pts:[[-hx,-hy],[hx,-hy],[hx,hy],[-hx,hy]],closed:true,layer:"HAJT"},{pts:[[-X,-Y],[X,-Y],[X,Y],[-X,Y]],closed:true,layer:"INGALL"});
+  return {head:n+" skaluni · alzatura "+fmt(R)+" · "+(n/12).toFixed(2)+" dawriet · pedata "+fmt(Gw)+" fuq il-linja tat-tlugħ",svg,table,pieces,cad,
+    note:"Il-pjanta turi l-ewwel dawra (skaluni 1–"+Math.min(n,12)+"); id-dawriet ta' fuq jirrepetu l-istess. Kull skaluna fiha l-m'usa' skwerra fuq quddiem (fejn toqgħod fuq ta' taħtha) u l-ingall ġol-ħajt. Il-forma tal-bebbuxa (bastun, dent, żgoxx) timmarkaha fuq il-kantun skont il-paġna 75."};
+}
+
+// ---------- taraġ tar-raġġ u elissi ----------
+function pcRing(mp,pt){
+  if(!mp||!mp.length)return null;
+  let pick=mp.find(pg=>pip(pt,pg[0].slice(0,-1)));
+  if(!pick)pick=mp.reduce((a,b)=>Math.abs(polyArea(b[0]))>Math.abs(polyArea(a[0]))?b:a);
+  return pick[0].slice(0,-1);
+}
+function polyArea(P){let s=0;for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length];s+=a[0]*b[1]-b[0]*a[1];}return s/2;}
+function rayRect(P,d,x0,x1,y0,y1){let t=Infinity;
+  if(d[0]>1e-12)t=Math.min(t,(x1-P[0])/d[0]);if(d[0]<-1e-12)t=Math.min(t,(x0-P[0])/d[0]);
+  if(d[1]>1e-12)t=Math.min(t,(y1-P[1])/d[1]);if(d[1]<-1e-12)t=Math.min(t,(y0-P[1])/d[1]);
+  return [P[0]+t*d[0],P[1]+t*d[1]];}
+function chooseN(H,Lw,rule,even){
+  let best=null;
+  for(let n=Math.max(3,Math.ceil(H/IN(6.5)-1e-9));n<=Math.max(4,Math.ceil(H/IN(4.5)));n++){
+    if(even&&(n-1)%2)continue;
+    const R=H/n,g=Lw/(n-1),v=2*R+g,sc=10*Math.max(0,IN(23)-v,v-IN(25))+3*Math.max(0,IN(10)-g,g-IN(12))+Math.abs(v-rule);
+    if(!best||sc<best.sc)best={n,sc};
+  }
+  return best?best.n:null;
+}
+function sWinder(ty,H,man,warn){
+  if(typeof polygonClipping==="undefined")return {err:"Il-programm għadu qed jitgħabba. Erġa' pprova fi ftit ħin."};
+  const v=k=>parseLen($(k).value);
+  const rule=v("sRule"),W=v("sW"),ing=v("sIng")||0,b=v("sBack")||0;
+  if(!(rule>0&&W>0))return {err:"Daħħal il-valur ta' \"2 alzaturi + pedata\" u l-wisa' tat-taraġ."};
+  const dw=W<=IN(36)+TOL()?W/2:IN(19);
+  let G;
+  if(ty==="raggj"){
+    const TW=v("rTW"),TL=v("rTL");
+    if(!(TW>0&&TL>0))return {err:"Daħħal il-qisien tat-tromba."};
+    const sp=TW-2*W;if(!(sp>0))return {err:"It-tromba trid tkun usa' mid-doppju tal-wisa' tat-taraġ ("+fmt(2*W)+")."};
+    const rs=sp/2,O=[TW/2,TL-TW/2];if(!(O[1]>0))return {err:"It-tromba hija qasira wisq għal din il-wisa'."};
+    const rw=rs+dw,xw=W-dw,Aw=rw*PI/2,Lw=2*(O[1]+Aw),corr=$("rCorr").value!=="le";
+    const walk=q=>{const p=q-Lw/2,sd=p<0?-1:1,a=Math.abs(p);
+      if(a<=Aw){const ph=a/rw;return [O[0]+sd*rw*Math.sin(ph),O[1]+rw*Math.cos(ph)];}
+      return [sd<0?xw:TW-xw,O[1]-(a-Aw)];};
+    const innerAt=(u,sd)=>{const q=rs*PI/2;if(u<=q){const ph=u/rs;return [O[0]+sd*rs*Math.sin(ph),O[1]+rs*Math.cos(ph)];}return [sd<0?W:TW-W,O[1]-(u-q)];};
+    const nat=a=>a<=Aw?rs*(a/rw):rs*PI/2+(a-Aw);
+    const spine=[[W,-TL],[TW-W,-TL],[TW-W,O[1]]];for(let i=1;i<60;i++){const t=PI*i/60;spine.push([O[0]+rs*Math.cos(t),O[1]+rs*Math.sin(t)]);}spine.push([W,O[1]]);
+    G={Lw,walk,even:true,box:[0,TW,0,TL],outer:[[-ing,-TL],[TW+ing,-TL],[TW+ing,TL+ing],[-ing,TL+ing]],hole:spine,
+      wall:[[0,0],[0,TL],[TW,TL],[TW,0]],
+      risers(n){
+        const g=Lw/(n-1),v0=((Lw/2)%g+g)%g<1e-6||g-((Lw/2)%g)<1e-6?0:g/2;
+        let bal=null;
+        if(corr){
+          const r=Math.floor((Aw-v0)/g+1e-9)+1,mMax=Math.floor((Lw/2-v0)/g+1e-9);
+          for(let m=Math.max(2*r-1,Math.ceil((Aw-v0)/g-1e-9),1);m<=mMax;m++){
+            const pm=v0+m*g,U=nat(pm);let d,d0;
+            if(v0===0){d=m>1?2*(m*g-U)/(m*(m-1)):0;d0=g-(m-1)*d;}else{d=(g*(m+0.5)-U)/(m*m/2);d0=g-m*d;}
+            if(d0>0.18*g||m===mMax){const us=[];let u=v0===0?0:d0/2;us.push(u);for(let k=1;k<=m;k++){u+=v0===0?d0+(k-1)*d:d0+k*d;us.push(u);}bal={m,us};break;}
+          }
+        }
+        const out=[];
+        for(let j=0;j<n;j++){
+          const q=j*g,p=q-Lw/2,sd=p<0?-1:1,a=Math.abs(p),Wp=walk(q);
+          let I;
+          if(Math.abs(p)<1e-6)I=[O[0],O[1]+rs];
+          else if(bal){const k=Math.round((a-v0)/g);I=k<=bal.m?innerAt(bal.us[k],sd):innerAt(nat(a),sd);}
+          else I=innerAt(nat(a),sd);
+          let dx=Wp[0]-I[0],dy=Wp[1]-I[1];const L=Math.hypot(dx,dy)||1;dx/=L;dy/=L;
+          out.push({I,Wp,E:rayRect(Wp,[dx,dy],0,TW,-1e9,TL)});
+        }
+        return out;
+      }};
+    if(Math.abs(TW-IN(84))>IN(1)||Math.abs(TL-IN(120))>IN(1))warn.push("Skont il-ktieb, it-taraġ tar-raġġ isir biss f'tromba ta' 7' × 10'. Jekk it-tromba tkun akbar, ikun aħjar li tagħżel tip ieħor ta' taraġ.");
+  }else{
+    const L=v("eL"),Wt=v("eW");
+    if(!(L>0&&Wt>0))return {err:"Daħħal il-qisien tat-tromba."};
+    const ai=L/2-W,bi=Wt-W;if(!(ai>0&&bi>0))return {err:"It-tromba hija żgħira wisq għal din il-wisa' tat-taraġ."};
+    const aw=ai+dw,bw=bi+dw,N=2400,th=[],cum=[0];
+    for(let i=0;i<=N;i++)th.push(PI-PI*i/N);
+    for(let i=1;i<=N;i++)cum.push(cum[i-1]+Math.hypot(aw*(Math.cos(th[i])-Math.cos(th[i-1])),bw*(Math.sin(th[i])-Math.sin(th[i-1]))));
+    const Lw=cum[N];
+    const thAt=q=>{let lo=0,hi=N;q=Math.max(0,Math.min(Lw,q));while(hi-lo>1){const m=(lo+hi)>>1;if(cum[m]<=q)lo=m;else hi=m;}const f=(q-cum[lo])/((cum[hi]-cum[lo])||1);return th[lo]+(th[hi]-th[lo])*f;};
+    const walk=q=>{const t=thAt(q);return [aw*Math.cos(t),bw*Math.sin(t)];};
+    const hole=[[ai,-Wt]];for(let i=0;i<=120;i++){const t=PI*i/120;hole.push([ai*Math.cos(t),bi*Math.sin(t)]);}hole.push([-ai,-Wt]);
+    const cF=Math.sqrt(Math.max(0,aw*aw-bw*bw));
+    G={Lw,walk,even:false,box:[-L/2,L/2,0,Wt],outer:[[-L/2-ing,-Wt],[L/2+ing,-Wt],[L/2+ing,Wt+ing],[-L/2-ing,Wt+ing]],hole,
+      wall:[[-L/2,0],[-L/2,Wt],[L/2,Wt],[L/2,0]],foci:[[-cF,0],[cF,0]],
+      risers(n){
+        const g=Lw/(n-1),out=[];
+        for(let j=0;j<n;j++){
+          const t=thAt(j*g),P=[aw*Math.cos(t),bw*Math.sin(t)];
+          let nx=Math.cos(t)/aw,ny=Math.sin(t)/bw;const l=Math.hypot(nx,ny);nx/=l;ny/=l;
+          const A=(nx/ai)**2+(ny/bi)**2,B=-2*(P[0]*nx/(ai*ai)+P[1]*ny/(bi*bi)),C=(P[0]/ai)**2+(P[1]/bi)**2-1,D=Math.max(0,B*B-4*A*C);
+          const ti=(-B-Math.sqrt(D))/(2*A);
+          out.push({I:[P[0]-ti*nx,P[1]-ti*ny],Wp:P,E:rayRect(P,[nx,ny],-L/2,L/2,-1e9,Wt)});
+        }
+        return out;
+      }};
+    if(L<IN(216)-TOL()||Wt<IN(84)-TOL())warn.push("Skont il-ktieb, it-tromba tat-taraġ elissi trid tkun twila mill-inqas 18' u wiesgħa mill-inqas 7'.");
+  }
+  let n;
+  if(man){n=Math.round(parseFloat($("sN").value));if(!(n>=3))return {err:"Irid ikun hemm mill-inqas 3 skaluni."};}
+  else{n=chooseN(H,G.Lw,rule,G.even);if(!n)return {err:"Ma nstabx għadd ta' skaluni li jaqbel ma' dan l-għoli."};}
+  const R=H/n,g=G.Lw/(n-1);
+  if(R>IN(6.5)+TOL())warn.push("L-alzatura ("+fmt(R)+") hi akbar minn 6½\".");
+  if(g<IN(10)-TOL()||g>IN(12)+TOL())warn.push("Il-pedata fuq il-linja tat-tlugħ ("+fmt(g)+") mhix bejn 10\" u 12\".");
+  if(Math.abs(2*R+g-IN(24))>IN(1)+TOL())warn.push("2 alzaturi + pedata ("+fmt(2*R+g)+") mhux bejn 23\" u 25\".");
+  const rs=G.risers(n);
+  const big=Math.max(G.box[1]-G.box[0],G.box[3]-G.box[2])*4;
+  const tread=(j,bb,outer)=>{
+    const a=rs[j],c=rs[j+1],mid=G.walk((j+0.5)*g);
+    const ud=r=>{const dx=r.E[0]-r.I[0],dy=r.E[1]-r.I[1],l=Math.hypot(dx,dy)||1;return [dx/l,dy/l];};
+    const da=ud(a),dc=ud(c),cr=(d,o,p)=>d[0]*(p[1]-o[1])-d[1]*(p[0]-o[0]);
+    const sa=Math.sign(cr(da,a.I,mid))||1,sc=Math.sign(cr(dc,c.I,mid))||1;
+    let P=[[mid[0]-big,mid[1]-big],[mid[0]+big,mid[1]-big],[mid[0]+big,mid[1]+big],[mid[0]-big,mid[1]+big]];
+    P=clipHP(P,p=>sa*cr(da,a.I,p));
+    P=clipHP(P,p=>sc*cr(dc,c.I,p)+bb);
+    if(P.length<3)return null;
+    let mp;try{mp=polygonClipping.difference(polygonClipping.intersection([[P.concat([P[0]])]],[[outer.concat([outer[0]])]]),[[G.hole.concat([G.hole[0]])]]);}catch(e){return null;}
+    return pcRing(mp,mid);
+  };
+  const box=G.box,disp=[],pieces=[],groups=[];
+  const outerDisp=[[box[0],-1e5],[box[1],-1e5],[box[1],box[3]],[box[0],box[3]]];
+  let minIn=Infinity;
+  for(let j=0;j<n-1;j++){
+    const d=tread(j,0,outerDisp);if(!d)return {err:"Ma stajtx naħdem l-iskaluna "+(j+1)+". Ibdel il-qisien."};
+    disp.push(d);minIn=Math.min(minIn,Math.hypot(rs[j+1].I[0]-rs[j].I[0],rs[j+1].I[1]-rs[j].I[1]));
+    const m=tread(j,b,G.outer);if(!m)return {err:"Ma stajtx naħdem il-moll tal-iskaluna "+(j+1)+"."};
+    const rb=minRect(m),sig=[Math.round(rb.w*32),Math.round(rb.h*32),Math.round(Math.abs(polyArea(m))*2)].join(",");
+    let gq=groups.find(x=>x.sig===sig);
+    if(!gq){gq={sig,js:[],poly:m,rect:rb,j};groups.push(gq);}
+    gq.js.push(j+1);
+  }
+  const samp=[];for(let i=0;i<=400;i++)samp.push(G.walk(G.Lw*i/400));
+  const wallPts=[];for(let i=0;i<G.wall.length-1;i++)for(let k=0;k<=80;k++){const t=k/80;wallPts.push([G.wall[i][0]+(G.wall[i+1][0]-G.wall[i][0])*t,G.wall[i][1]+(G.wall[i+1][1]-G.wall[i][1])*t]);}
+  const mrows=[];
+  groups.forEach((gq,id)=>{
+    const j=gq.j,a=rs[j],c=rs[j+1],poly=gq.poly;
+    const nxt=[];for(let k=0;k<=60;k++){const t=k/60;nxt.push([c.I[0]+(c.E[0]-c.I[0])*t,c.I[1]+(c.E[1]-c.I[1])*t]);}
+    const marks=[].concat(runsInside(nxt,poly),runsInside(samp,poly),runsInside(wallPts,poly));
+    const mi=[(a.I[0]+c.I[0])/2,(a.I[1]+c.I[1])/2],mo=[(a.E[0]+c.E[0])/2,(a.E[1]+c.E[1])/2],wm=G.walk((j+0.5)*g);
+    const fr=[(a.I[0]+a.E[0])/2*0.7+wm[0]*0.3,(a.I[1]+a.E[1])/2*0.7+wm[1]*0.3];
+    pieces.push({poly,rect:gq.rect,marks,midIn:mi,midOut:mo,
+      labels:[{p:[mi[0]*0.8+wm[0]*0.2,mi[1]*0.8+wm[1]*0.2],t:"PUĠĠAMAN"},{p:[mo[0]*0.8+wm[0]*0.2,mo[1]*0.8+wm[1]*0.2],t:"ĦAJT"},{p:fr,t:"QUDDIEM"}],
+      title:"Moll "+(id+1)+"  ·  skaluni "+gq.js.join(", ")+"  ·  "+gq.js.length+(gq.js.length>1?" biċċiet":" biċċa"),
+      lines:["Alzatura "+fmt(R)+"   ·   Pedata fuq il-linja tat-tlugħ "+fmt(g)+"   ·   Ħarġa wara "+fmt(b)+"   ·   Ingall "+fmt(ing),
+        SNAMES[ty]+"   ·   Għoli "+fmt(H)+"   ·   "+n+" skaluni   ·   Vaża minima "+fmtUp(gq.rect.w)+" × "+fmtUp(gq.rect.h),
+        "Il-linja punteġġjata turi fejn toqgħod l-iskaluna ta' fuq. Aqleb il-moll għan-naħa l-oħra tat-taraġ."]});
+    mrows.push(`<tr><td>Moll ${id+1}</td><td>${gq.js.join(", ")}</td><td>${gq.js.length}</td><td>${fmtUp(gq.rect.w)} × ${fmtUp(gq.rect.h)}</td></tr>`);
+  });
+  const [bx0,bx1,by0,by1]=box,Wd=bx1-bx0,Hd=by1-by0;
+  const svg=sSvg({x0:bx0,x1:bx1,y0:by0-Math.max(Wd,Hd)*0.12,y1:by1},(fs,sw)=>{
+    let o="";
+    disp.forEach(p=>o+=sPoly(p,"var(--stone)","var(--stone-edge)",sw));
+    o+=sPoly(G.hole.map(p=>[p[0],Math.max(p[1],by0)]),"var(--line)","var(--ink)",sw*1.4);
+    o+=sLine(samp,"var(--accent)",sw*1.2,`${sw*5} ${sw*3}`);
+    o+=sLine(G.wall,"var(--ink)",sw*2.4);
+    if(G.foci)G.foci.forEach((f,i)=>o+=`<circle cx="${f[0]}" cy="${-f[1]}" r="${sw*2.6}" fill="var(--accent)"/>`);
+    const tfs=Math.min(fs*0.75,g*0.55);
+    for(let j=0;j<n-1;j++){const wm=G.walk((j+0.5)*g),a=rs[j],c=rs[j+1],om=[(a.E[0]+c.E[0])/2,(a.E[1]+c.E[1])/2];
+      o+=sText([wm[0]*0.45+om[0]*0.55,wm[1]*0.45+om[1]*0.55],String(j+1),tfs);}
+    const p0=G.walk(0);o+=sText([p0[0],by0-fs*1.1],"↑ TLUGĦ",fs*0.75,{fill:"var(--accent)"});
+    const pe=G.walk(G.Lw);o+=sText([pe[0],by0-fs*1.1],"FUQ",fs*0.75,{fill:"var(--accent)"});
+    o+=sText([(bx0+bx1)/2,by0-fs*2.6],"Tromba "+fmt(Wd)+" × "+fmt(Hd)+" · linja tat-tlugħ (blu)",fs*0.75,{fill:"var(--muted)"});
+    return o;});
+  const cad={polys:[],circles:[],texts:[]};
+  cad.polys.push({pts:G.wall,layer:"HAJT"},{pts:G.hole,closed:true,layer:"PUGGAMAN"},{pts:samp,layer:"LINJA_TLUGH"});
+  disp.forEach(p=>cad.polys.push({pts:p,closed:true,layer:"SKALUNI"}));
+  const rows=[["Skaluni (alzaturi)",String(n)],["Alzatura",fmt(R)],["Pedata fuq il-linja tat-tlugħ",fmt(g)],["2 alzaturi + pedata",fmt(2*R+g)],
+    ["Tul tal-linja tat-tlugħ",fmt(G.Lw)],["Linja tat-tlugħ",fmt(dw)+" mill-puġġaman"],["Il-wisa' minima fuq il-puġġaman",fmt(minIn)],["Forom differenti",String(groups.length)]];
+  if(ty==="raggj")rows.push(["Korrezzjoni tat-taraġ",$("rCorr").value==="le"?"Le":"Iva"]);
+  const table=kvTable(rows)+'<p class="note" style="margin:14px 0 6px">Mollijiet (pjanta, bil-ħarġa wara u l-ingall):</p><table><thead><tr><th>Moll</th><th>Skaluni</th><th>Biċċiet</th><th>Vaża minima</th></tr></thead><tbody>'+mrows.join("")+'</tbody></table>';
+  const note=ty==="raggj"?"Il-linja tat-tlugħ hija maqsuma f'pedati tal-istess daqs. Bil-korrezzjoni, l-iskaluni madwar ir-raġġ jinfirxu tul il-puġġaman. Il-pedati jkunu l-iżgħar fin-nofs u jitwessgħu ftit ftit sakemm jilħqu l-wisa' sħiħa, kif jidher f'paġni 72–73. Mingħajr il-korrezzjoni, l-iskaluni kollha jiltaqgħu fit-tarf tal-ħajt tan-nofs.":
+    "Il-linja tat-tlugħ u l-puġġaman għandhom forma ta' elissi (paġna 73). Kull fil jifforma kartabun mal-elissi tal-linja tat-tlugħ. Dan jaqsam l-angolu bejn il-foċi 1 u 2, bħal fil-ħnejja elittika.";
+  return {n,R,head:n+" skaluni · alzatura "+fmt(R)+" · pedata "+fmt(g)+" fuq il-linja tat-tlugħ · "+groups.length+" mollijiet",svg,table,pieces,cad,note};
+}
+
+function pieceTf(pc,k){
+  if(pc.fixed)return p=>[p[0]*k,p[1]*k];
+  const q=pc.rect.q,c=Math.cos(q),s=Math.sin(q);
+  let best=null;
+  for(let r=0;r<4;r++){
+    const f=p=>{let v=[(p[0]*c+p[1]*s)*k,(-p[0]*s+p[1]*c)*k];for(let i=0;i<r;i++)v=[-v[1],v[0]];return v;};
+    const mi=f(pc.midIn),mo=f(pc.midOut),sc=(mo[1]-mi[1])/Math.hypot(mo[0]-mi[0],mo[1]-mi[1]);
+    if(!best||sc>best.sc)best={sc,f};
+  }
+  return best.f;
+}
+function clipSeg(p,q,x0,y0,x1,y1){let t0=0,t1=1;const dx=q[0]-p[0],dy=q[1]-p[1];
+  for(const [pp,qq] of [[-dx,p[0]-x0],[dx,x1-p[0]],[-dy,p[1]-y0],[dy,y1-p[1]]]){if(Math.abs(pp)<1e-12){if(qq<0)return null;continue;}const r=qq/pp;if(pp<0){if(r>t1)return null;if(r>t0)t0=r;}else{if(r<t0)return null;if(r<t1)t1=r;}}
+  return [[p[0]+t0*dx,p[1]+t0*dy],[p[0]+t1*dx,p[1]+t1*dy]];}
+// stairs: piece texts are built while calculating, so recalculate once with mm texts
+function slastMM(){if(!window.SLAST)return null;EXPORT_MM=true;let L;try{sRender();L=window.SLAST;}finally{EXPORT_MM=false;sRender();}return L;}
+async function stairPdf(){
+  const L=slastMM();if(!L)throw new Error("no data");
+  try{await Promise.all([document.fonts.load('400 20px "IBM Plex Sans Condensed"'),document.fonts.load('600 20px "IBM Plex Sans Condensed"')]);}catch(e){}
+  const k=L.unit!=="in"?1:25.4,{jsPDF}=window.jspdf;
+  const SZ=[["a4",210,297],["a3",297,420],["a2",420,594]];
+  const M=8,BOT=11,OV=12;let doc=null;
+  const newPage=(nm,o)=>{if(!doc)doc=new jsPDF({unit:"mm",format:nm,orientation:o});else doc.addPage(nm,o);};
+  L.pieces.forEach(pc=>{
+    const f=pieceTf(pc,k),P=pc.poly.map(f),TOP=10+pc.lines.length*5+6;
+    let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;P.forEach(([x,y])=>{x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)});
+    const W=x1-x0,H=y1-y0,needW=Math.max(W+2*M,130),needH=H+2*M+TOP+BOT;
+    let pg=null;
+    for(const [nm,a,b] of SZ){if(needW<=a&&needH<=b){pg={nm,o:"portrait",w:a,h:b};break;}if(needW<=b&&needH<=a){pg={nm,o:"landscape",w:b,h:a};break;}}
+    let tiles;
+    if(!pg&&$("sPaper").value==="roll"&&Math.min(W,H+TOP+BOT)+2*M<=914){const w=W+2*M,h=H+2*M+TOP+BOT;pg={nm:[w,h],o:w>h?"landscape":"portrait",w,h};}
+    if(pg){tiles=[{pg,tx:x0-((pg.w-W)/2-M),ty:y1+((pg.h-2*M-TOP-BOT-H)/2),uw:pg.w-2*M,uh:pg.h-2*M-TOP-BOT}];}
+    else{
+      let best=null;
+      for(const o of ["portrait","landscape"]){const w=o==="portrait"?420:594,h=o==="portrait"?594:420,uw=w-2*M,uh=h-2*M-TOP-BOT;
+        const c=Math.ceil((W-OV)/(uw-OV)),r=Math.ceil((H-OV)/(uh-OV));if(!best||c*r<best.c*best.r)best={o,w,h,uw,uh,c,r};}
+      tiles=[];for(let r=0;r<best.r;r++)for(let c=0;c<best.c;c++)tiles.push({pg:{nm:"a2",o:best.o,w:best.w,h:best.h},tx:x0+c*(best.uw-OV),ty:y1-r*(best.uh-OV),uw:best.uw,uh:best.uh,r,c,R:best.r,C:best.c});
+    }
+    tiles.forEach((tl,ti)=>{
+      const pgx=tl.pg;newPage(pgx.nm,pgx.o);
+      const T=([x,y])=>[M+(x-tl.tx),M+TOP+(tl.ty-y)];
+      const cx0=M,cy0=M+TOP,cx1=M+tl.uw,cy1=M+TOP+tl.uh;
+      const seg=(a,b)=>{const s2=clipSeg(T(a),T(b),cx0,cy0,cx1,cy1);if(s2)doc.line(s2[0][0],s2[0][1],s2[1][0],s2[1][1]);};
+      if(tiles.length>1){doc.setDrawColor(190);doc.setLineWidth(0.15);doc.setLineDashPattern([],0);doc.rect(cx0,cy0,tl.uw,tl.uh);}
+      doc.setDrawColor(150);doc.setLineWidth(0.2);doc.setLineDashPattern([2,1.5],0);
+      const bb=[[x0,y1],[x1,y1],[x1,y0],[x0,y0]];for(let j=0;j<4;j++)seg(bb[j],bb[(j+1)%4]);
+      doc.setDrawColor(110);doc.setLineDashPattern([1.2,1],0);
+      (pc.marks||[]).forEach(m=>{const Q=m.map(f);for(let j=1;j<Q.length;j++)seg(Q[j-1],Q[j]);});
+      doc.setLineDashPattern([],0);doc.setDrawColor(0);doc.setLineWidth(0.35);
+      for(let j=0;j<P.length;j++)seg(P[j],P[(j+1)%P.length]);
+      tImg(doc,pc.title+(tiles.length>1?"  ·  folja "+(ti+1)+" minn "+tiles.length+" (ringiela "+(tl.r+1)+", kolonna "+(tl.c+1)+")":""),M,M,6,{bold:true});
+      pc.lines.forEach((ln,i)=>tImg(doc,ln,M,M+8+i*5,3.6));
+      tImg(doc,"SKALA 1:1  ·  "+(Array.isArray(pgx.nm)?"PLOTTER "+Math.round(pgx.w)+" × "+Math.round(pgx.h)+" mm":pgx.nm.toUpperCase())+"  ·  Stampa \"Actual size\" / 100%"+(tiles.length>1?"  ·  Il-folji jirkbu fuq xulxin b'"+OV+" mm. Qabbel il-linji u waħħal il-folji flimkien.":""),M,M+8+pc.lines.length*5,3.6,{bold:true});
+      (pc.labels||[]).forEach(lb=>{const q=T(f(lb.p));if(q[0]>cx0+10&&q[0]<cx1-10&&q[1]>cy0+4&&q[1]<cy1-2)tImg(doc,lb.t,q[0],q[1]-2.2,3.2,{align:lb.align||"center"});});
+      const by=pgx.h-M-6;doc.setLineWidth(0.3);doc.line(M,by,M+100,by);
+      for(let t=0;t<=100;t+=10){const hh=t%50===0?3:1.5;doc.line(M+t,by-hh,M+t,by);}
+      tImg(doc,"100 mm – Kejjel din il-linja biex tiċċekkja l-iskala.",M,by+1.2,3);
+    });
+  });
+  return doc.output("blob");
+}
+async function stairDxf(){
+  const L=slastMM();if(!L)throw new Error("no data");
+  const zip=new JSZip(),u=L.unit,th=u!=="in"?8:0.3,ents=[];DXF_K=u==="in"?25.4:1;
+  L.cad.polys.forEach(o=>ents.push(dPoly(o.pts,o.layer,!!o.closed)));
+  L.cad.circles.forEach(o=>ents.push(dCircle(o.c,o.r,o.layer)));
+  L.cad.texts.forEach(o=>ents.push(dText(o.p,o.h||th,o.t,o.layer||"NOTI")));
+  zip.file(L.type+"_tarag.dxf",dDoc(ents,u));
+  L.pieces.forEach((pc,i)=>{
+    const f=pieceTf(pc,1),P=pc.poly.map(f);
+    let x0=1e9,y0=1e9,y1=-1e9;P.forEach(([x,y])=>{x0=Math.min(x0,x);y0=Math.min(y0,y);y1=Math.max(y1,y)});
+    const sh=p=>{const q=f(p);return [q[0]-x0,q[1]-y0];};
+    const e=[dPoly(P.map(([x,y])=>[x-x0,y-y0]),"MOLL",true)];
+    (pc.marks||[]).forEach(m=>e.push(dPoly(m.map(sh),"MARKI",false)));
+    (pc.labels||[]).forEach(lb=>e.push(dText(sh(lb.p),th*0.8,lb.t,"NOTI")));
+    const Hh=y1-y0,nl=pc.lines.length;e.push(dText([0,Hh+th*(1.5*nl+1.6)],th*1.3,pc.title,"NOTI"));
+    pc.lines.forEach((ln,j)=>e.push(dText([0,Hh+th*(0.8+1.5*(nl-1-j))],th,ln,"NOTI")));
+    zip.file("moll_"+String(i+1).padStart(2,"0")+".dxf",dDoc(e,u));
+  });
+  return zip.generateAsync({type:"blob",compression:"DEFLATE"});
+}
+
+// ---------- bug report ----------
+const BUG_TO="";
+$("bugBtn").addEventListener("click",async()=>{
+  const txt=$("bugTxt").value.trim(),msg=$("bugMsg"),pre=$("bugOut");
+  if(!txt){msg.textContent="Ikteb x'mar ħażin l-ewwel.";$("bugTxt").focus();return;}
+  const lab=k=>{const el=$(k);return el.tagName==="SELECT"?el.selectedOptions[0].text:el.value;};
+  const L=window.LAST;
+  const sLines=[];
+  if(MODE==="stairs"){document.querySelectorAll("#stairMode label").forEach(l=>{if(l.hidden)return;const el=l.querySelector("input,select");if(!el)return;
+    sLines.push(l.firstChild.textContent.trim()+": "+(el.tagName==="SELECT"?el.selectedOptions[0].text:el.value));});
+    sLines.push("Riżultat: "+(window.SLAST?window.SLAST.n+" skaluni":"żball"),"Messaġġ fuq l-iskrin: "+($("sOut").querySelector(".err")?.textContent||"xejn"));}
+  const rep=MODE==="stairs"?["RAPPORT DWAR PROBLEMA – Taraġ","Data: "+new Date().toISOString().slice(0,16).replace("T"," "),"","Problema:",txt,"","Unità: "+lab("unit")].concat(sLines,["Apparat: "+navigator.userAgent]).join("\n"):["RAPPORT DWAR PROBLEMA – Ħnejjiet","Data: "+new Date().toISOString().slice(0,16).replace("T"," "),"","Problema:",txt,"",
+    "Tip: "+lab("type"),"Unità: "+lab("unit"),"Dawl: "+lab("span"),
+    NEEDS_RISE[$("type").value]?"Għoli: "+lab("rise"):null,
+    "Għoli tas-samrott: "+lab("depth"),
+    $("type").value==="rampanti"?"Tarġa: "+lab("stepR")+" × "+lab("stepG")+", F "+lab("fpct")+"%":null,
+    "Tajn tal-fil: "+lab("joint"),"Vaża: "+lab("blockL")+" × "+lab("blockH"),
+    "Samrotti: "+lab("nmode")+($("nmode").value==="man"?" ("+lab("nman")+")":"")+(L?" → "+L.n:" → żball"),
+    "Messaġġ fuq l-iskrin: "+($("out").querySelector(".err")?.textContent||"xejn"),
+    "Apparat: "+navigator.userAgent].filter(x=>x!==null).join("\n");
+  pre.textContent=rep;
+  
+  $("bugSend").hidden=false;
+  let ok=false;
+  try{await navigator.clipboard.writeText(rep);ok=true;}catch(e){}
+  pre.hidden=ok;
+  if(!ok){const r=document.createRange();r.selectNodeContents(pre);const sel=getSelection();sel.removeAllRanges();sel.addRange(r);}
+  msg.textContent=(ok?"Ir-rapport ġie kkupjat.":"Ikkopja r-rapport t'hawn taħt.")+" Ibgħatu permezz ta' WhatsApp jew email.";
+});
+
+// ---------- access code (only outside Claude) ----------
+const GK="YGMtfq36d9TvuKK6PM6crCbjeTUJ",B32="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",EPOCH=Date.UTC(2026,0,1);
+const h32=str=>{let h=0x811c9dc5;for(const c of str){h^=c.charCodeAt(0);h=Math.imul(h,0x01000193)>>>0;}return h>>>0;};
+const dayNum=d=>Math.floor((d-EPOCH)/864e5);
+function checkCode(code){
+  const c=String(code||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+  if(c.length!==8)return null;
+  let v=0;for(let i=7;i>=0;i--){const k=B32.indexOf(c[i]);if(k<0)return null;v=v*32+k;}
+  const payload=Math.floor(v/2**20),mac=v%2**20;
+  if((h32(GK+":"+payload)&0xfffff)!==mac)return null;
+  return payload>>8;
+}
+// client discount codes (25% off the one-time purchases): same format as the trial codes, different key
+const GKD="uIYHam1171Yhr6DQ1zkAxknRwLVf";
+function checkDisc(code){
+  const c=String(code||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+  if(c.length!==8)return null;
+  let v=0;for(let i=7;i>=0;i--){const k=B32.indexOf(c[i]);if(k<0)return null;v=v*32+k;}
+  const payload=Math.floor(v/2**20),mac=v%2**20;
+  if((h32(GKD+":"+payload)&0xfffff)!==mac)return null;
+  return payload>>8;
+}
+const MTM=["Jannar","Frar","Marzu","April","Mejju","Ġunju","Lulju","Awwissu","Settembru","Ottubru","Novembru","Diċembru"];
+const dayStr=n=>{const d=new Date(EPOCH+n*864e5);return d.getUTCDate()+" "+MTM[d.getUTCMonth()]+" "+d.getUTCFullYear();};
+function gate(){
+  if(window.HZ_SERVICE||window.HZ_APP||(window.claude&&window.claude.use))return;
+  const now=dayNum(Date.now());
+  let saved=null,seen=0;
+  try{saved=localStorage.getItem("hnejjaCode");seen=+localStorage.getItem("hnejjaSeen")||0;}catch(e){}
+  const tampered=seen&&now<seen-1;
+  try{if(!tampered)localStorage.setItem("hnejjaSeen",String(Math.max(seen,now)));}catch(e){}
+  const exp=saved?checkCode(saved):null;
+  if(exp!==null&&now<=exp&&!tampered){
+    $("gate").hidden=true;$("app").hidden=false;
+    $("gateBadge").hidden=false;$("gateBadge").textContent="Verżjoni ta' prova. Il-kodiċi jibqa' validu sal-"+dayStr(exp);
+    return;
+  }
+  $("app").hidden=true;$("gate").hidden=false;
+  $("gateMsg").textContent=tampered?"Id-data fuq it-telefon mhix korretta. Ikkoreġiha u erġa' pprova.":exp!==null?"Il-kodiċi tiegħek skada. Itlob kodiċi ġdid.":"Daħħal il-kodiċi li ngħatajt biex tuża l-programm.";
+}
+$("gateBtn").addEventListener("click",()=>{
+  const code=$("gateCode").value,exp=checkCode(code),now=dayNum(Date.now());
+  if(exp===null){$("gateErr").textContent="Dan il-kodiċi mhuwiex validu. Iċċekkja li daħħaltu sew.";return;}
+  if(now>exp){$("gateErr").textContent="Dan il-kodiċi skada fil-"+dayStr(exp)+".";return;}
+  try{localStorage.setItem("hnejjaCode",code);}catch(e){}
+  $("gateErr").textContent="";gate();
+});
+$("gateCode").addEventListener("keydown",e=>{if(e.key==="Enter")$("gateBtn").click();});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)gate();});
+gate();
+
+IDS.forEach(k=>$(k).addEventListener("input",render));
+SIDS.forEach(k=>$(k).addEventListener("input",sRender));
+function setMode(m){if(m==="stairs"&&!allow("stairs")){paywall("pro",{t:"stairs"});m="arch";}MODE=m;$("archMode").hidden=m!=="arch";$("stairMode").hidden=m!=="stairs";
+  $("mArch").setAttribute("aria-pressed",String(m==="arch"));$("mStair").setAttribute("aria-pressed",String(m==="stairs"));
+  $("modeSub").textContent=m==="arch"?"Samrotti b'dwella ndaqs · numru fard · qisien netti bit-tajn imnaqqas":"Alzaturi tal-istess għoli u pedati tal-istess wisa' · 2 alzaturi + pedata = 23\"–25\" · mill-madum sal-madum";
+  if(m==="stairs")sRender();else render();}
+$("mArch").addEventListener("click",()=>setMode("arch"));
+$("mStair").addEventListener("click",()=>setMode("stairs"));
+if(!STAIRS_SAVED&&MET())SLEN.forEach(k=>{const x=parseLen($(k).value,"in");if(isFinite(x))$(k).value=fmtIn(x*25.4,$("unit").value);});
+let prevUnit=$("unit").value;
+$("unit").addEventListener("change",()=>{
+  const u=$("unit").value; if(u===prevUnit)return;
+  const toMM=prevUnit==="in"?25.4:1, fromMM=u==="in"?1/25.4:1;
+  ["span","rise","depth","stepR","stepG","blockL","blockH"].concat(SLEN).forEach(k=>{
+    const x=parseLen($(k).value,prevUnit); if(isFinite(x))$(k).value=fmtIn(x*toMM*fromMM,u);
+  });
+  prevUnit=u; render(); sRender();
+});
+render();sRender();setMode(MODE);
+
+// ---------- projects: save, open, share settings ----------
+const PKEY="hzProjects";
+const projAll=()=>{try{return JSON.parse(localStorage.getItem(PKEY)||"[]");}catch(e){return [];}};
+const projPut=a=>{try{localStorage.setItem(PKEY,JSON.stringify(a));return true;}catch(e){return false;}};
+function snapshot(name){const v={};IDS.concat(SIDS).forEach(k=>{if($(k))v[k]=$(k).value;});
+  return {app:"hzuz-tal-bini",ver:1,name,mode:MODE,unit:$("unit").value,saved:new Date().toISOString(),values:v};}
+function describe(p){const v=p.values||{};
+  if(p.mode==="stairs")return (SNAMES[v.stype]||"Taraġ")+" · Għoli "+(v.sH||"");
+  const o=[...$("type").options].find(o=>o.value===v.type);return ((o&&(o.dataset.t||o.textContent))||"Ħnejja")+" · Dawl "+(v.span||"");}
+function applyProj(p){
+  if(!p||p.app!=="hzuz-tal-bini"||!p.values)throw new Error("bad");
+  $("unit").value=["mm","cm"].includes(p.unit)?p.unit:"in";prevUnit=$("unit").value;
+  Object.entries(p.values).forEach(([k,val])=>{if($(k)&&typeof val==="string")$(k).value=val;});
+  render();sRender();setMode(p.mode==="stairs"?"stairs":"arch");saveAll();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+// Mould orders are on hold until the laser arrives: set to true to show "Ordna l-mollijiet" again (the owner always sees it).
+const ORDERS_ON=true;
+// Cutting and delivery is only in Gozo and Malta, so the order button shows only on phones in Malta.
+const IN_MALTA=(()=>{try{if(Intl.DateTimeFormat().resolvedOptions().timeZone==="Europe/Malta")return true;}catch(e){}
+  const l=(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||""]).map(x=>String(x).toLowerCase());
+  return l.some(x=>x==="mt"||x.startsWith("mt-")||x.endsWith("-mt"));})();
+const CUT_NOTE='<p class="note" style="margin:8px 0 0">Trid il-mollijiet maqtugħin bil-laser? <a href="https://www.facebook.com/profile.php?id=61597037377170" target="_blank" rel="noopener">Ibgħatilna messaġġ fuq Facebook</a>.</p>';
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function projRender(){
+  const a=projAll();$("projCount").textContent=a.length?"("+a.length+")":"";
+  $("projList").innerHTML=a.length?a.map((p,i)=>`<div class="projRow"><b>${esc(p.name)}<small>${esc(describe(p))} · ${new Date(p.saved).toLocaleDateString("en-GB")}</small></b>
+    <button type="button" data-o="${i}">Iftaħ</button>${(ORDERS_ON&&IN_MALTA)||OWNER?`<button type="button" class="ord" data-m="${i}">Ordna l-mollijiet</button>`:""}<button type="button" class="alt" data-s="${i}">Ibgħat / Salva</button><button type="button" class="alt" data-d="${i}">Ħassar</button></div>`).join("")+(IN_MALTA||OWNER?"":CUT_NOTE):'<p class="note" style="margin:0">S\'issa għadu ma ġie salvat l-ebda proġett.</p>'+(IN_MALTA||OWNER?"":CUT_NOTE);
+}
+const pmsg=t=>{$("projMsg").textContent=t||"";};
+$("projSave").addEventListener("click",()=>{
+  const name=$("projName").value.trim();if(!name){pmsg("Ikteb isem għall-proġett.");$("projName").focus();return;}
+  const a=projAll(),i=a.findIndex(p=>p.name.toLowerCase()===name.toLowerCase()),snap=snapshot(name);
+  if(i>=0)a[i]=snap;else a.unshift(snap);
+  pmsg(projPut(a)?(i>=0?"Il-proġett \""+name+"\" ġie aġġornat.":"Il-proġett \""+name+"\" ġie salvat."):"Il-proġett ma setax jiġi salvat fuq dan l-apparat.");
+  $("projName").value="";projRender();
+});
+let delArm=-1;
+$("projList").addEventListener("click",async e=>{
+  const b=e.target.closest("button");if(!b)return;const a=projAll();
+  if(b.dataset.m!==undefined){orderOpen(a[+b.dataset.m]);return;}
+  if(b.dataset.o!==undefined){try{applyProj(a[+b.dataset.o]);pmsg("Infetaħ il-proġett \""+a[+b.dataset.o].name+"\".");}catch(x){pmsg("Dan il-proġett ma setax jinfetaħ.");}}
+  else if(b.dataset.d!==undefined){const i=+b.dataset.d;
+    if(delArm!==i){delArm=i;b.textContent="Żgur li trid tħassru? Agħfas għal darb'oħra biex tikkonferma.";setTimeout(()=>{if(delArm===i){delArm=-1;projRender();}},4000);return;}
+    delArm=-1;const n=a[i].name;a.splice(i,1);projPut(a);projRender();pmsg("Il-proġett \""+n+"\" tħassar.");}
+  else if(b.dataset.s!==undefined){const p=a[+b.dataset.s];
+    const blob=new Blob([JSON.stringify(p,null,1)],{type:"application/json"});
+    const fn=p.name.replace(/[^\w\u0100-\u024f -]+/g,"").trim().replace(/\s+/g,"_")+".hzuz";
+    let saver=window.HZ_SAVE;if(!saver&&window.claude&&window.claude.use){try{saver=await window.claude.use("downloads");}catch(x){}}
+    if(!saver)saver={save:async({filename,data})=>{const u=URL.createObjectURL(data),l=document.createElement("a");l.href=u;l.download=filename;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),1e4);}};
+    try{await saver.save({filename:fn,data:blob});pmsg(window.HZ_LAST_SAVED||("Il-fajl "+fn+" lest."));window.HZ_LAST_SAVED="";}
+    catch(x){pmsg(x&&x.code==="declined"?"":"Il-fajl ma setax jintbagħat.");}}
+});
+$("projFile").addEventListener("change",async()=>{
+  const f=$("projFile").files[0];$("projFile").value="";if(!f)return;
+  try{const p=JSON.parse(await f.text());if(!p||p.app!=="hzuz-tal-bini")throw 0;
+    const a=projAll();let name=p.name||f.name.replace(/\.\w+$/,"");
+    if(a.some(q=>q.name===name))name+=" ("+new Date().toLocaleDateString("en-GB")+")";
+    p.name=name;a.unshift(p);projPut(a);projRender();applyProj(p);pmsg("Il-proġett \""+name+"\" infetaħ u ġie salvat.");}
+  catch(x){pmsg("Dan il-fajl mhuwiex proġett tal-Ħżuż tal-Bini.");}
+});
+
+// ---------- mould cutting order ----------
+const ORDER_TO="";
+// Arches: €2 + €0.80 per mould (a mould that fits 3 to a 60x90 cm sheet; bigger ones pay their share of the sheet = €2.40/sheet).
+// Stairs: €50 + €0.10 per cm of cut.
+const ORD={arch:{base:2,perMould:0.8,sheet:[60,90],perSheet:3},stairs:{base:50,perCm:0.10},deliv:{gbir:["Niġborhom jien mix-Xagħra, Għawdex",0],ghawdex:["Konsenja f'Għawdex",5],malta:["Konsenja f'Malta",12]}};
+const eur=v=>"€"+(Math.round(v*100)/100).toFixed(2);
+function mouldStats(mode){
+  const per=P=>P.reduce((t,q,i)=>{const r=P[(i+1)%P.length];return t+Math.hypot(q[0]-r[0],q[1]-r[1]);},0);
+  let L,polys;
+  if(mode==="stairs"){L=window.SLAST;if(!L||!L.pieces)return null;polys=L.pieces.map(pc=>{const f=pieceTf(pc,1);return pc.poly.map(f);});}
+  else{L=window.LAST;if(!L)return null;polys=groupStones(L).map(g=>orient(g.s,1).P);}
+  if(!polys.length)return null;
+  const k=L.unit==="in"?2.54:0.1;let cm=0,big=0;
+  const [SW,SH]=ORD.arch.sheet,fit=(w,h)=>Math.max(Math.floor(SW/w)*Math.floor(SH/h),Math.floor(SW/h)*Math.floor(SH/w));
+  let units=0;
+  polys.forEach(P=>{cm+=per(P)*k;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;P.forEach(([x,y])=>{x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)});const w=(x1-x0)*k,h=(y1-y0)*k;big=Math.max(big,w,h);
+    const f=fit(w,h),n3=ORD.arch.perSheet;units+=f>=n3?1:f>0?n3/f:n3*Math.ceil(w*h/(SW*SH));});
+  return {mode,n:polys.length,cm:Math.ceil(cm),big:Math.ceil(big),units};
+}
+function orderPrice(st,sets,dv){const del=ORD.deliv[dv][1];
+  const base=st.mode==="stairs"?ORD.stairs.base:ORD.arch.base;
+  const cut=st.mode==="stairs"?ORD.stairs.perCm*st.cm*sets:ORD.arch.perMould*st.units*sets;
+  return {base,cut,del,tot:Math.round((base+cut+del)*100)/100};}
+function orderOpen(p){
+  try{applyProj(p);}catch(x){pmsg("Dan il-proġett ma setax jinfetaħ.");return;}
+  const mode=p.mode==="stairs"?"stairs":"arch",st=mouldStats(mode);
+  if(!st){pmsg("Għad m'hemmx kalkolu validu għal dan il-proġett. Iftaħ il-proġett, irranġa l-qisien u salvah mill-ġdid.");return;}
+  let c={};try{c=JSON.parse(localStorage.getItem("hzCust")||"{}");}catch(x){}
+  const w=document.createElement("div");w.id="ordWrap";
+  w.innerHTML=`<div class="box" role="dialog" aria-modal="true" aria-labelledby="ordT">
+    <h2 id="ordT">Ordna l-mollijiet – ${esc(p.name)}</h2>
+    <p class="note" style="margin:0">Naqtgħu l-mollijiet bil-lejżer fuq kartun iebes ta' 1 mm ħxuna, fuq skala ta' 1:1 u eżatt skont il-qisien li joħorġu mill-kalkolu.</p>
+    <div class="sum">
+      <div><span>Mollijiet</span><b>${st.n}</b></div>
+      <div><span>Tul tal-qatgħa</span><b>${st.cm} cm</b></div>
+      <div><span>L-akbar moll</span><b>${st.big} cm</b></div>
+    </div>
+    <div class="row2">
+      <label for="oSets">Numru ta' settijiet<select id="oSets"><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+      <label for="oDel">Ġbir jew konsenja<select id="oDel">${Object.entries(ORD.deliv).map(([k,v])=>`<option value="${k}">${v[0]}${v[1]?" (+€"+v[1]+")":""}</option>`).join("")}</select></label>
+    </div>
+    <div class="sum" id="oSum"></div>
+    <label for="oName">Isem u kunjom<input id="oName" type="text" autocomplete="name" value="${esc(c.name||"")}"></label>
+    <div class="row2">
+      <label for="oTel">Numru tat-telefon<input id="oTel" type="tel" autocomplete="tel" value="${esc(c.tel||"")}"></label>
+      <label for="oMail">Indirizz tal-email (għall-irċevuta)<input id="oMail" type="email" autocomplete="email" value="${esc(c.mail||"")}"></label>
+    </div>
+    <label for="oAddr" id="oAddrW">Indirizz tal-konsenja<input id="oAddr" type="text" autocomplete="street-address" value="${esc(c.addr||"")}"></label>
+    <label for="oNote">Noti (mhux obbligatorji)<textarea id="oNote" rows="2"></textarea></label>
+    <label style="flex-direction:row;align-items:flex-start;gap:8px;text-transform:none;letter-spacing:0;font-size:.9rem;font-weight:400;color:var(--ink)"><input id="oOk" type="checkbox" style="width:auto;margin-top:3px">Iċċekkjajt il-qisien li daħħalt u nieħu r-responsabbiltà għall-eżattezza tagħhom. Il-mollijiet se jinqatgħu skont dawn il-qisien.</label>
+    <p class="note" style="margin:0">Ladarba tibgħat l-ordni, nikkonfermawha u nibagħtulek ħolqa biex tħallas. Naqtgħu l-mollijiet wara li nirċievu l-ħlas, normalment fi żmien ftit jiem.</p>
+    <p class="err" id="oErr"></p>
+    <button type="button" id="oSend">Ibgħat l-ordni</button>
+    <button type="button" class="alt" id="oCancel">Ikkanċella</button></div>`;
+  document.body.appendChild(w);
+  const g=id=>w.querySelector("#"+id);
+  const upd=()=>{const sets=+g("oSets").value,dv=g("oDel").value,pr=orderPrice(st,sets,dv);
+    g("oAddrW").style.display=dv==="gbir"?"none":"";
+    const xs=sets>1?" × "+sets+" settijiet":"";
+    const cutTxt=st.mode==="stairs"?`Qatgħa: ${st.cm} cm × ${eur(ORD.stairs.perCm)}${xs}`:`Mollijiet: ${st.n}${st.units>st.n?" (kbar: "+(Math.round(st.units*10)/10)+" ta' daqs normali)":""} × ${eur(ORD.arch.perMould)}${xs}`;
+    g("oSum").innerHTML=`<div><span>Ħlas fiss għax-xogħol</span><span>${eur(pr.base)}</span></div>
+      <div><span>${cutTxt}</span><span>${eur(pr.cut)}</span></div>
+      <div><span>${ORD.deliv[dv][0]}</span><span>${pr.del?eur(pr.del):"b'xejn"}</span></div>
+      <div class="tot"><span>Total</span><span>${eur(pr.tot)}</span></div>`;};
+  g("oSets").addEventListener("change",upd);g("oDel").addEventListener("change",upd);upd();
+  const close=()=>w.remove();
+  g("oCancel").addEventListener("click",close);w.addEventListener("click",e=>{if(e.target===w)close();});
+  g("oSend").addEventListener("click",async()=>{
+    const v={name:g("oName").value.trim(),tel:g("oTel").value.trim(),mail:g("oMail").value.trim(),addr:g("oAddr").value.trim()},dv=g("oDel").value,sets=+g("oSets").value;
+    const err=t=>{g("oErr").textContent=t;};
+    if(!v.name)return err("Ikteb ismek.");
+    if(!/\d{8}/.test(v.tel.replace(/\D/g,"")))return err("Ikteb numru tat-telefon validu.");
+    if(dv!=="gbir"&&!v.addr)return err("Ikteb l-indirizz tal-konsenja.");
+    if(!g("oOk").checked)return err("Immarka l-kaxxa biex tikkonferma li ċċekkjajt il-qisien.");
+    err("");try{localStorage.setItem("hzCust",JSON.stringify(v));}catch(x){}
+    const pr=orderPrice(st,sets,dv),ref="H"+Date.now().toString(36).toUpperCase().slice(-6);
+    const fn=(p.name.replace(/[^\wĀ-ɏ -]+/g,"").trim().replace(/\s+/g,"_")||"progett")+".hzuz";
+    const body=["ORDNI TAL-MOLLIJIET – "+ref,"",
+      "Klijent: "+v.name,"Telefon: "+v.tel,v.mail?"Email: "+v.mail:null,
+      ORD.deliv[dv][0]+(dv!=="gbir"?": "+v.addr:""),"",
+      "Proġett: "+p.name+" ("+describe(p)+")","Unità: "+p.unit,
+      "Mollijiet: "+st.n+" · Tul tal-qatgħa "+st.cm+" cm · L-akbar moll "+st.big+" cm","Numru ta' settijiet: "+sets,"",
+      "Ħlas fiss: "+eur(pr.base),"Qatgħa: "+eur(pr.cut),"Konsenja: "+eur(pr.del),"TOTAL: "+eur(pr.tot),"",
+      g("oNote").value.trim()?"Noti: "+g("oNote").value.trim():null,
+      "Il-klijent ikkonferma li ċċekkja l-qisien.","","Il-fajl tal-proġett ("+fn+") huwa mehmuż. Biex tiftaħ il-fajl, mur fil-Ħżuż tal-Bini › Proġetti › Iftaħ proġett minn fajl."].filter(x=>x!==null).join("\n");
+    const o={to:ORDER_TO,subject:"Ordni tal-mollijiet "+ref+" – "+v.name+" – "+eur(pr.tot),body,filename:fn,json:JSON.stringify(p,null,1)};
+    g("oSend").disabled=true;
+    try{
+      if(window.HZ_ORDER_SEND)await window.HZ_ORDER_SEND(o);
+      else{const a=document.createElement("a");a.href="mailto:"+ORDER_TO+"?subject="+encodeURIComponent(o.subject)+"&body="+encodeURIComponent(body+"\n\n--- PROĠETT ---\n"+o.json);a.target="_blank";document.body.appendChild(a);a.click();a.remove();}
+      close();pmsg("L-email tal-ordni "+ref+" hija lesta. Agħfas \"Send\" biex tibgħatha. Aħna nikkonfermaw l-ordni u nibagħtulek ħolqa biex tħallas "+eur(pr.tot)+".");
+    }catch(x){g("oSend").disabled=false;err("L-ordni ma ntbagħtitx. Erġa' pprova, jew ibgħatilna messaġġ fuq il-paġna ta' Facebook.");}
+  });
+}
+window.HZ_OPEN_PROJECT=txt=>{
+  try{const p=typeof txt==="string"?JSON.parse(txt):txt;if(!p||p.app!=="hzuz-tal-bini")throw 0;
+    const a=projAll();let name=p.name||"Proġett";
+    if(a.some(q=>q.name===name))name+=" ("+new Date().toLocaleDateString("en-GB")+")";
+    p.name=name;a.unshift(p);projPut(a);projRender();applyProj(p);$("projPanel").open=true;pmsg("Il-proġett \""+name+"\" infetaħ u ġie salvat.");}
+  catch(x){$("projPanel").open=true;pmsg("Dan il-fajl mhuwiex proġett tal-Ħżuż tal-Bini.");}
+};
+projRender();
+{const lg=document.getElementById("lang");if(lg){lg.value=window.HZ_LANG==="en"?"en":"mt";lg.addEventListener("change",()=>window.HZ_SET_LANG&&window.HZ_SET_LANG(lg.value));}}
+window.HZ_REFRESH=()=>{render();if(MODE==="stairs")sRender();};
+window.HZ_GO=t=>{if(t==="stairs")setMode("stairs");else if(t&&t.startsWith("arch:")){setMode("arch");$("type").value=t.slice(5);render();}};
+window.HZ_CUR=()=>MODE==="stairs"?"stairs":"arch:"+$("type").value;
+</script>
+<script>
+// Ħżuż tal-Bini – web order page (site/mollijiet). Arches only, no PDF/DXF, no measurements shown.
+// The customer enters the arch, sees the shape and the price, and orders the moulds (orders go to a Netlify form).
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+const EN=window.HZ_LANG==="en";
+const T=(mt,en)=>EN?en:mt;
+// hide everything that is not needed on the order page
+["mStair","projPanel","pdfPanel","sPdfPanel","stairMode","sOut","tblSec","bugSec","gateBadge"].forEach(id=>{const e=$(id);if(e)e.hidden=true;});
+const seg=document.querySelector(".seg");if(seg)seg.hidden=true;
+document.querySelector("header h1").textContent=T("Ordna l-mollijiet","Order your templates");
+const sub=$("modeSub");
+const setSub=()=>{sub.textContent=T("Agħżel il-ħnejja, daħħal il-qisien, u aħna naqtgħulek il-mollijiet bil-lejżer fuq kartun ta' 1 mm, fuq skala 1:1.","Choose the arch, enter the sizes, and we laser-cut the templates for you on 1 mm card, full size.");};
+setSub();new MutationObserver(()=>{if(!sub.textContent.startsWith(T("Agħżel","Choose")))setSub();}).observe(sub,{childList:true,characterData:true,subtree:true});
+
+// order box under the drawing
+const box=document.createElement("section");box.className="panel";box.id="svcBox";
+box.innerHTML=`<h2>${T("Prezz tal-mollijiet","Template price")}</h2>
+<p class="info" id="svcPrice">–</p>
+<p class="note" id="svcHow" style="margin:4px 0 12px"></p>
+<button type="button" id="svcOrder">${T("Ordna l-mollijiet","Order the templates")}</button>
+<p class="note" id="svcMsg" style="margin:10px 0 0"></p>`;
+$("out").after(box);
+
+// keep sizes off the screen: only stone numbers and point letters stay on the drawing
+const KEEP=/^\s*(\d{1,3}|[A-Z]\d?'?)\s*$/;
+function clean(){
+  const out=$("out");
+  out.querySelectorAll("svg text").forEach(t=>{if(!KEEP.test(t.textContent))t.remove();});
+  out.querySelectorAll(".dims").forEach(e=>e.remove());
+  out.querySelectorAll(".info span").forEach(e=>e.remove());
+  const tb=$("tbl");if(tb&&tb.innerHTML)tb.innerHTML="";
+  const tn=$("tblNote");if(tn)tn.textContent="";
+  price();
+}
+const mo=new MutationObserver(()=>{mo.disconnect();try{clean();}finally{mo.observe($("out"),{childList:true,subtree:true});}});
+mo.observe($("out"),{childList:true,subtree:true});
+
+function price(){
+  const p=$("svcPrice"),h=$("svcHow"),b=$("svcOrder");
+  const st=window.LAST&&typeof mouldStats==="function"?mouldStats("arch"):null;
+  if(!st){p.textContent="–";h.textContent=T("Daħħal il-qisien tal-ħnejja.","Enter the arch sizes.");b.disabled=true;return;}
+  const pr=orderPrice(st,1,"gbir");b.disabled=false;
+  p.textContent=eur(pr.tot)+" · "+st.n+" "+(st.n===1?T("moll","template"):T("mollijiet","templates"));
+  h.textContent=T("€2 + €0.80 kull moll. Mollijiet kbar jgħoddu skont kemm jieħdu mill-folja ta' 60×90 cm. Konsenja: b'xejn jekk tiġborhom mix-Xagħra, €5 f'Għawdex, €12 f'Malta.",
+    "€2 + €0.80 per template. Large templates count by how much of a 60×90 cm sheet they take. Delivery: free if collected from Xagħra, €5 in Gozo, €12 in Malta.");
+}
+// orders go to the Netlify form "mollijiet"; if that fails, fall back to email
+window.HZ_ORDER_SEND=async o=>{
+  const f=new URLSearchParams({"form-name":"mollijiet",subject:o.subject,body:o.body,project:o.json});
+  const r=await fetch("/",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:f.toString()});
+  if(!r.ok)throw new Error("form "+r.status);
+  const m=o.subject.match(/H[0-9A-Z]{4,}/),tot=o.subject.split("–").pop().trim();
+  $("svcMsg").textContent=T("Grazzi! L-ordni "+(m?m[0]+" ":"")+"waslitilna. Nikkuntattjawk dalwaqt biex nikkonfermawha u nibagħtulek ħolqa biex tħallas "+tot+".",
+    "Thank you! Order "+(m?m[0]+" ":"")+"received. We'll contact you shortly to confirm it and send a link to pay "+tot+".");
+};
+$("svcOrder").addEventListener("click",()=>{
+  const d=new Date().toLocaleDateString("en-GB");
+  orderOpen(snapshot(T("Ħnejja","Arch")+" "+d));
+});
+clean();
+})();
+
+</script>
+</body></html>

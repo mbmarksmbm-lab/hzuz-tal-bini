@@ -19,6 +19,11 @@
 
   const P=[
   // ---------- whole sentences and notes ----------
+  ["Isem u kunjom","Name and surname"],["Numru tat-telefon","Phone number"],["Noti (mhux obbligatorji)","Notes (optional)"],
+  ["L-akbar moll","Largest template"],["Mollijiet","Templates"],["b'xejn","free"],["Ikteb ismek.","Enter your name."],["Ikteb numru tat-telefon validu.","Enter a valid phone number."],
+  ["Ikteb l-indirizz tal-konsenja.","Enter the delivery address."],["Immarka l-kaxxa biex tikkonferma li ċċekkjajt il-qisien.","Tick the box to confirm you have checked the sizes."],
+  ["Iċċekkjajt il-qisien li daħħalt u nieħu r-responsabbiltà għall-eżattezza tagħhom. Il-mollijiet se jinqatgħu skont dawn il-qisien.","I have checked the sizes I entered and take responsibility for them. The templates will be cut to these sizes."],
+  ["L-ordni ma ntbagħtitx. Erġa' pprova, jew ibgħatilna messaġġ fuq il-paġna ta' Facebook.","The order was not sent. Try again, or send us a message on the Facebook page."],
   ["Samrotti b'dwella ndaqs · numru fard · qisien netti bit-tajn imnaqqas","Voussoirs with equal intrados · odd number · net sizes with the joint taken off"],
   ["Alzaturi tal-istess għoli u pedati tal-istess wisa' · 2 alzaturi + pedata = 23\"–25\" · mill-madum sal-madum","Risers of equal height and treads of equal width · 2 risers + tread = 23\"–25\" · finished floor to finished floor"],
   ["Daħħal il-kodiċi li ngħatajt biex tuża l-programm.","Enter the code you were given to use the app."],
