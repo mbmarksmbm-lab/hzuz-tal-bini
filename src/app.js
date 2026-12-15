@@ -51,7 +51,7 @@ function activate(t){
 window.HZ_ALLOW=f=>{
   if(f.startsWith("arch:"))return RANK[ent]>=1||FREE_ARCH.includes(f.slice(5))||hasPass(f);
   if(f==="pdf")return RANK[ent]>=1||hasPass(cur());
-  if(f==="dxf")return RANK[ent]>=2||hasPass(cur());
+  if(f==="dxf"||f==="lehja")return RANK[ent]>=2||hasPass(cur());
   if(f==="stairs")return RANK[ent]>=2||hasPass("stairs");
   return true;
 };

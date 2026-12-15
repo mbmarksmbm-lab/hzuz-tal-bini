@@ -160,6 +160,8 @@ h2{font-size:1.05rem;margin:0 0 8px;text-transform:uppercase;letter-spacing:.06e
       <label for="nmode">Numru ta' samrotti
         <select id="nmode"><option value="auto">Awtomatiku</option><option value="man">Manwali</option></select></label>
       <label for="nman" id="nmanWrap">Numru manwali<input id="nman" type="number" step="2" min="3" inputmode="numeric" value="7"></label>
+      <label for="lehja" id="lehjaWrap">Bil-leħja<select id="lehja"><option value="0">Le</option><option value="1">Iva</option></select><span class="hint">Pro: is-samrotti jidħlu fil-filati</span></label>
+      <label for="filata" id="filataWrap">Għoli tal-filata<input id="filata" type="text" autocomplete="off" value="11&quot;"><span class="hint">Il-filati jibdew mill-imposta; il-fil bejniethom huwa t-tajn tal-fil</span></label>
     </div>
   </section>
 
@@ -256,7 +258,7 @@ const allow=f=>window.HZ_ALLOW?window.HZ_ALLOW(f):true;
 const paywall=(t,c)=>{if(window.HZ_PAYWALL)window.HZ_PAYWALL(t,c);};
 let lastType=null;
 const PI=Math.PI, SQ3=Math.sqrt(3);
-const IDS=["type","unit","span","rise","depth","stepR","stepG","fpct","joint","blockL","blockH","nmode","nman"];
+const IDS=["type","unit","span","rise","depth","stepR","stepG","fpct","joint","blockL","blockH","nmode","nman","lehja","filata"];
 let MODE="arch",STAIRS_SAVED=false;
 try{const s=JSON.parse(localStorage.getItem("hnejja3c")||"null");if(s){IDS.forEach(k=>{if(s[k]!=null&&$(k))$(k).value=s[k]});
   ["stype","sH","sNmode","sR","sN","sRule","sW","sTL","sTW","rTW","rTL","rCorr","eL","eW","gTL","gTW","gBok","gBeb","gLap","gStart","sIng","sBack","sGal","sIrh"].forEach(k=>{if(s[k]!=null&&$(k)){$(k).value=s[k];STAIRS_SAVED=true;}});
@@ -559,6 +561,57 @@ function stones(g,n,gr,bl,bh){
   }
   return out;
 }
+// Bil-leħja: each joint runs out until it meets a filata (bed joint) line; the back of each
+// samrott is a vertical side + a flat top on the filata line (it may span more than one filata).
+// Filati start at the springing line; bed-joint centres are at k·(F + fil).
+const NO_LEHJA={arkipjan:1,rampanti:1};
+function lehjaStones(g,n,gr,F,bl,bh){
+  const t=g.t,seg=g.L/n,p=F+2*gr,J=[];
+  for(let i=0;i<=n;i++)J.push(at(g,i*seg));
+  // Left half (x<0), from the springing up: joint j ends on the first filata line at least t out
+  // (and never below the previous one); the vertical side of each samrott drops from that end.
+  // The right half is the mirror image (all leħja arches are symmetric).
+  const E=new Array(n+1),cut=(P,Y)=>({x:P.x+P.ux*(Y-P.y)/P.uy,Y});
+  const h=Math.floor(n/2);
+  let prevY=0,prevX=-Infinity;
+  for(let j=1;j<=h;j++){
+    const P=J[j];
+    let Y=Math.max(prevY,Math.max(1,Math.ceil((P.y+P.uy*t-1e-6)/p))*p);
+    let e=cut(P,Y);
+    if(j>1&&e.x<prevX&&Y>prevY){Y=prevY;e=cut(P,Y);}
+    E[j]=e;prevY=Y;prevX=e.x;
+  }
+  E[0]={x:Math.min(E[1]?E[1].x:Infinity,J[0].x+J[0].ux*t),Y:0};
+  for(let j=0;j<=n;j++)if(!E[j])E[j]={x:-E[n-j].x,Y:E[n-j].Y};
+  E.forEach(e=>e.k=Math.round(e.Y/p));
+  const side=(j,sg)=>{const P=J[j],T=[P.uy,-P.ux];return {P:[P.x+sg*gr*T[0],P.y+sg*gr*T[1]],u:[P.ux,P.uy]};};
+  const out=[];
+  for(let i=0;i<n;i++){
+    const L0=side(i,1),L1=side(i+1,-1);
+    const i0=hit(g.inP,L0.P,L0.u,"in"),i1=hit(g.inP,L1.P,L1.u,"in");
+    if(!i0||!i1)return null;
+    const Ytop=Math.max(E[i].Y,E[i+1].Y),yTop=Ytop-gr;
+    // corner path where joint j (line L) meets the back; "other" is the far end of the stone
+    const end=(j,L,other)=>{
+      if(E[j].Y>=Ytop-1e-6){const lam=(yTop-L.P[1])/L.u[1];return {c:[L.P[0]+lam*L.u[0],yTop],path:[[L.P[0]+lam*L.u[0],yTop]]};}
+      const vx=E[j].x+Math.sign(E[other].x-E[j].x)*gr,lam=(vx-L.P[0])/L.u[0],c=[vx,L.P[1]+lam*L.u[1]];
+      return {c,path:[c,[vx,yTop]]};
+    };
+    const A=end(i,L0,i+1),B=end(i+1,L1,i);
+    const inn=between(g.inP,i0,i1);
+    const back=B.path.concat(A.path.slice().reverse());
+    const poly=inn.concat(back);
+    const R=minRect(poly);
+    const ang=j=>deg(Math.atan2(Math.abs(J[j].uy),Math.abs(J[j].ux)));
+    const c0=at(g,i*seg+seg*0.02).c,c1=at(g,(i+1)*seg-seg*0.02).c;
+    const mi=Math.floor(inn.length/2);
+    out.push({i,poly,dwella:plen(inn),ext:plen(back),j0:hyp(i0.p,A.c),j1:hyp(i1.p,B.c),rect:R,
+      fit:R.w<=bl+TOL()&&R.h<=bh+TOL(),cen:c0===c1?c0:c0+"/"+c1,a0:ang(i),a1:ang(i+1),midIn:inn[mi],
+      midOut:[(back[0][0]+back[back.length-1][0])/2,yTop],kTop:Math.round(Ytop/p)});
+  }
+  out.courses={p,F,gr,top:Math.max(...E.map(e=>e.Y)),k1:E[1].k,kn:E[n-1].k};
+  return out;
+}
 
 // ---------- render ----------
 function render(){
@@ -569,6 +622,10 @@ function render(){
   const type=$("type").value;
   $("nmanWrap").hidden=$("nmode").value!=="man";
   $("riseWrap").hidden=!NEEDS_RISE[type];
+  if($("lehja").value==="1"&&!NO_LEHJA[type]&&!allow("lehja")){$("lehja").value="0";paywall("pro",{t:"arch:"+type});}
+  if(window.HZ_SERVICE)$("lehja").value="0";
+  const LEH=$("lehja").value==="1"&&!NO_LEHJA[type];
+  $("lehjaWrap").hidden=!!NO_LEHJA[type]||!!window.HZ_SERVICE;$("filataWrap").hidden=!LEH;
   document.querySelectorAll(".ramp").forEach(el=>el.hidden=type!=="rampanti");
   $("depthLbl").textContent=type==="arkipjan"?"Għoli tal-arkipjan (H)":"Għoli tas-samrott (ingroppa)";
   const span=v("span"),h=v("rise"),t=v("depth"),gr=(parseFloat($("joint").value)||0.25)*(MET()?25.4:1)/2;
@@ -591,17 +648,27 @@ function render(){
     S=stones(g,n,gr,bl||1e9,bh||1e9);
     if(!S) return fail("Il-ħnejja ma setgħetx tinqasam fin-numru ta' samrotti li għażilt.");
   }
+  let lehWarn="";
+  if(LEH){
+    const F=v("filata");
+    if(!(F>0)) return fail("Daħħal l-għoli tal-filata.");
+    S=lehjaStones(g,n,gr,F,bl||1e9,bh||1e9);
+    if(!S) return fail("Il-ħnejja bil-leħja ma setgħetx tinqasam fin-numru ta' samrotti li għażilt.");
+    g.courses=S.courses;
+    if(S.courses.k1>1||S.courses.kn>1)lehWarn="L-ewwel samrott jitla' 'l fuq mill-ewwel filata. Irid jiġi iktar baxx: żid in-numru tas-samrotti jew ibdel l-għoli tal-filata.";
+  }
   const allFit=S.every(s=>s.fit);
   const mx=k=>Math.max(...S.map(s=>s.rect[k]));
   out.innerHTML=`
   ${n%2===0?'<p class="err">Numru par: m\'hemmx ġonta fin-nofs. Uża numru fard.</p>':''}
-  ${!allFit?'<p class="err">Xi samrotti ma joħorġux mill-vaża ('+fmt(bl)+' × '+fmt(bh)+'). Żid in-numru.</p>':''}
+  ${lehWarn?'<p class="err">'+lehWarn+'</p>':''}
+  ${!allFit?'<p class="err">Xi samrotti ma joħorġux mill-vaża ('+fmt(bl)+' × '+fmt(bh)+(LEH?'). Bil-leħja jaf ikollok bżonn vaża ikbar.':'). Żid in-numru.')+'</p>':''}
   <p class="info">${n} samrotti${$("nmode").value==="man"?' · Vaża minima: <span>'+fmtUp(mx("w"))+' tul × '+fmtUp(mx("h"))+' wisgħa</span>':''}</p>
   <div class="draw">${svg(g,S)}</div>
   ${g.extra.length?'<p class="dims">'+g.extra.map(x=>'<span>'+x+'</span>').join("")+'</p>':''}
   ${g.note?'<p class="note" style="margin:0">'+g.note+'</p>':''}`;
 
-  window.LAST={S,g,n,t,sym:g.sym,type,note:g.note||"",unit:$("unit").value,joint:$("joint").selectedOptions[0].text,jointMM:((parseFloat($("joint").value)||0.25)*25.4).toFixed(1).replace(/\.0$/,"")+" mm",span,h,bl,bh};
+  window.LAST={S,g,n,t,sym:g.sym,type,lehja:LEH,note:g.note||"",unit:$("unit").value,joint:$("joint").selectedOptions[0].text,jointMM:((parseFloat($("joint").value)||0.25)*25.4).toFixed(1).replace(/\.0$/,"")+" mm",span,h,bl,bh};
   $("pdfBtn").disabled=false;$("dxfBtn").disabled=false;
   const rows=g.sym?Math.ceil(n/2):n;
   let html="";
@@ -637,6 +704,8 @@ function svg(g,S){
       if(Math.min(p0[1],p1[1])<lim)return;
       o+=`<path d="M${P(p0)} A${r},${r} 0 ${Math.abs(a1-a0)>PI?1:0} ${a1>a0?0:1} ${P(p1)}" ${G1}/>`;}
   });
+  if(g.courses){const C=g.courses;
+    for(let k=1;k*C.p<=C.top+1e-6;k++)o+=`<line x1="${x0+pad*0.3}" y1="${-k*C.p}" x2="${x1-pad*0.3}" y2="${-k*C.p}" stroke="var(--muted)" stroke-width="${sw}"/>`;}
   const J=`stroke="var(--ink)" stroke-width="${sw*1.3}"`;
   g.jambs.forEach(([x,y])=>o+=`<line x1="${x}" y1="${-y}" x2="${x}" y2="${-floor}" ${J}/>`);
   if(g.sym)o+=`<line x1="${x0+pad}" y1="0" x2="${x1-pad}" y2="0" stroke="var(--guide)" stroke-width="${sw}"/>`;
@@ -688,12 +757,12 @@ function orient(s,k){
 function groupStones(L){
   const polyA=P=>{let a=0;for(let i=0;i<P.length;i++){const p=P[i],q=P[(i+1)%P.length];a+=p[0]*q[1]-q[0]*p[1];}return Math.abs(a/2);};
   const same=(x,y)=>Math.abs(x-y)<=Math.max(Math.abs(x),Math.abs(y))*0.002+1e-9;
-  const single={kumpass:1,vojt:1,kalament:1}[L.type];
+  const single=!L.lehja&&{kumpass:1,vojt:1,kalament:1}[L.type];
   const G=[];
   L.S.forEach(s=>{const a=polyA(s.poly);let g=G.find(g=>same(g.s.rect.w,s.rect.w)&&same(g.s.rect.h,s.rect.h)&&same(g.a,a));if(!g){g={s,a,nums:[]};G.push(g);}g.nums.push(s.i+1);});
   return G.map((g,k)=>{const n=L.n,c=g.nums.length,key=L.sym&&n%2===1&&c===1&&g.nums[0]===(n+1)/2&&!single;
     const which=c===n&&c>1?"Samrotti kollha (1–"+n+")":(c>1?"Samrotti ":"Samrott ")+g.nums.join(", ")+(key?" (ġonta)":"");
-    const symStone=L.type!=="elissi"&&L.type!=="arkipjan"&&!String(g.s.cen).includes("/");
+    const symStone=!L.lehja&&L.type!=="elissi"&&L.type!=="arkipjan"&&!String(g.s.cen).includes("/");
     const flip=c>1&&!single&&!symStone&&L.sym&&g.nums.some(x=>x>(n+1)/2)&&g.nums.some(x=>x<(n+1)/2);
     return {s:g.s,k:k+1,label:which,count:c,flip,title:"Moll "+(k+1)+"  ·  "+which+"  ·  "+c+(c>1?" biċċiet":" biċċa")+(flip?" (Aqleb il-moll għan-naħa l-oħra)":"")};});
 }

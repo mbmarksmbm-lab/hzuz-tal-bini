@@ -6,7 +6,7 @@ const $=id=>document.getElementById(id);
 const EN=window.HZ_LANG==="en";
 const T=(mt,en)=>EN?en:mt;
 // hide everything that is not needed on the order page
-["mStair","projPanel","pdfPanel","sPdfPanel","stairMode","sOut","tblSec","bugSec","gateBadge"].forEach(id=>{const e=$(id);if(e)e.hidden=true;});
+["mStair","projPanel","pdfPanel","sPdfPanel","stairMode","sOut","tblSec","bugSec","gateBadge","lehjaWrap","filataWrap"].forEach(id=>{const e=$(id);if(e)e.hidden=true;});
 const seg=document.querySelector(".seg");if(seg)seg.hidden=true;
 document.querySelector("header h1").textContent=T("Ordna l-mollijiet","Order your templates");
 const sub=$("modeSub");
