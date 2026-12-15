@@ -582,7 +582,11 @@ function lehjaStones(g,n,gr,F,bl,bh){
     E[j]=e;prevY=Y;prevX=e.x;
   }
   E[0]={x:Math.min(E[1]?E[1].x:Infinity,J[0].x+J[0].ux*t),Y:0};
-  for(let j=0;j<=n;j++)if(!E[j])E[j]={x:-E[n-j].x,Y:E[n-j].Y};
+  // Samrott 1 is cut from a kantun of the first filata: if joint 1 would run up past the first
+  // filata line, it stops there and carries on flat along that line out to the back of samrott 1.
+  const kink=n>2&&E[1].Y>p+1e-6&&J[1].y<p-gr;
+  if(kink)E[1]={x:cut(J[1],p).x,Y:p};
+  for(let j=0;j<=n;j++)if(!E[j]||(kink&&j===n-1))E[j]={x:-E[n-j].x,Y:E[n-j].Y};
   E.forEach(e=>e.k=Math.round(e.Y/p));
   const side=(j,sg)=>{const P=J[j],T=[P.uy,-P.ux];return {P:[P.x+sg*gr*T[0],P.y+sg*gr*T[1]],u:[P.ux,P.uy]};};
   const out=[];
@@ -597,7 +601,8 @@ function lehjaStones(g,n,gr,F,bl,bh){
       const vx=E[j].x+Math.sign(E[other].x-E[j].x)*gr,lam=(vx-L.P[0])/L.u[0],c=[vx,L.P[1]+lam*L.u[1]];
       return {c,path:[c,[vx,yTop]]};
     };
-    const A=end(i,L0,i+1),B=end(i+1,L1,i);
+    const flat=(L,X,sg)=>{const yb=p+gr,lam=(yb-L.P[1])/L.u[1],vx=X+sg*gr;return {c:[L.P[0]+lam*L.u[0],yb],path:[[L.P[0]+lam*L.u[0],yb],[vx,yb],[vx,yTop]]};};
+    const A=kink&&i===1?flat(L0,E[0].x,1):end(i,L0,i+1),B=kink&&i===n-2?flat(L1,E[n].x,-1):end(i+1,L1,i);
     const inn=between(g.inP,i0,i1);
     const back=B.path.concat(A.path.slice().reverse());
     const poly=inn.concat(back);
