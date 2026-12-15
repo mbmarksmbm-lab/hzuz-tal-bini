@@ -576,7 +576,10 @@ function lehjaStones(g,n,gr,F,bl,bh){
   let prevY=0,prevX=-Infinity;
   for(let j=1;j<=h;j++){
     const P=J[j];
-    let Y=Math.max(prevY,Math.max(1,Math.ceil((P.y+P.uy*t-1e-6)/p))*p);
+    // the joint stops on the filata nearest to the samrott depth, but never shorter than half of it
+    let k=Math.max(1,Math.round((P.y+P.uy*t)/p));
+    while(k*p<P.y+0.5*P.uy*t-1e-6)k++;
+    let Y=Math.max(prevY,k*p);
     let e=cut(P,Y);
     if(j>1&&e.x<prevX&&Y>prevY){Y=prevY;e=cut(P,Y);}
     E[j]=e;prevY=Y;prevX=e.x;
