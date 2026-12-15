@@ -711,7 +711,7 @@ h2{font-size:1.05rem;margin:0 0 8px;text-transform:uppercase;letter-spacing:.06e
 <script>
 window.LAST=null;
 const $=id=>document.getElementById(id);
-const allow=f=>f.startsWith("arch:");
+const allow=f=>f.startsWith("arch:")||f==="lehja";
 const paywall=(t,c)=>{if(window.HZ_PAYWALL)window.HZ_PAYWALL(t,c);};
 let lastType=null;
 const PI=Math.PI, SQ3=Math.sqrt(3);
@@ -1038,31 +1038,49 @@ function lehjaStones(g,n,gr,F,bl,bh){
     if(j>1&&e.x<prevX&&Y>prevY){Y=prevY;e=cut(P,Y);}
     E[j]=e;prevY=Y;prevX=e.x;
   }
-  E[0]={x:Math.min(E[1]?E[1].x:Infinity,J[0].x+J[0].ux*t),Y:0};
-  for(let j=0;j<=n;j++)if(!E[j])E[j]={x:-E[n-j].x,Y:E[n-j].Y};
+  // Samrott 1 is cut from a kantun of the first filata: if joint 1 would run up past the first
+  // filata line, it stops there and carries on flat along that line.
+  const E1far=E[1];
+  const kink=n>2&&E[1].Y>p+1e-6&&J[1].y<p-gr;
+  if(kink)E[1]={x:cut(J[1],p).x,Y:p};
+  // Vertical joints (backs) in the courses are kept S6 (6") apart, like the wall bond:
+  // the back of samrott 1 sits outside joint 1 by at least S6, and each higher back steps in by S6.
+  const S6=MET()?152.4:6;
+  const X=new Array(n).fill(null);
+  X[0]=Math.min(J[0].x+J[0].ux*t,E[1].x-S6,kink?E1far.x:Infinity);
+  let lastX=X[0];
+  for(let i=1;2*i<n-1;i++)if(E[i+1].Y>E[i].Y+1e-6){X[i]=Math.min(E[i].x,lastX+S6);lastX=X[i];}
+  E[0]={x:X[0],Y:0};
+  for(let j=0;j<=n;j++)if(!E[j]||(kink&&j===n-1)||j===n)E[j]={x:-E[n-j].x,Y:E[n-j].Y};
   E.forEach(e=>e.k=Math.round(e.Y/p));
   const side=(j,sg)=>{const P=J[j],T=[P.uy,-P.ux];return {P:[P.x+sg*gr*T[0],P.y+sg*gr*T[1]],u:[P.ux,P.uy]};};
+  const atY=(L,y)=>{const lam=(y-L.P[1])/L.u[1];return [L.P[0]+lam*L.u[0],y];};
+  const atX=(L,x)=>{const lam=(x-L.P[0])/L.u[0];return [x,L.P[1]+lam*L.u[1]];};
   const out=[];
+  const ang=j=>deg(Math.atan2(Math.abs(J[j].uy),Math.abs(J[j].ux)));
   for(let i=0;i<n;i++){
+    const c0=at(g,i*seg+seg*0.02).c,c1=at(g,(i+1)*seg-seg*0.02).c;
+    if(2*i>n-1){ // right half: mirror of samrott n-1-i
+      const m=out[n-1-i],poly=m.poly.map(([x,y])=>[-x,y]).reverse(),R=minRect(poly);
+      out.push({...m,i,poly,rect:R,fit:R.w<=bl+TOL()&&R.h<=bh+TOL(),cen:c0===c1?c0:c0+"/"+c1,a0:ang(i),a1:ang(i+1),
+        midIn:[-m.midIn[0],m.midIn[1]],midOut:[-m.midOut[0],m.midOut[1]],j0:m.j1,j1:m.j0});
+      continue;
+    }
     const L0=side(i,1),L1=side(i+1,-1);
     const i0=hit(g.inP,L0.P,L0.u,"in"),i1=hit(g.inP,L1.P,L1.u,"in");
     if(!i0||!i1)return null;
     const Ytop=Math.max(E[i].Y,E[i+1].Y),yTop=Ytop-gr;
-    // corner path where joint j (line L) meets the back; "other" is the far end of the stone
-    const end=(j,L,other)=>{
-      if(E[j].Y>=Ytop-1e-6){const lam=(yTop-L.P[1])/L.u[1];return {c:[L.P[0]+lam*L.u[0],yTop],path:[[L.P[0]+lam*L.u[0],yTop]]};}
-      const vx=E[j].x+Math.sign(E[other].x-E[j].x)*gr,lam=(vx-L.P[0])/L.u[0],c=[vx,L.P[1]+lam*L.u[1]];
-      return {c,path:[c,[vx,yTop]]};
-    };
-    const A=end(i,L0,i+1),B=end(i+1,L1,i);
+    const B=atY(L1,yTop);
+    let low;
+    if(2*i===n-1||E[i].Y>=Ytop-1e-6)low=[atY(L0,yTop)];          // same filata: flat top only
+    else if(i===0||X[i]>=E[i].x-1e-6){const vx=(i===0?X[0]:E[i].x)+gr;low=[atX(L0,vx),[vx,yTop]];} // back drops from the joint end
+    else{const yb=E[i].Y+gr,vx=X[i]+gr;low=[atY(L0,yb),[vx,yb],[vx,yTop]];} // joint, flat on the filata, then the back
     const inn=between(g.inP,i0,i1);
-    const back=B.path.concat(A.path.slice().reverse());
+    const back=[B].concat(low.slice().reverse());
     const poly=inn.concat(back);
     const R=minRect(poly);
-    const ang=j=>deg(Math.atan2(Math.abs(J[j].uy),Math.abs(J[j].ux)));
-    const c0=at(g,i*seg+seg*0.02).c,c1=at(g,(i+1)*seg-seg*0.02).c;
     const mi=Math.floor(inn.length/2);
-    out.push({i,poly,dwella:plen(inn),ext:plen(back),j0:hyp(i0.p,A.c),j1:hyp(i1.p,B.c),rect:R,
+    out.push({i,poly,dwella:plen(inn),ext:plen(back),j0:hyp(i0.p,low[0]),j1:hyp(i1.p,B),rect:R,
       fit:R.w<=bl+TOL()&&R.h<=bh+TOL(),cen:c0===c1?c0:c0+"/"+c1,a0:ang(i),a1:ang(i+1),midIn:inn[mi],
       midOut:[(back[0][0]+back[back.length-1][0])/2,yTop],kTop:Math.round(Ytop/p)});
   }
@@ -1080,9 +1098,8 @@ function render(){
   $("nmanWrap").hidden=$("nmode").value!=="man";
   $("riseWrap").hidden=!NEEDS_RISE[type];
   if($("lehja").value==="1"&&!NO_LEHJA[type]&&!allow("lehja")){$("lehja").value="0";paywall("pro",{t:"arch:"+type});}
-  if(window.HZ_SERVICE)$("lehja").value="0";
   const LEH=$("lehja").value==="1"&&!NO_LEHJA[type];
-  $("lehjaWrap").hidden=!!NO_LEHJA[type]||!!window.HZ_SERVICE;$("filataWrap").hidden=!LEH;
+  $("lehjaWrap").hidden=!!NO_LEHJA[type];$("filataWrap").hidden=!LEH;
   document.querySelectorAll(".ramp").forEach(el=>el.hidden=type!=="rampanti");
   $("depthLbl").textContent=type==="arkipjan"?"Għoli tal-arkipjan (H)":"Għoli tas-samrott (ingroppa)";
   const span=v("span"),h=v("rise"),t=v("depth"),gr=(parseFloat($("joint").value)||0.25)*(MET()?25.4:1)/2;
@@ -1967,6 +1984,7 @@ $("bugBtn").addEventListener("click",async()=>{
     NEEDS_RISE[$("type").value]?"Għoli: "+lab("rise"):null,
     "Għoli tas-samrott: "+lab("depth"),
     $("type").value==="rampanti"?"Tarġa: "+lab("stepR")+" × "+lab("stepG")+", F "+lab("fpct")+"%":null,
+    $("lehja").value==="1"&&!NO_LEHJA[$("type").value]?"Bil-leħja, filata: "+lab("filata"):null,
     "Tajn tal-fil: "+lab("joint"),"Vaża: "+lab("blockL")+" × "+lab("blockH"),
     "Samrotti: "+lab("nmode")+($("nmode").value==="man"?" ("+lab("nman")+")":"")+(L?" → "+L.n:" → żball"),
     "Messaġġ fuq l-iskrin: "+($("out").querySelector(".err")?.textContent||"xejn"),
@@ -2060,7 +2078,7 @@ function snapshot(name){const v={};IDS.concat(SIDS).forEach(k=>{if($(k))v[k]=$(k
   return {app:"hzuz-tal-bini",ver:1,name,mode:MODE,unit:$("unit").value,saved:new Date().toISOString(),values:v};}
 function describe(p){const v=p.values||{};
   if(p.mode==="stairs")return (SNAMES[v.stype]||"Taraġ")+" · Għoli "+(v.sH||"");
-  const o=[...$("type").options].find(o=>o.value===v.type);return ((o&&(o.dataset.t||o.textContent))||"Ħnejja")+" · Dawl "+(v.span||"");}
+  const o=[...$("type").options].find(o=>o.value===v.type);return ((o&&(o.dataset.t||o.textContent))||"Ħnejja")+" · Dawl "+(v.span||"")+(v.lehja==="1"&&!NO_LEHJA[v.type]?" · Bil-leħja, filata "+(v.filata||""):"");}
 function applyProj(p){
   if(!p||p.app!=="hzuz-tal-bini"||!p.values)throw new Error("bad");
   $("unit").value=["mm","cm"].includes(p.unit)?p.unit:"in";prevUnit=$("unit").value;
@@ -2230,8 +2248,9 @@ const $=id=>document.getElementById(id);
 const EN=window.HZ_LANG==="en";
 const T=(mt,en)=>EN?en:mt;
 // hide everything that is not needed on the order page
-["mStair","projPanel","pdfPanel","sPdfPanel","stairMode","sOut","tblSec","bugSec","gateBadge","lehjaWrap","filataWrap"].forEach(id=>{const e=$(id);if(e)e.hidden=true;});
+["mStair","projPanel","pdfPanel","sPdfPanel","stairMode","sOut","tblSec","bugSec","gateBadge"].forEach(id=>{const e=$(id);if(e)e.hidden=true;});
 const seg=document.querySelector(".seg");if(seg)seg.hidden=true;
+{const h=document.querySelector("#lehjaWrap .hint");if(h)h.textContent=T("Is-samrotti jidħlu fil-filati tal-ħajt","Voussoirs step into the wall courses");}
 document.querySelector("header h1").textContent=T("Ordna l-mollijiet","Order your templates");
 const sub=$("modeSub");
 const setSub=()=>{sub.textContent=T("Agħżel il-ħnejja, daħħal il-qisien, u aħna naqtgħulek il-mollijiet bil-'laser' fuq kartun ta' 1 mm, fuq skala 1:1.","Choose the arch, enter the sizes, and we laser-cut the templates for you on 1 mm card, full size.");};

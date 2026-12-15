@@ -641,9 +641,8 @@ function render(){
   $("nmanWrap").hidden=$("nmode").value!=="man";
   $("riseWrap").hidden=!NEEDS_RISE[type];
   if($("lehja").value==="1"&&!NO_LEHJA[type]&&!allow("lehja")){$("lehja").value="0";paywall("pro",{t:"arch:"+type});}
-  if(window.HZ_SERVICE)$("lehja").value="0";
   const LEH=$("lehja").value==="1"&&!NO_LEHJA[type];
-  $("lehjaWrap").hidden=!!NO_LEHJA[type]||!!window.HZ_SERVICE;$("filataWrap").hidden=!LEH;
+  $("lehjaWrap").hidden=!!NO_LEHJA[type];$("filataWrap").hidden=!LEH;
   document.querySelectorAll(".ramp").forEach(el=>el.hidden=type!=="rampanti");
   $("depthLbl").textContent=type==="arkipjan"?"Għoli tal-arkipjan (H)":"Għoli tas-samrott (ingroppa)";
   const span=v("span"),h=v("rise"),t=v("depth"),gr=(parseFloat($("joint").value)||0.25)*(MET()?25.4:1)/2;
@@ -1528,6 +1527,7 @@ $("bugBtn").addEventListener("click",async()=>{
     NEEDS_RISE[$("type").value]?"Għoli: "+lab("rise"):null,
     "Għoli tas-samrott: "+lab("depth"),
     $("type").value==="rampanti"?"Tarġa: "+lab("stepR")+" × "+lab("stepG")+", F "+lab("fpct")+"%":null,
+    $("lehja").value==="1"&&!NO_LEHJA[$("type").value]?"Bil-leħja, filata: "+lab("filata"):null,
     "Tajn tal-fil: "+lab("joint"),"Vaża: "+lab("blockL")+" × "+lab("blockH"),
     "Samrotti: "+lab("nmode")+($("nmode").value==="man"?" ("+lab("nman")+")":"")+(L?" → "+L.n:" → żball"),
     "Messaġġ fuq l-iskrin: "+($("out").querySelector(".err")?.textContent||"xejn"),
@@ -1621,7 +1621,7 @@ function snapshot(name){const v={};IDS.concat(SIDS).forEach(k=>{if($(k))v[k]=$(k
   return {app:"hzuz-tal-bini",ver:1,name,mode:MODE,unit:$("unit").value,saved:new Date().toISOString(),values:v};}
 function describe(p){const v=p.values||{};
   if(p.mode==="stairs")return (SNAMES[v.stype]||"Taraġ")+" · Għoli "+(v.sH||"");
-  const o=[...$("type").options].find(o=>o.value===v.type);return ((o&&(o.dataset.t||o.textContent))||"Ħnejja")+" · Dawl "+(v.span||"");}
+  const o=[...$("type").options].find(o=>o.value===v.type);return ((o&&(o.dataset.t||o.textContent))||"Ħnejja")+" · Dawl "+(v.span||"")+(v.lehja==="1"&&!NO_LEHJA[v.type]?" · Bil-leħja, filata "+(v.filata||""):"");}
 function applyProj(p){
   if(!p||p.app!=="hzuz-tal-bini"||!p.values)throw new Error("bad");
   $("unit").value=["mm","cm"].includes(p.unit)?p.unit:"in";prevUnit=$("unit").value;

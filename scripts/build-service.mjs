@@ -6,7 +6,7 @@ const i18n=fs.readFileSync(path.join(root,"src/i18n.js"),"utf8");
 const svc=fs.readFileSync(path.join(root,"src/service.js"),"utf8");
 const rep=(a,b)=>{if(!h.includes(a))throw new Error("build-service: not found: "+a.slice(0,60));h=h.split(a).join(b);};
 // only arches are allowed; no PDF/DXF, no stairs
-rep("const allow=f=>window.HZ_ALLOW?window.HZ_ALLOW(f):true;","const allow=f=>f.startsWith(\"arch:\");");
+rep("const allow=f=>window.HZ_ALLOW?window.HZ_ALLOW(f):true;","const allow=f=>f.startsWith(\"arch:\")||f===\"lehja\";");
 // no test-code gate on the order page
 rep("if(window.HZ_APP||(window.claude&&window.claude.use))return;","if(window.HZ_SERVICE||window.HZ_APP||(window.claude&&window.claude.use))return;");
 // tag the sections to hide
