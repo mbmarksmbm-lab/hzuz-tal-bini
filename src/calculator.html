@@ -586,6 +586,11 @@ function lehjaStones(g,n,gr,F,bl,bh){
   const E1far=E[1];
   const kink=n>2&&E[1].Y>p+1e-6&&J[1].y<p-gr;
   if(kink)E[1]={x:cut(J[1],p).x,Y:p};
+  // A samrott that would stop flat on the same filata as the one below, while the next one climbs
+  // higher, climbs too (so no samrott runs flat over the top of another).
+  for(let j=h-1;j>=2;j--){
+    if(Math.abs(E[j-1].Y-E[j].Y)<1e-6&&E[j].Y<E[j+1].Y-1e-6){const e=cut(J[j],E[j+1].Y);if(e.x>=E[j-1].x)E[j]=e;}
+  }
   // Vertical joints (backs) in the courses are kept S6 (6") apart, like the wall bond:
   // the back of samrott 1 sits outside joint 1 by at least S6, and each higher back steps in by S6.
   const S6=MET()?152.4:6;
