@@ -576,10 +576,8 @@ function lehjaStones(g,n,gr,F,bl,bh){
   let prevY=0,prevX=-Infinity;
   for(let j=1;j<=h;j++){
     const P=J[j];
-    // the joint stops on the filata nearest to the samrott depth, but never shorter than half of it
-    let k=Math.max(1,Math.round((P.y+P.uy*t)/p));
-    while(k*p<P.y+0.5*P.uy*t-1e-6)k++;
-    let Y=Math.max(prevY,k*p);
+    // the joint stops on the first filata where the samrott is at least the minimum depth (7")
+    let Y=Math.max(prevY,Math.max(1,Math.ceil((P.y+P.uy*t-1e-6)/p))*p);
     let e=cut(P,Y);
     if(j>1&&e.x<prevX&&Y>prevY){Y=prevY;e=cut(P,Y);}
     E[j]=e;prevY=Y;prevX=e.x;
@@ -600,7 +598,9 @@ function lehjaStones(g,n,gr,F,bl,bh){
   const X=new Array(n).fill(null);
   X[0]=Math.min(J[0].x-t,E[1].x-S6,kink?E1far.x:Infinity);
   let lastX=X[0];
-  for(let i=1;2*i<n-1;i++)if(E[i+1].Y>E[i].Y+1e-6){X[i]=Math.min(E[i].x,lastX+S6);lastX=X[i];}
+  // the ġonta is at least the minimum depth at the crown
+  const yH=Math.max(...g.inner.map(q=>q.y)),midTop=n%2?Math.max(E[h].Y,Math.ceil((yH+t-1e-6)/p)*p,kink&&n===3?E1far.Y:0):0;
+  for(let i=1;2*i<=n-1;i++){const top=2*i===n-1?midTop:E[i+1].Y;if(top>E[i].Y+1e-6){X[i]=Math.min(E[i].x,lastX+S6);lastX=X[i];}}
   E[0]={x:X[0],Y:0};
   for(let j=0;j<=n;j++)if(!E[j]||(kink&&j===n-1)||j===n)E[j]={x:-E[n-j].x,Y:E[n-j].Y};
   E.forEach(e=>e.k=Math.round(e.Y/p));
@@ -623,15 +623,16 @@ function lehjaStones(g,n,gr,F,bl,bh){
     const L0=lvl?{P:[J[0].x,gr],u:[1,0]}:side(i,1),L1=side(i+1,-1);
     const i0=hit(g.inP,L0.P,L0.u,"in"),i1=hit(g.inP,L1.P,L1.u,"in");
     if(!i0||!i1)return null;
-    const Ytop=Math.max(E[i].Y,E[i+1].Y),yTop=Ytop-gr;
-    const B=atY(L1,yTop);
+    const mid=2*i===n-1,Ytop=mid?midTop:Math.max(E[i].Y,E[i+1].Y),yTop=Ytop-gr;
+    let B=atY(L1,yTop);
     let low;
-    if(2*i===n-1||E[i].Y>=Ytop-1e-6)low=[atY(L0,yTop)];          // same filata: flat top only
+    if(E[i].Y>=Ytop-1e-6)low=[atY(L0,yTop)];          // same filata: flat top only
     else if(lvl){const vx=X[0]+gr;low=[[vx,gr],[vx,yTop]];}
     else if(i===0||X[i]>=E[i].x-1e-6){const vx=(i===0?X[0]:E[i].x)+gr;low=[atX(L0,vx),[vx,yTop]];} // back drops from the joint end
     else{const yb=E[i].Y+gr,vx=X[i]+gr;low=[atY(L0,yb),[vx,yb],[vx,yTop]];} // joint, flat on the filata, then the back
     const inn=between(g.inP,i0,i1);
-    const back=[B].concat(low.slice().reverse());
+    const bpath=mid?low.map(([x,y])=>[-x,y]):[B];if(mid)B=bpath[0];  // the ġonta is symmetric
+    const back=bpath.concat(low.slice().reverse());
     const poly=inn.concat(back);
     const R=minRect(poly);
     const mi=Math.floor(inn.length/2);
@@ -657,7 +658,8 @@ function render(){
   $("lehjaWrap").hidden=!!NO_LEHJA[type];$("filataWrap").hidden=!LEH;
   document.querySelectorAll(".ramp").forEach(el=>el.hidden=type!=="rampanti");
   $("depthLbl").textContent=type==="arkipjan"?"Għoli tal-arkipjan (H)":"Għoli tas-samrott (ingroppa)";
-  const span=v("span"),h=v("rise"),t=v("depth"),gr=(parseFloat($("joint").value)||0.25)*(MET()?25.4:1)/2;
+  document.querySelector('label[for="depth"]').hidden=LEH;
+  const span=v("span"),h=v("rise"),t=LEH?(MET()?177.8:7):v("depth"),gr=(parseFloat($("joint").value)||0.25)*(MET()?25.4:1)/2;
   let bl=v("blockL"),bh=v("blockH"); if(bh>bl)[bl,bh]=[bh,bl];
   const out=$("out"),tbl=$("tbl");
   const fail=m=>{out.innerHTML='<p class="err">'+m+'</p>';tbl.innerHTML="";$("tblNote").textContent="";window.LAST=null;$("pdfBtn").disabled=true;$("dxfBtn").disabled=true;};
