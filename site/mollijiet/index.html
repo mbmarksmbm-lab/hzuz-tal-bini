@@ -1043,11 +1043,16 @@ function lehjaStones(g,n,gr,F,bl,bh){
   const E1far=E[1];
   const kink=n>2&&E[1].Y>p+1e-6&&J[1].y<p-gr;
   if(kink)E[1]={x:cut(J[1],p).x,Y:p};
+  // A samrott that would stop flat on the same filata as the one below, while the next one climbs
+  // higher, climbs too (so no samrott runs flat over the top of another).
+  for(let j=h-1;j>=2;j--){
+    if(Math.abs(E[j-1].Y-E[j].Y)<1e-6&&E[j].Y<E[j+1].Y-1e-6){const e=cut(J[j],E[j+1].Y);if(e.x>=E[j-1].x)E[j]=e;}
+  }
   // Vertical joints (backs) in the courses are kept S6 (6") apart, like the wall bond:
   // the back of samrott 1 sits outside joint 1 by at least S6, and each higher back steps in by S6.
   const S6=MET()?152.4:6;
   const X=new Array(n).fill(null);
-  X[0]=Math.min(J[0].x+J[0].ux*t,E[1].x-S6,kink?E1far.x:Infinity);
+  X[0]=Math.min(J[0].x-t,E[1].x-S6,kink?E1far.x:Infinity);
   let lastX=X[0];
   for(let i=1;2*i<n-1;i++)if(E[i+1].Y>E[i].Y+1e-6){X[i]=Math.min(E[i].x,lastX+S6);lastX=X[i];}
   E[0]={x:X[0],Y:0};
@@ -1066,13 +1071,17 @@ function lehjaStones(g,n,gr,F,bl,bh){
         midIn:[-m.midIn[0],m.midIn[1]],midOut:[-m.midOut[0],m.midOut[1]],j0:m.j1,j1:m.j0});
       continue;
     }
-    const L0=side(i,1),L1=side(i+1,-1);
+    // Samrott 1 takes the whole first filata: where the springing joint slopes (imposta of a
+    // segmental arch), samrott 1 still sits on the level bed at the springing line.
+    const lvl=i===0&&J[0].uy>=0.05;
+    const L0=lvl?{P:[J[0].x,gr],u:[1,0]}:side(i,1),L1=side(i+1,-1);
     const i0=hit(g.inP,L0.P,L0.u,"in"),i1=hit(g.inP,L1.P,L1.u,"in");
     if(!i0||!i1)return null;
     const Ytop=Math.max(E[i].Y,E[i+1].Y),yTop=Ytop-gr;
     const B=atY(L1,yTop);
     let low;
     if(2*i===n-1||E[i].Y>=Ytop-1e-6)low=[atY(L0,yTop)];          // same filata: flat top only
+    else if(lvl){const vx=X[0]+gr;low=[[vx,gr],[vx,yTop]];}
     else if(i===0||X[i]>=E[i].x-1e-6){const vx=(i===0?X[0]:E[i].x)+gr;low=[atX(L0,vx),[vx,yTop]];} // back drops from the joint end
     else{const yb=E[i].Y+gr,vx=X[i]+gr;low=[atY(L0,yb),[vx,yb],[vx,yTop]];} // joint, flat on the filata, then the back
     const inn=between(g.inP,i0,i1);
