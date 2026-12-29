@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dawn ride GPS</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
+<style>
+:root{--bg:#111a24;--card:#1a2633;--ink:#e8edf2;--mute:#94a3b3;--line:#2c3b4c;--dawn:#f29a3f;--dawn-ink:#1b1206;--bad:#ff8a80;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:600px;margin:0 auto;padding:0 0 40px;display:flex;flex-direction:column;gap:14px}
+#map{height:42vh;min-height:240px;background:#0c131b}
+.pad{padding:0 16px;display:flex;flex-direction:column;gap:12px}
+.big{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+#pct{font-size:52px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+#left{font-size:22px;font-weight:600;color:var(--dawn);font-variant-numeric:tabular-nums}
+.bar{height:12px;border-radius:99px;background:var(--card);border:1px solid var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--dawn)}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.facts div{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.facts b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
+.facts span{font-size:12px;color:var(--mute)}
+button{font:600 17px inherit;font-family:inherit;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:13px 16px;cursor:pointer}
+button.go{background:var(--dawn);color:var(--dawn-ink);border-color:var(--dawn)}
+button:focus-visible{outline:2px solid var(--dawn);outline-offset:2px}
+.btns{display:flex;gap:8px}.btns button{flex:1}
+.note{font-size:13px;color:var(--mute);margin:0}
+#msg{color:var(--bad)}
+h2{font-size:15px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);margin:8px 0 0}
+.ride{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:6px}
+.ride h3{margin:0;font-size:17px}
+.nums{font-variant-numeric:tabular-nums;font-weight:500}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:12px;border:1px solid var(--line);border-radius:99px;padding:2px 9px;color:var(--mute);font-variant-numeric:tabular-nums}
+.small{font-size:13px;padding:6px 10px;font-weight:500;color:var(--mute);align-self:flex-start}
+.small.sure{color:var(--bad);border-color:var(--bad)}
+.wp{background:var(--card);color:var(--ink);border:2px solid var(--dawn);border-radius:50%;width:22px;height:22px;font:700 11px/18px system-ui;text-align:center}
+.wp.done{background:var(--dawn);color:var(--dawn-ink)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<div id="map" aria-label="Map of the route and your position"></div>
+<div class="pad">
+<div class="big"><div id="pct">0%</div><div id="left">Not started</div></div>
+<div class="bar"><i id="fill"></i></div>
+<div class="facts">
+<div><b id="clock">0:00:00</b><span>time so far</span></div>
+<div><b id="dist">0.00</b><span>km ridden</span></div>
+<div><b id="next">–</b><span id="nextLbl">next point</span></div>
+</div>
+<div class="btns">
+<button class="go" id="startBtn" type="button">Start ride</button>
+<button id="skipBtn" type="button" hidden>Skip next point</button>
+</div>
+<p class="note" id="info">Xagħra loop, 13 points. Keep this page open and the screen on while you ride. The ride saves itself when you reach the last point.</p>
+<p class="note" id="msg" role="alert"></p>
+<h2>Saved rides</h2>
+<div id="list" style="display:flex;flex-direction:column;gap:10px"></div>
+<button class="small" id="csvBtn" type="button">Download all rides (CSV)</button>
+</div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<script>
+/* Route: the points from the Google Maps link, in order. First and last are the house. */
+const ROUTE={name:'Xagħra loop',pts:[[36.04967,14.26317],[36.05034,14.26463],[36.05289,14.26312],[36.05590,14.26207],[36.04879,14.26066],[36.04969,14.25747],[36.05189,14.25629],[36.04761,14.25554],[36.04689,14.25702],[36.04909,14.26201],[36.04504,14.26019],[36.04664,14.26254],[36.05001,14.26410],[36.04967,14.26317]]};
+const NEAR=0.035;      /* km: a point counts as reached within 35 m */
+const MAX_ACC=60;      /* m: ignore GPS fixes worse than this */
+const P=ROUTE.pts,$=i=>document.getElementById(i),K='dawngps.';
+const ls={get(k,d){try{const v=localStorage.getItem(K+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(K+k,JSON.stringify(v))}catch(e){}}};
+const pad=n=>String(n).padStart(2,'0');
+const hms=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/3600)+':'+pad(Math.floor(s%3600/60))+':'+pad(s%60)};
+const ms=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+pad(s%60)};
+function hav(a,b){const R=6371,r=Math.PI/180,dl=(b[0]-a[0])*r,dn=(b[1]-a[1])*r,h=Math.sin(dl/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+const CUM=[0];for(let i=1;i<P.length;i++)CUM.push(CUM[i-1]+hav(P[i-1],P[i]));
+const TOTAL=CUM[CUM.length-1];
+
+let rides=ls.get('rides',[]),live=ls.get('live',null),watchId=null,tick=null,wake=null,lastFix=null;
+
+/* map */
+let map=null,me=null,trail=null,wpMarks=[];
+if(window.L){
+  map=L.map('map',{zoomControl:false}).fitBounds(L.latLngBounds(P).pad(0.1));
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'}).addTo(map);
+  L.polyline(P,{color:'#94a3b3',weight:2,dashArray:'5 6'}).addTo(map);
+  trail=L.polyline([],{color:'#f29a3f',weight:4}).addTo(map);
+  for(let i=1;i<P.length-1;i++)wpMarks[i]=L.marker(P[i],{icon:L.divIcon({className:'',html:'<div class="wp">'+i+'</div>',iconSize:[22,22],iconAnchor:[11,11]})}).addTo(map);
+  wpMarks[0]=L.marker(P[0],{icon:L.divIcon({className:'',html:'<div class="wp">H</div>',iconSize:[22,22],iconAnchor:[11,11]})}).addTo(map);
+}else $('map').textContent='';
+function markDone(){if(!map)return;for(let i=1;i<P.length-1;i++){const d=wpMarks[i].getElement();if(d&&d.firstChild)d.firstChild.className='wp'+(live&&i<live.next?' done':'')}}
+
+/* progress */
+function fraction(){if(!live)return 0;if(live.next>=P.length)return 1;
+  const seg=CUM[live.next]-CUM[live.next-1],dN=lastFix?hav(lastFix,P[live.next]):seg;
+  return Math.min(1,(CUM[live.next-1]+Math.max(0,Math.min(seg,seg-dN)))/TOTAL)}
+function usual(){const c=rides.filter(r=>r.complete&&r.durSec>0);return c.length?c.reduce((t,r)=>t+r.durSec,0)/c.length:0}
+function draw(){
+  $('startBtn').textContent=live?'Stop and save':'Start ride';$('skipBtn').hidden=!live;
+  if(!live){$('pct').textContent='0%';$('fill').style.width='0';$('left').textContent='Not started';$('clock').textContent='0:00:00';$('dist').textContent='0.00';$('next').textContent='–';$('nextLbl').textContent='next point';return}
+  const gone=(Date.now()-live.t0)/1000,f=fraction(),u=usual();
+  $('pct').textContent=Math.round(f*100)+'%';$('fill').style.width=(f*100).toFixed(1)+'%';
+  $('clock').textContent=hms(gone);$('dist').textContent=live.km.toFixed(2);
+  let left=null;if(u)left=u*(1-f);else if(f>0.05)left=gone*(1-f)/f;
+  $('left').textContent=!lastFix?'Waiting for GPS…':left==null?'Working out time left…':'about '+ms(left)+' left';
+  const n=live.next,last=n===P.length-1;
+  $('nextLbl').textContent=last?'to home':'to point '+n;
+  $('next').textContent=lastFix?Math.round(hav(lastFix,P[n])*1000)+' m':'–'}
+
+/* GPS */
+function onFix(pos){if(!live)return;const c=pos.coords;if(c.accuracy>MAX_ACC)return;
+  const p=[c.latitude,c.longitude];$('msg').textContent='';
+  if(lastFix){const d=hav(lastFix,p);if(d<0.003)return;live.km+=d}
+  lastFix=p;live.track.push(+p[0].toFixed(5),+p[1].toFixed(5));
+  if(map){if(!me)me=L.circleMarker(p,{radius:8,color:'#fff',weight:2,fillColor:'#f29a3f',fillOpacity:1}).addTo(map);else me.setLatLng(p);trail.addLatLng(p)}
+  if(hav(p,P[live.next])<=NEAR)reach(false);
+  ls.set('live',live);draw()}
+function reach(skipped){live.splits.push(skipped?null:Math.round((Date.now()-live.t0)/1000));live.next++;markDone();if(live.next>=P.length)finish()}
+function onErr(e){$('msg').textContent=e.code===1?'Location is blocked. Allow location for this site in your browser settings, then tap Start again.':'No GPS signal yet. Make sure Location is switched on and you are outdoors.'}
+async function lockScreen(){try{if('wakeLock' in navigator)wake=await navigator.wakeLock.request('screen')}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(live&&document.visibilityState==='visible')lockScreen()});
+function watch(){if(!('geolocation' in navigator)){$('msg').textContent='This browser has no GPS access.';return}
+  watchId=navigator.geolocation.watchPosition(onFix,onErr,{enableHighAccuracy:true,maximumAge:0,timeout:20000});
+  if(!tick)tick=setInterval(draw,1000);lockScreen()}
+
+/* weather at the start of the ride, from Open-Meteo */
+const DIRS=['N','NE','E','SE','S','SW','W','NW'];
+function sky(c){return c===0?'Clear':c<=2?'Partly cloudy':c===3?'Overcast':c<=48?'Fog':c<=57?'Drizzle':c<=67?'Rain':c<=77?'Snow':c<=82?'Showers':c<=86?'Snow':'Thunderstorm'}
+async function getWeather(){try{const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude=36.05&longitude=14.263&current=temperature_2m,wind_speed_10m,wind_direction_10m,weather_code');
+  const c=(await r.json()).current;if(live&&c)live.wx={t:c.temperature_2m,w:c.wind_speed_10m,d:DIRS[Math.round(c.wind_direction_10m/45)%8],s:sky(c.weather_code)};ls.set('live',live)}catch(e){}}
+
+/* start, stop, save */
+function start(){const d=new Date();live={t0:Date.now(),date:d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),start:pad(d.getHours())+':'+pad(d.getMinutes()),next:1,splits:[],km:0,wx:null,track:[]};
+  lastFix=null;if(trail)trail.setLatLngs([]);ls.set('live',live);markDone();watch();getWeather();draw()}
+function finish(){if(watchId!=null)navigator.geolocation.clearWatch(watchId);watchId=null;clearInterval(tick);tick=null;if(wake){wake.release().catch(()=>{});wake=null}
+  const r={id:'d'+live.t0.toString(36),date:live.date,start:live.start,durSec:Math.round((Date.now()-live.t0)/1000),km:+live.km.toFixed(2),splits:live.splits,wx:live.wx,complete:live.next>=P.length};
+  rides.push(r);ls.set('rides',rides);live=null;ls.set('live',null);
+  $('info').textContent=r.complete?'Ride saved: '+hms(r.durSec)+', '+r.km+' km.':'Ride stopped early and saved.';markDone();draw();drawList()}
+$('startBtn').addEventListener('click',()=>{live?finish():start()});
+$('skipBtn').addEventListener('click',()=>{if(live){reach(true);if(live){ls.set('live',live);draw()}}});
+
+/* history */
+function drawList(){const L2=$('list');L2.textContent='';
+  const s=rides.slice().sort((a,b)=>(b.date+b.start).localeCompare(a.date+a.start));
+  if(!s.length){L2.append(el('p','note','No rides yet. Your first one will appear here.'));return}
+  s.forEach(r=>{const c=el('article','ride');
+    c.append(el('h3',null,new Date(r.date+'T12:00').toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short',year:'numeric'})+' · '+r.start+(r.complete?'':' · stopped early')));
+    c.append(el('div','nums',r.km+' km · '+hms(r.durSec)+(r.km&&r.durSec?' · '+(r.km/(r.durSec/3600)).toFixed(1)+' km/h':'')));
+    if(r.wx){const w=el('div','chips');w.append(el('span','chip',r.wx.t+' °C'),el('span','chip','Wind '+r.wx.d+' '+r.wx.w+' km/h'),el('span','chip',r.wx.s));c.append(w)}
+    if(r.splits&&r.splits.length){const sp=el('div','chips');let prev=0;
+      r.splits.forEach((t,i)=>{const name=i===P.length-2?'Home':'P'+(i+1);if(t==null){sp.append(el('span','chip',name+' skipped'));return}sp.append(el('span','chip',name+' '+ms(t-prev)));prev=t});
+      c.append(el('div','note','Time between points'),sp)}
+    const del=el('button','small','Delete');del.type='button';
+    del.addEventListener('click',()=>{if(!del.classList.contains('sure')){del.classList.add('sure');del.textContent='Tap again to delete';return}rides=rides.filter(x=>x.id!==r.id);ls.set('rides',rides);drawList()});
+    c.append(del);L2.append(c)})}
+$('csvBtn').addEventListener('click',()=>{const head=['date','start','duration_s','km','temp_C','wind_kmh','wind_from','sky','complete'];for(let i=1;i<P.length;i++)head.push(i===P.length-1?'home_s':'P'+i+'_s');
+  const rows=rides.map(r=>{const w=r.wx||{},a=[r.date,r.start,r.durSec,r.km,w.t??'',w.w??'',w.d??'',w.s??'',r.complete?'yes':'no'];for(let i=0;i<P.length-1;i++)a.push(r.splits&&r.splits[i]!=null?r.splits[i]:'');return a.join(',')});
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([head.join(',')+'\n'+rows.join('\n')],{type:'text/csv'}));a.download='dawn-rides.csv';document.body.append(a);a.click();a.remove()});
+
+/* boot: pick a ride back up if the page was reloaded mid-ride */
+if(live&&Date.now()-live.t0<6*3600*1000&&live.next<P.length){if(trail){const t=[];for(let i=0;i<live.track.length;i+=2)t.push([live.track[i],live.track[i+1]]);trail.setLatLngs(t)}watch()}else{live=null;ls.set('live',null)}
+markDone();draw();drawList();
+</script>
+</body>
+</html>
