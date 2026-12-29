@@ -25,6 +25,7 @@ button{font:600 17px inherit;font-family:inherit;border-radius:8px;border:1px so
 button.go{background:var(--dawn);color:var(--dawn-ink);border-color:var(--dawn)}
 button:focus-visible{outline:2px solid var(--dawn);outline-offset:2px}
 .btns{display:flex;gap:8px}.btns button{flex:1}
+.wxline{margin:0;font-weight:600;font-variant-numeric:tabular-nums}
 .note{font-size:13px;color:var(--mute);margin:0}
 #msg{color:var(--bad)}
 h2{font-size:15px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);margin:8px 0 0}
@@ -51,6 +52,7 @@ h2{font-size:15px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute
 <div><b id="dist">0.00</b><span>km ridden</span></div>
 <div><b id="next">–</b><span id="nextLbl">next point</span></div>
 </div>
+<p id="wx" class="wxline">Checking the weather in Xagħra…</p>
 <div class="btns">
 <button class="go" id="startBtn" type="button">Start ride</button>
 <button id="skipBtn" type="button" hidden>Skip next point</button>
@@ -136,7 +138,9 @@ function watch(){if(!('geolocation' in navigator)){$('msg').textContent='This br
 const DIRS=['N','NE','E','SE','S','SW','W','NW'];
 function sky(c){return c===0?'Clear':c<=2?'Partly cloudy':c===3?'Overcast':c<=48?'Fog':c<=57?'Drizzle':c<=67?'Rain':c<=77?'Snow':c<=82?'Showers':c<=86?'Snow':'Thunderstorm'}
 async function getWeather(){try{const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude=36.05&longitude=14.263&current=temperature_2m,wind_speed_10m,wind_direction_10m,weather_code');
-  const c=(await r.json()).current;if(live&&c)live.wx={t:c.temperature_2m,w:c.wind_speed_10m,d:DIRS[Math.round(c.wind_direction_10m/45)%8],s:sky(c.weather_code)};ls.set('live',live)}catch(e){}}
+  const c=(await r.json()).current;if(!c)throw 0;const w={t:c.temperature_2m,w:c.wind_speed_10m,d:DIRS[Math.round(c.wind_direction_10m/45)%8],s:sky(c.weather_code)};
+  $('wx').textContent='Xagħra now: '+w.t+' °C · wind '+w.d+' '+w.w+' km/h · '+w.s;
+  if(live){live.wx=w;ls.set('live',live)}}catch(e){$('wx').textContent='Weather not available right now. Check your internet connection.'}}
 
 /* start, stop, save */
 function start(){const d=new Date();live={t0:Date.now(),date:d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),start:pad(d.getHours())+':'+pad(d.getMinutes()),next:1,splits:[],km:0,wx:null,track:[]};
@@ -168,7 +172,7 @@ $('csvBtn').addEventListener('click',()=>{const head=['date','start','duration_s
 
 /* boot: pick a ride back up if the page was reloaded mid-ride */
 if(live&&Date.now()-live.t0<6*3600*1000&&live.next<P.length){if(trail){const t=[];for(let i=0;i<live.track.length;i+=2)t.push([live.track[i],live.track[i+1]]);trail.setLatLngs(t)}watch()}else{live=null;ls.set('live',null)}
-markDone();draw();drawList();
+markDone();draw();drawList();getWeather();
 
 /* street route: ask a routing service once for the way along the streets between the points, then keep it on the phone */
 function useStreets(g){if(!g||!Array.isArray(g.line)||g.line.length<2||!Array.isArray(g.legs)||g.legs.length!==P.length-1)return;
