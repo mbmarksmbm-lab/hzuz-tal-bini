@@ -76,17 +76,18 @@ const hms=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/3600)+':'+pad(Math
 const ms=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+pad(s%60)};
 function hav(a,b){const R=6371,r=Math.PI/180,dl=(b[0]-a[0])*r,dn=(b[1]-a[1])*r,h=Math.sin(dl/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
-const CUM=[0];for(let i=1;i<P.length;i++)CUM.push(CUM[i-1]+hav(P[i-1],P[i]));
-const TOTAL=CUM[CUM.length-1];
+const STRAIGHT=[0];for(let i=1;i<P.length;i++)STRAIGHT.push(hav(P[i-1],P[i]));
+let CUM=[0];for(let i=1;i<P.length;i++)CUM.push(CUM[i-1]+STRAIGHT[i]);
+let TOTAL=CUM[CUM.length-1];
 
 let rides=ls.get('rides',[]),live=ls.get('live',null),watchId=null,tick=null,wake=null,lastFix=null;
 
 /* map */
-let map=null,me=null,trail=null,wpMarks=[];
+let map=null,me=null,trail=null,routeLine=null,wpMarks=[];
 if(window.L){
   map=L.map('map',{zoomControl:false}).fitBounds(L.latLngBounds(P).pad(0.1));
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'}).addTo(map);
-  L.polyline(P,{color:'#94a3b3',weight:2,dashArray:'5 6'}).addTo(map);
+  routeLine=L.polyline(P,{color:'#3f6ea8',weight:4,opacity:.75}).addTo(map);
   trail=L.polyline([],{color:'#f29a3f',weight:4}).addTo(map);
   for(let i=1;i<P.length-1;i++)wpMarks[i]=L.marker(P[i],{icon:L.divIcon({className:'',html:'<div class="wp">'+i+'</div>',iconSize:[22,22],iconAnchor:[11,11]})}).addTo(map);
   wpMarks[0]=L.marker(P[0],{icon:L.divIcon({className:'',html:'<div class="wp">H</div>',iconSize:[22,22],iconAnchor:[11,11]})}).addTo(map);
@@ -95,8 +96,8 @@ function markDone(){if(!map)return;for(let i=1;i<P.length-1;i++){const d=wpMarks
 
 /* progress */
 function fraction(){if(!live)return 0;if(live.next>=P.length)return 1;
-  const seg=CUM[live.next]-CUM[live.next-1],dN=lastFix?hav(lastFix,P[live.next]):seg;
-  return Math.min(1,(CUM[live.next-1]+Math.max(0,Math.min(seg,seg-dN)))/TOTAL)}
+  const seg=CUM[live.next]-CUM[live.next-1],st=STRAIGHT[live.next]||1e-6,part=lastFix?Math.max(0,Math.min(1,1-hav(lastFix,P[live.next])/st)):0;
+  return Math.min(1,(CUM[live.next-1]+seg*part)/TOTAL)}
 function usual(){const c=rides.filter(r=>r.complete&&r.durSec>0);return c.length?c.reduce((t,r)=>t+r.durSec,0)/c.length:0}
 function draw(){
   $('startBtn').textContent=live?'Stop and save':'Start ride';$('skipBtn').hidden=!live;
@@ -163,6 +164,18 @@ $('csvBtn').addEventListener('click',()=>{const head=['date','start','duration_s
 /* boot: pick a ride back up if the page was reloaded mid-ride */
 if(live&&Date.now()-live.t0<6*3600*1000&&live.next<P.length){if(trail){const t=[];for(let i=0;i<live.track.length;i+=2)t.push([live.track[i],live.track[i+1]]);trail.setLatLngs(t)}watch()}else{live=null;ls.set('live',null)}
 markDone();draw();drawList();
+
+/* street route: ask a routing service once for the way along the streets between the points, then keep it on the phone */
+function useStreets(g){if(!g||!Array.isArray(g.line)||g.line.length<2||!Array.isArray(g.legs)||g.legs.length!==P.length-1)return;
+  CUM=[0];g.legs.forEach((d,i)=>CUM.push(CUM[i]+d/1000));TOTAL=CUM[CUM.length-1];if(routeLine)routeLine.setLatLngs(g.line);
+  if(!live)$('info').textContent=ROUTE.name+', '+TOTAL.toFixed(1)+' km along the streets. Keep this page open and the screen on while you ride. The ride saves itself when you reach home.';
+  draw()}
+async function loadStreets(){const key='streets.'+P.map(p=>p.join(',')).join(';').length+'.'+P[1].join(','),c=ls.get(key,null);if(c){useStreets(c);return}
+  const q=P.map(p=>p[1]+','+p[0]).join(';')+'?overview=full&geometries=geojson';
+  for(const base of ['https://routing.openstreetmap.de/routed-foot/route/v1/driving/','https://router.project-osrm.org/route/v1/driving/']){
+    try{const j=await (await fetch(base+q)).json(),r=j.routes&&j.routes[0];if(!r)continue;
+      const g={line:r.geometry.coordinates.map(c=>[c[1],c[0]]),legs:r.legs.map(l=>l.distance)};ls.set(key,g);useStreets(g);return}catch(e){}}}
+loadStreets();
 </script>
 </body>
 </html>
