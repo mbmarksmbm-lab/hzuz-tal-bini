@@ -66,7 +66,9 @@ h2{font-size:15px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
 <script>
 /* Route: the points from the Google Maps link, in order. First and last are the house. */
-const ROUTE={name:'Xagħra loop',pts:[[36.04967,14.26317],[36.05034,14.26463],[36.05289,14.26312],[36.05590,14.26207],[36.04879,14.26066],[36.04969,14.25747],[36.05189,14.25629],[36.04761,14.25554],[36.04689,14.25702],[36.04909,14.26201],[36.04504,14.26019],[36.04664,14.26254],[36.05001,14.26410],[36.04967,14.26317]]};
+const ROUTE={name:'Xagħra loop',pts:[[36.04967,14.26317],[36.05034,14.26463],[36.05289,14.26312],[36.05590,14.26207],[36.04879,14.26066],[36.04969,14.25747],[36.05189,14.25629],[36.04761,14.25554],[36.04689,14.25702],[36.04909,14.26201],[36.04504,14.26019],[36.04664,14.26254],[36.05001,14.26410],[36.04967,14.26317]],
+/* via: extra points the street route must pass through after point N; they are not timed */
+via:{3:[[36.05593,14.26144]]}};
 const NEAR=0.035;      /* km: a point counts as reached within 35 m */
 const MAX_ACC=60;      /* m: ignore GPS fixes worse than this */
 const P=ROUTE.pts,$=i=>document.getElementById(i),K='dawngps.';
@@ -170,11 +172,12 @@ function useStreets(g){if(!g||!Array.isArray(g.line)||g.line.length<2||!Array.is
   CUM=[0];g.legs.forEach((d,i)=>CUM.push(CUM[i]+d/1000));TOTAL=CUM[CUM.length-1];if(routeLine)routeLine.setLatLngs(g.line);
   if(!live)$('info').textContent=ROUTE.name+', '+TOTAL.toFixed(1)+' km along the streets. Keep this page open and the screen on while you ride. The ride saves itself when you reach home.';
   draw()}
-async function loadStreets(){const key='streets.'+P.map(p=>p.join(',')).join(';').length+'.'+P[1].join(','),c=ls.get(key,null);if(c){useStreets(c);return}
-  const q=P.map(p=>p[1]+','+p[0]).join(';')+'?overview=full&geometries=geojson';
+async function loadStreets(){const key='streets2.'+P.length+'.'+JSON.stringify(ROUTE.via),c=ls.get(key,null);if(c){useStreets(c);return}
+  const Q=[],own=[];P.forEach((p,i)=>{Q.push(p);own.push(i);(ROUTE.via[i]||[]).forEach(v=>{Q.push(v);own.push(-1)})});
+  const q=Q.map(p=>p[1]+','+p[0]).join(';')+'?overview=full&geometries=geojson';
   for(const base of ['https://routing.openstreetmap.de/routed-foot/route/v1/driving/','https://router.project-osrm.org/route/v1/driving/']){
     try{const j=await (await fetch(base+q)).json(),r=j.routes&&j.routes[0];if(!r)continue;
-      const g={line:r.geometry.coordinates.map(c=>[c[1],c[0]]),legs:r.legs.map(l=>l.distance)};ls.set(key,g);useStreets(g);return}catch(e){}}}
+      const g={line:r.geometry.coordinates.map(c=>[c[1],c[0]]),legs:(()=>{const a=new Array(P.length-1).fill(0);let sg=0;r.legs.forEach((l,k)=>{if(own[k]>=0)sg=own[k];a[sg]+=l.distance});return a})()};ls.set(key,g);useStreets(g);return}catch(e){}}}
 loadStreets();
 </script>
 </body>
