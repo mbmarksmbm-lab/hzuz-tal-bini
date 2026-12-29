@@ -85,12 +85,13 @@ let TOTAL=CUM[CUM.length-1];
 let rides=ls.get('rides',[]),live=ls.get('live',null),watchId=null,tick=null,wake=null,lastFix=null;
 
 /* map */
-let map=null,me=null,trail=null,routeLine=null,wpMarks=[];
+let map=null,me=null,trail=null,routeLine=null,wpMarks=[],lastDrag=0;
 if(window.L){
   map=L.map('map',{zoomControl:false}).fitBounds(L.latLngBounds(P).pad(0.1));
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'}).addTo(map);
   routeLine=L.polyline(P,{color:'#3f6ea8',weight:4,opacity:.75}).addTo(map);
   trail=L.polyline([],{color:'#f29a3f',weight:4}).addTo(map);
+  map.on('dragstart',()=>{lastDrag=Date.now()});
   for(let i=1;i<P.length-1;i++)wpMarks[i]=L.marker(P[i],{icon:L.divIcon({className:'',html:'<div class="wp">'+i+'</div>',iconSize:[22,22],iconAnchor:[11,11]})}).addTo(map);
   wpMarks[0]=L.marker(P[0],{icon:L.divIcon({className:'',html:'<div class="wp">H</div>',iconSize:[22,22],iconAnchor:[11,11]})}).addTo(map);
 }else $('map').textContent='';
@@ -118,7 +119,9 @@ function onFix(pos){if(!live)return;const c=pos.coords;if(c.accuracy>MAX_ACC)ret
   const p=[c.latitude,c.longitude];$('msg').textContent='';
   if(lastFix){const d=hav(lastFix,p);if(d<0.003)return;live.km+=d}
   lastFix=p;live.track.push(+p[0].toFixed(5),+p[1].toFixed(5));
-  if(map){if(!me)me=L.circleMarker(p,{radius:8,color:'#fff',weight:2,fillColor:'#f29a3f',fillOpacity:1}).addTo(map);else me.setLatLng(p);trail.addLatLng(p)}
+  if(map){if(!me){me=L.circleMarker(p,{radius:8,color:'#fff',weight:2,fillColor:'#f29a3f',fillOpacity:1}).addTo(map);map.setView(p,17)}else me.setLatLng(p);trail.addLatLng(p);
+    /* keep the map centred on the rider, unless the map was dragged in the last 15 seconds */
+    if(Date.now()-lastDrag>15000)map.panTo(p)}
   if(hav(p,P[live.next])<=NEAR)reach(false);
   ls.set('live',live);draw()}
 function reach(skipped){live.splits.push(skipped?null:Math.round((Date.now()-live.t0)/1000));live.next++;markDone();if(live.next>=P.length)finish()}
