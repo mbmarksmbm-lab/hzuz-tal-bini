@@ -34,6 +34,7 @@ h2{font-size:15px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute
 .nums{font-variant-numeric:tabular-nums;font-weight:500}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{font-size:12px;border:1px solid var(--line);border-radius:99px;padding:2px 9px;color:var(--mute);font-variant-numeric:tabular-nums}
+.chip.fast{color:#7fd69a;border-color:#7fd69a}.chip.slow{color:var(--bad);border-color:var(--bad)}
 .small{font-size:13px;padding:6px 10px;font-weight:500;color:var(--mute);align-self:flex-start}
 .small.sure{color:var(--bad);border-color:var(--bad)}
 .wp{background:var(--card);color:var(--ink);border:2px solid var(--dawn);border-radius:50%;width:22px;height:22px;font:700 11px/18px system-ui;text-align:center}
@@ -153,6 +154,8 @@ $('startBtn').addEventListener('click',()=>{live?finish():start()});
 $('skipBtn').addEventListener('click',()=>{if(live){reach(true);if(live){ls.set('live',live);draw()}}});
 
 /* history */
+/* a ride's leg times; a leg only counts when both its ends were registered */
+function legs(r){return r.splits.map((t,i)=>{const p=i?r.splits[i-1]:0;return t!=null&&p!=null?t-p:null})}
 function drawList(){const L2=$('list');L2.textContent='';
   const s=rides.slice().sort((a,b)=>(b.date+b.start).localeCompare(a.date+a.start));
   if(!s.length){L2.append(el('p','note','No rides yet. Your first one will appear here.'));return}
@@ -160,9 +163,14 @@ function drawList(){const L2=$('list');L2.textContent='';
     c.append(el('h3',null,new Date(r.date+'T12:00').toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short',year:'numeric'})+' · '+r.start+(r.complete?'':' · stopped early')));
     c.append(el('div','nums',r.km+' km · '+hms(r.durSec)+(r.km&&r.durSec?' · '+(r.km/(r.durSec/3600)).toFixed(1)+' km/h':'')));
     if(r.wx){const w=el('div','chips');w.append(el('span','chip',r.wx.t+' °C'),el('span','chip','Wind '+r.wx.d+' '+r.wx.w+' km/h'),el('span','chip',r.wx.s));c.append(w)}
-    if(r.splits&&r.splits.length){const sp=el('div','chips');let prev=0;
-      r.splits.forEach((t,i)=>{const name=i===P.length-2?'Home':'P'+(i+1);if(t==null){sp.append(el('span','chip',name+' skipped'));return}sp.append(el('span','chip',name+' '+ms(t-prev)));prev=t});
-      c.append(el('div','note','Time between points'),sp)}
+    if(r.splits&&r.splits.length){const sp=el('div','chips'),mine=legs(r),old=rides.filter(x=>x.splits&&(x.date+x.start)<(r.date+r.start)).map(legs);let prev=0,cmp=false;
+      r.splits.forEach((t,i)=>{const name=i===P.length-2?'Home':'P'+(i+1);if(t==null){sp.append(el('span','chip',name+' skipped'));return}
+        const ch=el('span','chip',name+' '+ms(t-prev));prev=t;
+        const o=old.map(a=>a[i]).filter(v=>v!=null);
+        if(mine[i]!=null&&o.length){cmp=true;const d=Math.round(mine[i]-o.reduce((a,b)=>a+b,0)/o.length);
+          if(Math.abs(d)>=3){ch.textContent+=' ('+(d<0?'\u2212':'+')+ms(Math.abs(d))+')';ch.classList.add(d<0?'fast':'slow')}}
+        sp.append(ch)});
+      c.append(el('div','note',cmp?'Time between points, against the average of your earlier rides: green is faster, red is slower':'Time between points'),sp)}
     const del=el('button','small','Delete');del.type='button';
     del.addEventListener('click',()=>{if(!del.classList.contains('sure')){del.classList.add('sure');del.textContent='Tap again to delete';return}rides=rides.filter(x=>x.id!==r.id);ls.set('rides',rides);drawList()});
     c.append(del);L2.append(c)})}
